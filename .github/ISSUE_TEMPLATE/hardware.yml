@@ -1,0 +1,30 @@
+name: Hardware report
+description: Share how RLTV runs on your spare PC, mini PC or virtual machine.
+title: "[Hardware] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        One short test helps someone with similar hardware. Successful setups are welcome.
+        This report is public. Leave out credentials, pairing codes, serial numbers, network addresses and personal details.
+  - type: input
+    id: hardware
+    attributes:
+      label: What did you try it on?
+      placeholder: PC or VM, CPU, graphics, RAM
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: RLTV version and setup
+      placeholder: 1.6.2 Stable, live USB
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: What worked, and where did you get stuck?
+      description: Try Home, HDMI audio or the phone remote. Include the steps for any problem you found.
+    validations:
+      required: true

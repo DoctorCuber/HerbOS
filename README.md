@@ -1,24 +1,43 @@
-# RLTV OS · 1.6.2 Stable
+# RLTV OS · Turn a spare PC into a smart TV
 
-RLTV OS turns a 64-bit Intel or AMD PC into a TV system. Connect the PC to a display over HDMI and use a remote to move between streaming apps, local media and settings. The system runs Debian 13, a React launcher, Chromium web apps and native Kodi and Jellyfin clients.
+Plug a 64-bit Intel or AMD PC into your TV over HDMI. Boot RLTV from USB, scan the QR code on Home and use your phone as the remote. It runs in your phone’s browser. You can even type a search instead of picking letters with the D-pad.
 
-**[Download RLTV OS 1.6.2 Stable](https://github.com/Rishabhbhasintopic/rltv-os/releases/tag/v1.6.2)** · [the 1.6.2 installer ISO](https://github.com/Rishabhbhasintopic/rltv-os/releases/download/v1.6.2/RL-TV-OS-1.6.2-amd64.iso) · [USB and Proxmox guide](docs/INSTALL.md) · [Release and recovery](docs/RELEASE-1.6.2.md)
+**[Try the interactive demo](https://rltv.rishabhslab.in/#demo)** · [Download 1.6.2 Stable](https://github.com/Rishabhbhasintopic/rltv-os/releases/tag/v1.6.2) · [Install from USB or in Proxmox](docs/INSTALL.md)
 
-**New in 1.6.2** · Choose HDMI or speakers in Settings, tune phone trackpad sensitivity and change your SSH password on the TV. Faster swipes now move farther, and phone typing handles delayed search fields. [Phone Remote guide](docs/PHONE-REMOTE.md) · [All versions](https://rltv.rishabhslab.in/releases/)
+[![RLTV OS 1.6.2 Stable. A mini PC connected to a television. Open the interactive launcher demo.](docs/rltv-preview.jpg)](https://rltv.rishabhslab.in/#demo)
 
-Running 1.5.0 or later? Choose **Settings → Software Updates → Stable** and check for **1.6.2**. Install the signed update and restart. **Restore** lets you return to your previous snapshot.
+**Want to save this build for the weekend?** Click **Star** at the top of this page. If you try it, [share your hardware results](https://github.com/Rishabhbhasintopic/rltv-os/issues/new?template=hardware.yml) so the next person with the same PC knows what to expect.
 
-For a new installation, use the 1.6.2 installer and try the live USB session first. On the disk confirmation screen, press Right or Down to select Install, then Enter or OK. The Y shortcut is disabled. **Back up the target disk before installing. The installer can erase it.** The ISO excludes Widevine, so some services with protected content may be unavailable.
+## What you can use today
 
-Version 1.6 adds Screen Mirroring, native Jellyfin playback, Home app ordering, fullscreen controls, improved remote navigation, optional menu sounds, a new pointer, Google Search and release notes in Settings.
+| On your TV | In 1.6.2 Stable |
+| --- | --- |
+| Watch | Open Jellyfin and Kodi natively, mirror your screen or launch streaming sites in Chromium. |
+| Control | Use a USB remote or a [phone with a D-pad, keyboard and trackpad](docs/PHONE-REMOTE.md). Adjust sensitivity or swipe faster to cover more distance. |
+| Set up | Arrange apps on Home, choose HDMI audio or built-in speakers, and manage SSH from Settings. |
+| Update | Install signed updates from Settings and restore the previous snapshot if needed. |
 
-## Watch the 1.6.1 phone remote in 30 seconds
+RLTV uses Debian 13 and a React launcher. The project code is [MIT licensed](LICENSE). Streaming services may require subscriptions. The ISO excludes Widevine, so some protected content may be unavailable.
 
-[![Watch RLTV OS 1.6.1 on YouTube Shorts. A phone controls a TV with the D-pad, keyboard and trackpad.](https://rltv.rishabhslab.in/videos/share-161.jpg)](https://www.youtube.com/shorts/TavB8YGLOfo)
+### Try it without installing
 
-[**Watch on YouTube Shorts**](https://www.youtube.com/shorts/TavB8YGLOfo) · [Captioned demo and pairing help](https://rltv.rishabhslab.in/watch/phone-remote/) · [Try the live USB or Proxmox VM](https://rltv.rishabhslab.in/install/)
+Use the [browser demo](https://rltv.rishabhslab.in/#demo) to explore the launcher with the arrow keys. The demo uses sample content. To test playback on your hardware, use a spare x86-64 PC with at least 2 GB of RAM.
 
-Want to help? Try the live USB on a spare PC and [tell us what worked](https://github.com/Rishabhbhasintopic/rltv-os/issues/new). Include the PC model, graphics hardware and remote. Leave pairing codes and private details out of screenshots. For code changes, [read the contribution guide](CONTRIBUTING.md), fork the repo and open a pull request.
+1. Download the [1.6.2 amd64 ISO](https://github.com/Rishabhbhasintopic/rltv-os/releases/download/v1.6.2/RL-TV-OS-1.6.2-amd64.iso) and [verify its checksum](docs/INSTALL.md#check-your-download).
+2. Follow the [USB guide](docs/INSTALL.md#make-a-bootable-usb) and boot the live session. **Flashing erases the USB drive. Back up the target disk before installing.**
+3. Connect your phone to the same trusted network as the TV and scan the code on Home. [Watch the phone remote in 30 seconds](https://www.youtube.com/shorts/TavB8YGLOfo) or [read the pairing guide](https://rltv.rishabhslab.in/watch/phone-remote/).
+
+Already on 1.5.0 or later? Open **Settings → Software Updates → Stable** and check for 1.6.2. [Read the upgrade and recovery notes](docs/RELEASE-1.6.2.md) · [Browse all versions](https://rltv.rishabhslab.in/releases/)
+
+## Coming soon · RLTV 2.0 HORIZON
+
+[Watch the 32-second teaser](https://youtu.be/WGQEyzuWMa8) for Continue Watching, private listening through your phone, Live TV, USB and network media, and animated Pixel Buddies. [Explore the preview](https://rltv.rishabhslab.in/#horizon). The public source and stable download are still **1.6.2**.
+
+## Help improve RLTV
+
+- **Testers** can [report a working setup or a problem](https://github.com/Rishabhbhasintopic/rltv-os/issues/new?template=hardware.yml). Keep private information and pairing codes out of screenshots.
+- **Developers** can [run the launcher locally](#run-the-launcher-locally), trace a button press below and [open a pull request](CONTRIBUTING.md).
+- **Homelab builders** can [share the browser demo](https://rltv.rishabhslab.in/#demo) with someone who has a spare PC.
 
 <details>
 <summary>Earlier videos · RLTV OS 1.5 Beta 2</summary>
@@ -40,7 +59,7 @@ Want to help? Try the live USB on a spare PC and [tell us what worked](https://g
 
 The [OTA client](system/ota/rltv_ota_engine.py) checks the release manifest, verifies the signature against a [public key](system/configuration/ota-signing.pub) and checks the downloaded package. The [apply helper](system/scripts/rltv-ota-apply) manages installation and rollback. The [update server](ota-server) and [recovery tests](scripts/verify-beta-ota.py) are included.
 
-The released amd64 OTA archive has SHA-256 `d0f09d900cb6beba69144e0e493728dcb03f63840413b571e1e9f541bc1b5603`. You can compare both release files with the [published checksums](docs/RELEASE-1.6.1.md#sha-256).
+The [1.6.2 release](https://github.com/Rishabhbhasintopic/rltv-os/releases/tag/v1.6.2) includes separate SHA-256 files for the installer and OTA archive. Verify the [installer ISO](docs/INSTALL.md#check-your-download) and the [OTA archive](https://github.com/Rishabhbhasintopic/rltv-os/releases/download/v1.6.2/rltv-os-1.6.2-amd64.tar.gz.sha256) against their respective checksums.
 
 ## Run the launcher locally
 
@@ -69,7 +88,7 @@ The [installer](installer), [build scripts](scripts), [system services](system/s
 
 This snapshot omits private development history, lab configuration, deployment state, signing secrets, old website builds and test screenshots. It replaces machine-specific paths and network addresses with portable defaults. The development QEMU and Compose examples bind to localhost.
 
-On Debian 13 amd64, build the launcher and prepare the runtime with `python3 scripts/prepare-jellyfin.py`, `python3 scripts/prepare-overlay.py` and `python3 scripts/prepare-mirror.py`. Then run `python3 scripts/build-beta-ota.py` for the unsigned 1.6.1 package. Only the release server signs the manifest.
+On Debian 13 amd64, build the launcher and prepare the runtime with `python3 scripts/prepare-jellyfin.py`, `python3 scripts/prepare-overlay.py` and `python3 scripts/prepare-mirror.py`. Then run `python3 scripts/build-beta-ota.py` for the unsigned 1.6.2 package. Only the release server signs the manifest.
 
 The [ISO build script](scripts/build-stable-iso.sh) requires a Linux build host, root, the checksum-pinned 1.5.0-r2 installer as a Debian base, the launcher build and the OTA archive. ISO creation embeds timestamps. Use the published SHA-256 to verify the distributed image.
 
