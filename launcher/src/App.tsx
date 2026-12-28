@@ -1,3 +1,9 @@
+import { CommunityPreferences, readCommunityPreferences, saveCommunityPreferences } from "./services/communityPreferences";
+import { translate } from "./services/translations";
+import { HomeWeather } from "./components/HomeWeather";
+import { WatchlistScreen } from "./components/WatchlistScreen";
+import { DisplayPreferences, readDisplayPreferences, saveDisplayPreferences, formatHomeClock } from "./services/displayPreferences";
+import { useSleepTimer } from "./services/useSleepTimer";
 import { listenForTyping } from "./services/phoneTyping";
 import { PhoneButton, PhoneDialog, PhoneProvider } from "./components/PhoneRemote";
 import { playCue, soundsEnabled, SOUNDS_KEY } from "./services/navigationSounds";
@@ -16,7 +22,7 @@ import {
   Sun,
   Moon,
   Sparkles,
-  CloudSun,
+  Bookmark,
   Speaker,
   Activity
 } from "lucide-react";
@@ -49,6 +55,7 @@ import {
   HomeConfig,
   RecentActivityItem,
   WeatherInfo,
+  WatchlistItem,
   v11Bridge
 } from "./services/v11Bridge";
 import { DARK_WALLPAPERS, LIGHT_WALLPAPERS, getWallpaperById } from "./services/wallpapers";
@@ -252,6 +259,12 @@ export const App: React.FC = () => {
   const [heroAppId, setHeroAppId] = useState(firstAppId);
   const hasInteracted = useRef(false);
   const [weather, setWeather] = useState<WeatherInfo | null>(null);
+  const [showWatchlist, setShowWatchlist] = useState(false);
+  const closeWatchlist = useCallback(() => {
+    setShowWatchlist(false);
+    setTimeout(() => { navRef.current.setFocus("open-watchlist"); }, 30);
+  }, []);
+  const [watchlist, setWatchlist] = useState<WatchlistItem[]>([]);
   const [recentActivity, setRecentActivity] = useState<RecentActivityItem[]>([]);
   const [universalResults, setUniversalResults] = useState<Record<string, any> | null>(null);
   const [brightnessBackend, setBrightnessBackend] = useState<"ddcutil" | "software">("software");
@@ -291,6 +304,14 @@ export const App: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [standby, setStandby] = useState(false);
   const [osdToast, setOsdToast] = useState<string>("");
+  const [communityPreferences, setCommunityPreferences] = useState(readCommunityPreferences);
+  const t = (label: string) => translate(communityPreferences.language, label);
+  const changeCommunityPreferences = (patch: Partial<CommunityPreferences>) =>
+    setCommunityPreferences(current => ({ ...current, ...patch }));
+  const [displayPreferences, setDisplayPreferences] = useState(readDisplayPreferences);
+  const changeDisplayPreferences = useCallback((patch: Partial<DisplayPreferences>) => {
+    setDisplayPreferences(current => ({ ...current, ...patch }));
+  }, []);
   const [clockText, setClockText] = useState<string>("");
   const [dateText, setDateText] = useState<string>("");
   const [lastKeyEvent, setLastKeyEvent] = useState<RemoteKeyEventLog | null>(null);
@@ -307,6 +328,12 @@ export const App: React.FC = () => {
   const isHeroFav = favorites.includes(heroApp.id);
 
   const showToast = useCallback((msg: string) => setOsdToast(msg), []);
+  const expireSleepTimer = useCallback(() => {
+    void systemBridge.executeRemoteTask("system:tv_power_off").then(result => {
+      if (!result.ok) showToast("Sleep timer: TV standby unavailable");
+    }).catch(() => showToast("Sleep timer: TV standby unavailable"));
+  }, [showToast]);
+  const sleepTimer = useSleepTimer(expireSleepTimer);
 
   const syncFocus = useCallback((id: string) => {
     if (id) {
@@ -640,13 +667,25 @@ export const App: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    saveCommunityPreferences(communityPreferences);
+  }, [communityPreferences]);
+
+  useEffect(() => {
+    saveDisplayPreferences(displayPreferences);
+  }, [displayPreferences]);
+
+  useEffect(() => {
     const updateClock = () => {
       const now = new Date();
-      setClockText(now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false }));
+      setClockText(formatHomeClock(now, displayPreferences.clockFormat));
       setDateText(now.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" }));
     };
     updateClock();
     const timer = setInterval(updateClock, 15000);
+    return () => clearInterval(timer);
+  }, [displayPreferences.clockFormat]);
+
+  useEffect(() => {
     refreshTelemetry();
     const telemetryTimer = setInterval(refreshTelemetry, 5000);
     systemBridge.connectWebSocket();
@@ -685,7 +724,6 @@ export const App: React.FC = () => {
       }
     });
     return () => {
-      clearInterval(timer);
       clearInterval(telemetryTimer);
       unsubVol();
       unsubTheme();
@@ -705,6 +743,7 @@ export const App: React.FC = () => {
     v11Bridge.getWatchlist().then((r) => {
       if (r) {
         setRecentActivity(r.recent || []);
+        setWatchlist(r.items || []);
       }
     });
   }, []);
@@ -1099,6 +1138,10 @@ export const App: React.FC = () => {
         return;
       }
       if (action === "BACK") {
+        if (activeTab === "search" && showWatchlist && !oskState.visible) {
+          closeWatchlist();
+          return;
+        }
         if (oskState.visible) {
           closeOsk();
           return;
@@ -1133,6 +1176,8 @@ export const App: React.FC = () => {
     },
     [
       activeTab,
+      showWatchlist,
+      closeWatchlist,
       cue,
       phoneOpen,
       editOrder,
@@ -1330,6 +1375,10 @@ export const App: React.FC = () => {
     <PhoneProvider address={telemetry.ipAddress} config={homeConfig} open={setPhoneOpen} save={handleSaveHomeConfig}>
     <div
       data-testid="rltv-root"
+      lang={communityPreferences.language}
+      data-clock-format={displayPreferences.clockFormat}
+      data-text-size={communityPreferences.textSize}
+      data-reduced-motion={displayPreferences.reduceMotion}
       onClickCapture={clickCue}
       data-theme={theme}
       data-view={activeTab}
@@ -1453,6 +1502,7 @@ export const App: React.FC = () => {
                       requestAnimationFrame(() => { if (navRef.current.setFocus(id)) syncFocus(id); });
                     }
                     if (tab.id === "search") {
+                      setShowWatchlist(false);
                       setTimeout(() => {
                         if (navRef.current.getActiveScope() === "root") {
                           navRef.current.setFocus("search-trigger");
@@ -1479,7 +1529,7 @@ export const App: React.FC = () => {
                   }`}
                 >
                   {tab.icon}
-                  <span>{tab.label}</span>
+                  <span>{t(tab.label)}</span>
                 </button>
               );
             })}
@@ -1558,8 +1608,8 @@ export const App: React.FC = () => {
             <div data-testid="home-screen" className="cinema-home">
               <div className="feature-space">
                 <div data-testid="home-greeting-strip" className="welcome">
-                  <span>{getGreetingForHour(new Date().getHours())}{homeConfig.greetingName ? ", " + homeConfig.greetingName : ""}</span>
-                  {weather?.temperature != null && <span><CloudSun/>{Math.round(weather.temperature)}°C · {weather.city}</span>}
+                  <span>{t(getGreetingForHour(new Date().getHours()))}{homeConfig.greetingName ? ", " + homeConfig.greetingName : ""}</span>
+                  {communityPreferences.showWeather && <HomeWeather weather={weather} unit={communityPreferences.weatherUnit}/>}
                 </div>
                 {!homeConfig.hiddenSections?.includes("hero") && (
                   <section aria-label="Featured App" className="feature">
@@ -1572,12 +1622,12 @@ export const App: React.FC = () => {
                       <button type="button" data-testid="hero-open-btn" data-focus-id="hero-open-btn" data-focus-scope="root"
                         disabled={editOrder !== null}
                         data-focus-row={1} data-focus-col={0} data-focus-down={"home-app-" + heroApp.id}
-                        onClick={() => launchAppById(heroApp.id)}><Play fill="currentColor"/> Open</button>
+                        onClick={() => launchAppById(heroApp.id)}><Play fill="currentColor"/> {t("Open")}</button>
                       <button type="button" data-testid="hero-fav-btn" data-focus-id="hero-fav-btn" data-focus-scope="root"
                         disabled={editOrder !== null}
                         data-focus-row={1} data-focus-col={1} data-focus-down={"home-app-" + heroApp.id}
                         aria-pressed={isHeroFav} onClick={() => toggleFavorite(heroApp.id)}>
-                        <Star fill={isHeroFav ? "#ffd580" : "none"}/>{isHeroFav ? "Favorited" : "Add to favorites"}
+                        <Star fill={isHeroFav ? "#ffd580" : "none"}/>{t(isHeroFav ? "Favorited" : "Add to favorites")}
                       </button>
                     </div>
                   </section>
@@ -1585,7 +1635,7 @@ export const App: React.FC = () => {
               </div>
               <section aria-label="Apps Dock" className="shelf" data-editing={editOrder !== null}>
                 <div className="shelf-head" aria-live="polite" aria-atomic="true">
-                  <h2>{editOrder === null ? "Your apps" : <><MoveHorizontal/> Move {heroApp.name}</>}</h2>
+                  <h2>{editOrder === null ? t("Your apps") : <><MoveHorizontal/> Move {heroApp.name}</>}</h2>
                   <span>{String(sortedApps.findIndex(a => a.id === heroApp.id) + 1).padStart(2, "0")} <em>/</em> {String(sortedApps.length).padStart(2, "0")}</span>
                   {editOrder?.length === 0 && <span className="order-preview">Default order · Favorites first</span>}
                 </div>
@@ -1674,7 +1724,20 @@ export const App: React.FC = () => {
           )}
 
           {activeTab === "search" && (
-            <div data-testid="search-screen" className="flex-1 flex flex-col pt-3 w-full mx-auto animate-view-fade min-h-0 overflow-y-auto">
+            showWatchlist ? (
+              <WatchlistScreen onFocus={id => { if (navRef.current.getActiveScope() === "root") navRef.current.setFocus(id); }} onBack={closeWatchlist} items={watchlist} language={communityPreferences.language}
+              onRefresh={refreshV11Data} onToast={showToast}
+              onEditText={(label, initialValue, commit) => openOsk({
+                label, initialValue, fieldType: "text",
+                onCommit: value => { commit(value); closeOsk(); }
+              })}
+              onOpen={item => {
+                if (!item.appId) { showToast("No app is linked to this title"); return; }
+                void systemBridge.launchApp(item.appId, true, item.title).then(result => {
+                  if (!result.ok) showToast(result.message || "Unable to open title");
+                });
+              }}/>
+            ) : <div data-testid="search-screen" className="flex-1 flex flex-col pt-3 w-full mx-auto animate-view-fade min-h-0 overflow-y-auto">
               <button
                 type="button"
                 data-testid="search-trigger"
@@ -1718,6 +1781,13 @@ export const App: React.FC = () => {
                 </span>
               </button>
 
+              <button type="button" data-focus-id="open-watchlist" data-focus-scope="root"
+                data-focus-row={2} data-focus-col={0} className="display-preference-button mb-4"
+                onClick={() => {
+                  setShowWatchlist(true);
+                  refreshV11Data();
+                  setTimeout(() => { navRef.current.setFocus("watchlist-title"); }, 30);
+                }}><Bookmark className="inline w-4 h-4"/> {t("Watchlist")}</button>
               {filteredSearchApps.length === 0 ? (
                 <div className={`text-center py-12 text-sm ${isDark ? "text-zinc-400" : "text-zinc-500"}`}>
                   No apps match &ldquo;{searchQuery}&rdquo;
@@ -1730,7 +1800,7 @@ export const App: React.FC = () => {
                       type="button"
                       data-focus-id={`search-res-${app.id}`}
                       data-focus-scope="root"
-                      data-focus-row={Math.floor(idx / 3) + 2}
+                      data-focus-row={Math.floor(idx / 3) + 3}
                       data-focus-col={idx % 3}
                       onClick={() => launchAppById(app.id)}
                       className={`p-4 rounded-3xl backdrop-blur-xl border flex items-center gap-4 text-left tv-spring ${
@@ -1765,7 +1835,7 @@ export const App: React.FC = () => {
                       <button
                         key={ext.provider}
                         data-focus-id={"search-provider-" + idx} data-focus-scope="root"
-                        data-focus-row={Math.ceil(filteredSearchApps.length / 3) + 2} data-focus-col={idx}
+                        data-focus-row={Math.ceil(filteredSearchApps.length / 3) + 3} data-focus-col={idx}
                         type="button"
                         onClick={() => {
                           showToast(`Searching ${ext.provider}...`);
@@ -1808,6 +1878,12 @@ export const App: React.FC = () => {
               wallpaperDark={wallpaperDark}
               weather={weather}
               previewVisible={!screensaverActive && !overlayOpen}
+              sleepTimerRemainingSeconds={sleepTimer.remainingSeconds}
+              onSelectSleepTimer={sleepTimer.selectMinutes}
+              communityPreferences={communityPreferences}
+              onChangeCommunityPreferences={changeCommunityPreferences}
+              displayPreferences={displayPreferences}
+              onChangeDisplayPreferences={changeDisplayPreferences}
               screensaverTimeoutSeconds={screensaverTimeoutSeconds}
               lastKeyEvent={lastKeyEvent}
               customBindings={customBindings}
@@ -1966,6 +2042,7 @@ export const App: React.FC = () => {
 
       {/* Living-Room Ambient Dashboard Screensaver (8 Configurable Modes) */}
       <AmbientScreensaver
+        reduceMotion={displayPreferences.reduceMotion}
         visible={screensaverActive}
         settings={homeConfig.ambient}
         audioSink={telemetry.activeAudioSink}

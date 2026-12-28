@@ -1,0 +1,46 @@
+[data-clock-format="12h"] .tv-shell [data-testid=status-time] {width:auto;white-space:nowrap}
+[data-text-size=large] .tv-settings .settings-body :is(button,p,small),[data-text-size=large] .tv-settings .settings-rail button,
+[data-text-size=large] .tv-shell>header nav button,[data-text-size=large] .watchlist-screen,
+[data-text-size=large] .tv-shell main :is(.welcome,.shelf-head h2,.dock-label,[data-testid=search-screen] button span) {font-size:1.2rem}
+[data-text-size=large] .tv-settings .settings-body h3 {font-size:1.35rem}
+.weather-condition {white-space:nowrap}
+.tv-settings .community-prefs,.watchlist-item,.watchlist-fields,.watchlist-empty {
+  padding:1.1rem 1.35rem; border:1px solid var(--edge); border-radius:1.25rem; background:var(--tile); color:var(--ink);
+}
+.community-prefs h3,.watchlist-item h2,.watchlist-empty h2 {font-size:1.16em;font-weight:750;line-height:1.35;margin:0}
+.community-prefs :is(small,p),.watchlist-screen :is(small,p) {display:block;color:var(--hint);font-size:.94em;font-weight:500;margin:.25rem 0 0}
+.pref-line,.sleep-prefs h3,.watchlist-heading,.watchlist-filters,.watchlist-item {display:flex;align-items:center;gap:1rem}
+.pref-line,.sleep-prefs h3 {justify-content:space-between}
+.pref-line+.pref-line {margin-top:.9rem;padding-top:.9rem;border-top:1px solid var(--edge)}
+.pref-options,.sleep-prefs .setup-actions {display:flex;gap:.7rem}
+.tv-settings .community-prefs button,.watchlist-screen button {
+  display:inline-flex;justify-content:center;align-items:center;gap:.6rem;background:var(--wash,var(--tile));
+  color:var(--ink);border:1px solid var(--edge);border-radius:.85rem;font-weight:650;min-height:3rem;padding:.6rem 1.1rem;
+}
+.tv-settings .community-prefs .pref-options button {min-width:5rem}
+.tv-settings .community-prefs button[aria-pressed=true],.watchlist-screen button[aria-pressed=true],.watchlist-fields button:last-child {
+  color:var(--on-selected);background:var(--selected);border-color:transparent
+}
+.tv-settings .community-prefs .pref-switch {min-width:6rem}
+.pref-switch::before {content:"";width:.65rem;height:.65rem;border:2px solid;border-radius:50%}
+.pref-switch[aria-pressed=true]::before {background:currentColor}
+.sleep-prefs .setup-actions {margin:1rem 0 .75rem;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.tv-settings .sleep-prefs button {min-width:0;padding:.5rem .1rem}
+.sleep-prefs [role=timer] {font-variant-numeric:tabular-nums;font-weight:650}
+.watchlist-screen {flex:1;width:100%;padding:.8rem 1.45rem 2rem;color:var(--ink);scroll-padding:1.25rem}
+.watchlist-screen svg {height:1.17em;width:1.17em;display:inline-block;vertical-align:middle}
+.watchlist-heading h1 {display:flex;gap:.65rem;align-items:center;font-weight:800;font-size:2rem;letter-spacing:-.035em}
+.watchlist-heading button {margin-left:auto}
+.watchlist-fields {display:grid;grid-template-columns:1.5fr 1fr 1.3fr auto;gap:1rem;margin:1.4rem 0;padding:1.2rem}
+.watchlist-fields button:not(:last-child) {display:block;text-align:left;min-width:0;padding:.8rem 1.15rem}
+.watchlist-fields small {margin:0 0 .25rem;font-size:.86em}
+.watchlist-fields span,.watchlist-item :is(h2,p) {display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.watchlist-fields svg {float:right}
+.watchlist-screen button:disabled {opacity:.45}
+.watchlist-filters {margin:1.65rem 0 1.2rem}
+.watchlist-filters button {border-radius:2rem}
+.watchlist-filters small {margin:0;color:inherit;opacity:.8;font-variant-numeric:tabular-nums}
+.watchlist-item {margin:.7rem 0;padding:1rem 1.25rem}
+.watchlist-item>div {flex:1;min-width:0}
+.watchlist-empty {display:grid;justify-items:center;padding:2.8rem 0}
+.watchlist-empty svg {width:2rem;height:2rem;margin-bottom:.65rem;opacity:.75}

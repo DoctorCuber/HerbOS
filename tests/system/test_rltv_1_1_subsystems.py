@@ -324,3 +324,27 @@ def test_loopback_guard_and_companion_pin_api(tmp_path: Path, monkeypatch):
             assert body["ok"] is True
 
     asyncio.run(_run())
+
+
+def test_watchlist_round_trip_from_tv_editor(tmp_path: Path):
+    def open_watchlist():
+        db = RLTVDatabase(db_path=tmp_path / "watchlist.db")
+        websites = WebsiteManager(db, profiles_root=tmp_path / "profiles")
+        return WatchlistAndSearchService(db, websites, app_mgr_mod.APP_REGISTRY)
+
+    service = open_watchlist()
+    assert not service.add_watchlist_item({"title": "   "})["ok"]
+    draft = {"title": "एक फिल्म", "notes": "Weekend", "provider": "YouTube", "appId": "youtube"}
+    saved = service.add_watchlist_item(draft)
+    assert saved["ok"]
+    item_id = saved["id"]
+    service = open_watchlist()
+    item, = service.list_watchlist(include_completed=False)
+    assert {k: item[k] for k in draft} == draft
+    assert service.update_watchlist_item(item_id, {"completed": True})["ok"]
+    assert service.list_watchlist(include_completed=False) == []
+    assert service.list_watchlist()[0]["completed"]
+    assert service.update_watchlist_item(item_id, {"completed": False})["ok"]
+    assert service.list_watchlist(include_completed=False)[0]["id"] == item_id
+    assert service.remove_watchlist_item(item_id)["ok"]
+    assert open_watchlist().list_watchlist() == []

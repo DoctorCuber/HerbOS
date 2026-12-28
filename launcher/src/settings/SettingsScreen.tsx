@@ -1,3 +1,9 @@
+import { CommunitySettingsPanel, LanguagePicker } from "./CommunitySettingsPanel";
+import { CommunityPreferences } from "../services/communityPreferences";
+import { translate } from "../services/translations";
+import { DisplayPreferences } from "../services/displayPreferences";
+import { SLEEP_TIMER_MINUTES } from "../services/useSleepTimer";
+import { DisplayPreferencesPanel } from "./DisplayPreferencesPanel";
 import { PhoneSettingsEntry } from "../components/PhoneRemote";
 import React, { useState, useEffect, useCallback } from "react";
 import {
@@ -113,6 +119,12 @@ interface SettingsScreenProps {
   brightnessBackend: "ddcutil" | "software";
   wallpaperLight: string;
   wallpaperDark: string;
+  communityPreferences?: CommunityPreferences;
+  onChangeCommunityPreferences?: (patch: Partial<CommunityPreferences>) => void;
+  sleepTimerRemainingSeconds?: number;
+  onSelectSleepTimer?: (minutes: number) => void;
+  displayPreferences?: DisplayPreferences;
+  onChangeDisplayPreferences?: (patch: Partial<DisplayPreferences>) => void;
   screensaverTimeoutSeconds: number;
   lastKeyEvent: RemoteKeyEventLog | null;
   customBindings: Record<string, CustomKeyBinding>;
@@ -198,6 +210,12 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   brightnessBackend,
   wallpaperLight,
   wallpaperDark,
+  communityPreferences,
+  onChangeCommunityPreferences,
+  sleepTimerRemainingSeconds = 0,
+  onSelectSleepTimer,
+  displayPreferences,
+  onChangeDisplayPreferences,
   screensaverTimeoutSeconds,
   lastKeyEvent,
   customBindings,
@@ -550,7 +568,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               onClick={() => { setCategory(cat.id); onFocusCategory(cat.id); }}
             >
               {cat.icon}
-              <span>{cat.label}</span>{active && <span aria-hidden="true" className="rail-mark"/>}
+              <span>{translate(communityPreferences?.language || "en", cat.label)}</span>{active && <span aria-hidden="true" className="rail-mark"/>}
             </button>
           );
         })}
@@ -560,6 +578,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         <PanelBoundary>
         {category === "screensaver" && <AmbientStudio previewVisible={previewVisible} config={homeConfig} save={onSaveHomeConfig}
             wallpaper={getWallpaperById(theme, isDark ? wallpaperDark : wallpaperLight)}
+            reduceMotion={displayPreferences?.reduceMotion}
             timeout={screensaverTimeoutSeconds} setTimeoutSeconds={onChangeScreensaverTimeout}
             start={onPreviewScreensaver} weather={weather} audioSink={telemetry.activeAudioSink}
             wifiSsid={telemetry.wifiSsid} ipAddress={telemetry.ipAddress}
@@ -908,6 +927,33 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               </div>
             </div>
 
+            {displayPreferences && onChangeDisplayPreferences && (
+              <DisplayPreferencesPanel value={displayPreferences} onChange={onChangeDisplayPreferences} language={communityPreferences?.language || "en"}/>
+            )}
+
+            {onSelectSleepTimer && (
+              <section className="community-prefs sleep-prefs" data-testid="sleep-timer-settings">
+                <h3>{translate(communityPreferences?.language || "en", "TV sleep timer")}
+                  <span role="timer">{sleepTimerRemainingSeconds > 0
+                    ? translate(communityPreferences?.language || "en", "Standby in") + " " +
+                      Math.floor(sleepTimerRemainingSeconds / 60) + ":" + String(sleepTimerRemainingSeconds % 60).padStart(2, "0")
+                    : translate(communityPreferences?.language || "en", "Off")}</span>
+                </h3>
+                <div className="setup-actions">
+                  {[0, ...SLEEP_TIMER_MINUTES].map((minutes, idx) => (
+                    <button type="button" key={minutes} data-focus-id={`display-sleep-timer-${minutes}`}
+                      data-focus-scope="root" data-focus-row={9} data-focus-col={idx + 1}
+                      className="display-preference-button" onClick={() => onSelectSleepTimer(minutes)}>
+                      {minutes ? minutes + " " + translate(communityPreferences?.language || "en","min") : translate(communityPreferences?.language || "en","Off")}
+                    </button>
+                  ))}
+                </div>
+                <p>{communityPreferences?.language === "hi" ? "टीवी स्टैंडबाय के लिए HDMI-CEC ज़रूरी है।" : "Sends standby to a compatible HDMI-CEC TV during this launcher session."}</p>
+              </section>
+            )}
+            {communityPreferences && onChangeCommunityPreferences && (
+              <CommunitySettingsPanel value={communityPreferences} onChange={onChangeCommunityPreferences}/>
+            )}
             {/* Overscan Margin */}
             <div>
               <div className={`text-sm font-semibold mb-3 ${isDark ? "text-zinc-200" : "text-zinc-800"}`}>
@@ -920,7 +966,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                     type="button"
                     data-focus-id={`display-overscan-${px}`}
                     data-focus-scope="root"
-                    data-focus-row={6}
+                    data-focus-row={17}
                     data-focus-col={idx + 1}
                     onClick={() => onChangeOverscan(px)}
                     className={`py-3.5 rounded-2xl text-sm font-semibold border tv-spring ${
@@ -1616,6 +1662,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   type="button"
                   data-testid="system-subtab-overview"
                   data-focus-id="system-subtab-overview"
+                  data-focus-down={systemSubTab === "overview" ? "language-en" : undefined}
                   data-focus-scope="root"
                   data-focus-row={5}
                   data-focus-col={1}
@@ -1630,6 +1677,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   type="button"
                   data-testid="system-subtab-authentication"
                   data-focus-id="system-subtab-authentication"
+                  data-focus-down={systemSubTab === "overview" ? "language-en" : undefined}
                   data-focus-scope="root"
                   data-focus-row={5}
                   data-focus-col={2}
@@ -1645,6 +1693,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   type="button"
                   data-testid="system-subtab-remote-access"
                   data-focus-id="system-subtab-remote-access"
+                  data-focus-down={systemSubTab === "overview" ? "language-hi" : undefined}
                   data-focus-scope="root"
                   data-focus-row={5}
                   data-focus-col={3}
@@ -1660,6 +1709,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   type="button"
                   data-testid="system-subtab-updates"
                   data-focus-id="system-subtab-updates"
+                  data-focus-down={systemSubTab === "overview" ? "language-hi" : undefined}
                   data-focus-scope="root"
                   data-focus-row={5}
                   data-focus-col={4}
@@ -1676,6 +1726,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
             {systemSubTab === "overview" && (
               <div data-testid="system-overview-section" className="space-y-6 animate-view-fade">
+                {communityPreferences && onChangeCommunityPreferences &&
+                  <LanguagePicker value={communityPreferences} onChange={onChangeCommunityPreferences}/>}
                 <div className="grid grid-cols-2 gap-3 text-sm">
                   <div className={`p-4 rounded-2xl border ${tileBg}`}>
                     <div className={`text-xs ${subCls}`}>Graphics</div>
@@ -1707,8 +1759,9 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   <button
                     type="button"
                     data-focus-id="sys-reboot"
+                    data-focus-up="language-en"
                     data-focus-scope="root"
-                    data-focus-row={6}
+                    data-focus-row={7}
                     data-focus-col={1}
                     onClick={() => systemBridge.powerAction("reboot")}
                     className={`px-5 py-3 rounded-2xl border text-sm font-semibold flex items-center gap-2 tv-spring ${tileBg}`}
@@ -1719,8 +1772,9 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   <button
                     type="button"
                     data-focus-id="sys-shutdown"
+                    data-focus-up="language-hi"
                     data-focus-scope="root"
-                    data-focus-row={6}
+                    data-focus-row={7}
                     data-focus-col={2}
                     onClick={() => systemBridge.powerAction("shutdown")}
                     className={`px-5 py-3 rounded-2xl text-sm font-semibold flex items-center gap-2 tv-spring ${activePill}`}

@@ -12,3 +12,5 @@ import "./cinema.css";
 
 import "./studio.css";
 import "./settings/updates.css";
+import "./displayPreferences.css";
+import "./community.css";

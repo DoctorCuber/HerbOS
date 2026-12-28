@@ -1,6 +1,6 @@
 # RLTV OS phone remote
 
-The Dynamic Remote Capsule is available in **1.6.2 Stable**. In **Settings → Software Updates**, select **Stable**, check for updates, install 1.6.2 and restart. Refresh the remote page on your phone. To undo the update, select **Restore** for the previous snapshot and restart.
+The Dynamic Remote Capsule is available in **1.6.3 Stable**. In **Settings → Software Updates**, select **Stable**, check for updates, install 1.6.3 and restart. Refresh the remote page on your phone. To undo the update, select **Restore** for the previous snapshot and restart.
 
 ## Pair a phone
 
