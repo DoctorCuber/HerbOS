@@ -2,6 +2,10 @@
 
 Plug a 64-bit Intel or AMD PC into your TV over HDMI. Boot RLTV from USB, scan the QR code on Home and use your phone as the remote. It runs in your phone’s browser. You can even type a search instead of picking letters with the D-pad.
 
+> **[Join the RLTV 2.0 HORIZON early test →](https://rltv.rishabhslab.in/test/?src=github)**
+>
+> Got a spare x86-64 PC or VM? Help test setup, mirroring, audio and the phone remote. Confirm your email to join the list. Private build invitations go out separately. Please keep email addresses out of public issues.
+
 **[Try the interactive demo](https://rltv.rishabhslab.in/#demo)** · [Download 1.6.3 Stable](https://github.com/Rishabhbhasintopic/rltv-os/releases/tag/v1.6.3) · [Install from USB or in Proxmox](docs/INSTALL.md)
 
 [![RLTV OS 1.6.3 Stable. A mini PC connected to a television. Open the interactive launcher demo.](docs/rltv-preview.jpg)](https://rltv.rishabhslab.in/#demo)
