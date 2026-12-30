@@ -87,12 +87,6 @@ The [OTA client](system/ota/rltv_ota_engine.py) checks the release manifest, ver
 
 The [1.6.3 release](https://github.com/Rishabhbhasintopic/rltv-os/releases/tag/v1.6.3) includes separate SHA-256 files for the installer and OTA archive. Verify the [installer ISO](docs/INSTALL.md#check-your-download) and the [OTA archive](https://github.com/Rishabhbhasintopic/rltv-os/releases/download/v1.6.3/rltv-os-1.6.3-amd64.tar.gz.sha256) against their respective checksums.
 
-## Automatic ISO releases
-
-Each push to `main` triggers [Release RLTV ISO](https://github.com/Rishabhbhasintopic/rltv-os/actions/workflows/build.yml). One Linux runner builds the launcher and the Debian 13 AMD64 installer, checks the BIOS and UEFI boot entries and verifies the SHA-256 checksum.
-
-Find the ISO and its checksum in [GitHub Releases](https://github.com/Rishabhbhasintopic/rltv-os/releases) under `iso-<version>-<short commit ID>`. These builds leave the Latest stable release and signed OTA channel unchanged. The public source is RLTV 1.6.3 for AMD64 PCs. HORIZON 2.0 and Raspberry Pi images are separate.
-
 ## Run the launcher locally
 
 Use a current Node.js installation and npm. From the repository root, run the following commands.
