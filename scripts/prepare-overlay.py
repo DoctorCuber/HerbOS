@@ -72,6 +72,139 @@ void server_terminate""")
             replace(seat, line, line + "\n\t" + event)
         replace(root / "output.c", "wlr_scene_output_commit(output->scene_output, NULL);",
                 "tv_position();\n\twlr_scene_output_commit(output->scene_output, NULL);")
+        replace(root / "server.h", "\tCAGE_MULTI_OUTPUT_MODE_LAST,\n",
+                "\tCAGE_MULTI_OUTPUT_MODE_LAST,\n\tCAGE_MULTI_OUTPUT_MODE_MIRROR,\n")
+        replace(root / "cage.c",
+                '\t\t" -m last Use only the last connected output\\n"\n',
+                '\t\t" -m last Use only the last connected output\\n"\n'
+                '\t\t" -m mirror Show the same image on every connected output\\n"\n')
+        replace(root / "cage.c",
+                '\t\t\t} else if (strcmp(optarg, "extend") == 0) {\n'
+                '\t\t\t\tserver->output_mode = CAGE_MULTI_OUTPUT_MODE_EXTEND;\n'
+                '\t\t\t}\n',
+                '\t\t\t} else if (strcmp(optarg, "extend") == 0) {\n'
+                '\t\t\t\tserver->output_mode = CAGE_MULTI_OUTPUT_MODE_EXTEND;\n'
+                '\t\t\t} else if (strcmp(optarg, "mirror") == 0) {\n'
+                '\t\t\t\tserver->output_mode = CAGE_MULTI_OUTPUT_MODE_MIRROR;\n'
+                '\t\t\t}\n')
+        replace(root / "output.h",
+                "void output_set_window_title(struct cg_output *output, const char *title);\n",
+                "void output_set_window_title(struct cg_output *output, const char *title);\n"
+                "void output_get_layout_box(struct cg_server *server, struct wlr_box *box);\n")
+        replace(root / "output.c",
+                '#include <wlr/types/wlr_output_layout.h>\n',
+                '#include <wlr/types/wlr_output_layout.h>\n#include <wlr/util/box.h>\n')
+        replace(root / "output.c",
+                "static void\noutput_enable(struct cg_output *output)\n",
+                """static struct cg_output *
+mirror_primary(struct cg_server *server)
+{
+	struct cg_output *output;
+	struct cg_output *primary = NULL;
+
+	wl_list_for_each (output, &server->outputs, link) {
+		if (output->wlr_output->enabled) {
+			primary = output;
+		}
+	}
+	return primary;
+}
+
+static void
+output_mirror_layout(struct cg_server *server)
+{
+	struct cg_output *primary = mirror_primary(server);
+	struct cg_output *output;
+
+	if (!primary || primary->wlr_output->width <= 0 || primary->wlr_output->height <= 0) {
+		return;
+	}
+
+	wl_list_for_each (output, &server->outputs, link) {
+		struct wlr_output *wlr_output = output->wlr_output;
+		float scale = 1.0f;
+
+		if (!wlr_output->enabled || !output->scene_output) {
+			continue;
+		}
+		if (output != primary && wlr_output->width > 0 && wlr_output->height > 0) {
+			float scale_x = (float)wlr_output->width / (float)primary->wlr_output->width;
+			float scale_y = (float)wlr_output->height / (float)primary->wlr_output->height;
+			scale = scale_x < scale_y ? scale_x : scale_y;
+			if (scale <= 0.0f) {
+				scale = 1.0f;
+			}
+		}
+		if (wlr_output->scale != scale) {
+			struct wlr_output_state state = {0};
+			wlr_output_state_set_scale(&state, scale);
+			wlr_output_commit_state(wlr_output, &state);
+		}
+		output_layout_add(output, 0, 0);
+	}
+}
+
+void
+output_get_layout_box(struct cg_server *server, struct wlr_box *box)
+{
+	if (server->output_mode == CAGE_MULTI_OUTPUT_MODE_MIRROR) {
+		struct cg_output *primary = mirror_primary(server);
+		if (primary) {
+			wlr_output_layout_get_box(server->output_layout, primary->wlr_output, box);
+			return;
+		}
+	}
+	wlr_output_layout_get_box(server->output_layout, NULL, box);
+}
+
+static void
+output_enable(struct cg_output *output)
+""")
+        replace(root / "output.c",
+                "	if (wlr_output_commit_state(wlr_output, &state)) {\n"
+                "		output_layout_add_auto(output);\n"
+                "	}\n"
+                "\n"
+                "	update_output_manager_config(output->server);\n"
+                "}\n",
+                "	if (wlr_output_commit_state(wlr_output, &state)) {\n"
+                "		if (output->server->output_mode == CAGE_MULTI_OUTPUT_MODE_MIRROR) {\n"
+                "			output_mirror_layout(output->server);\n"
+                "		} else {\n"
+                "			output_layout_add_auto(output);\n"
+                "		}\n"
+                "	}\n"
+                "\n"
+                "	update_output_manager_config(output->server);\n"
+                "}\n")
+        replace(root / "output.c",
+                "	free(output);\n"
+                "\n"
+                "	if (wl_list_empty(&server->outputs) && was_nested_output) {\n",
+                "	free(output);\n"
+                "\n"
+                "	if (server->output_mode == CAGE_MULTI_OUTPUT_MODE_MIRROR) {\n"
+                "		output_mirror_layout(server);\n"
+                "		view_position_all(server);\n"
+                "	}\n"
+                "\n"
+                "	if (wl_list_empty(&server->outputs) && was_nested_output) {\n")
+        replace(root / "output.c",
+                "	wlr_log(WLR_DEBUG, \"Enabling new output %s\", wlr_output->name);\n"
+                "	if (wlr_output_commit_state(wlr_output, &state)) {\n"
+                "		output_layout_add_auto(output);\n"
+                "	}\n",
+                "	wlr_log(WLR_DEBUG, \"Enabling new output %s\", wlr_output->name);\n"
+                "	if (wlr_output_commit_state(wlr_output, &state)) {\n"
+                "		if (server->output_mode == CAGE_MULTI_OUTPUT_MODE_MIRROR) {\n"
+                "			output_mirror_layout(server);\n"
+                "		} else {\n"
+                "			output_layout_add_auto(output);\n"
+                "		}\n"
+                "	}\n")
+        replace(root / "view.c",
+                "	wlr_output_layout_get_box(view->server->output_layout, NULL, &layout_box);\n",
+                "	output_get_layout_box(view->server, &layout_box);\n")
         subprocess.run(["meson", "setup", "build", "--wrap-mode=nodownload", "--buildtype=release",
                         "-Dman-pages=disabled"], cwd=root, check=True)
         subprocess.run(["meson", "compile", "-C", "build"], cwd=root, check=True)

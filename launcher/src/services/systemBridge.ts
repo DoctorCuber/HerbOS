@@ -809,7 +809,7 @@ class RLTVSystemBridge {
         autoCheck: true,
         lastCheckedAt: null,
         serverStatus: "unknown",
-        serverUrl: "https://rltvota.rishabhslab.in",
+        serverUrl: "https://herbos.duckdns.org",
         updateAvailable: false,
         releaseName: "",
         releaseDate: "",

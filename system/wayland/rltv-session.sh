@@ -103,10 +103,15 @@ COMPOSITOR=cage
 if [[ -x /opt/rltv/system/wayland/rltv-cage ]] && /opt/rltv/system/wayland/rltv-cage -v >/dev/null 2>&1; then
     COMPOSITOR=/opt/rltv/system/wayland/rltv-cage
 fi
+# Mirror every connected display. Stock Cage only understands extend and last.
+COMPOSITOR_ARGS=(-s)
+if [[ "$COMPOSITOR" != cage ]]; then
+    COMPOSITOR_ARGS+=(-m mirror)
+fi
 if systemd-detect-virt -q 2>/dev/null; then
     if has_display_gpu /sys/class/drm /dev/dri; then
         echo "[RLTV-SESSION] Trying the attached GPU in this VM"
-        if dbus-run-session -- "$COMPOSITOR" -s -- "$LAUNCH_CMD"; then
+        if dbus-run-session -- "$COMPOSITOR" "${COMPOSITOR_ARGS[@]}" -- "$LAUNCH_CMD"; then
             exit 0
         fi
         echo "[RLTV-SESSION] GPU session failed, retrying with software rendering"
@@ -115,7 +120,7 @@ if systemd-detect-virt -q 2>/dev/null; then
     export LIBGL_ALWAYS_SOFTWARE=1
 fi
 if [[ "$COMPOSITOR" != cage ]]; then
-    if dbus-run-session -- "$COMPOSITOR" -s -- "$LAUNCH_CMD"; then
+    if dbus-run-session -- "$COMPOSITOR" "${COMPOSITOR_ARGS[@]}" -- "$LAUNCH_CMD"; then
         exit 0
     fi
     echo "[RLTV-SESSION] Overlay compositor unavailable, starting the distro compositor"

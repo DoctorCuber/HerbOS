@@ -20,6 +20,7 @@
 #include <wlr/types/wlr_seat.h>
 #include "server.h"
 #include "seat.h"
+#include "output.h"
 
 struct frame {
     struct wlr_buffer base;
@@ -67,7 +68,7 @@ static bool no_input(struct wlr_scene_buffer *buffer, double *x, double *y) {
 void tv_position(void) {
     if (!tv.panel && !tv.volume) return;
     struct wlr_box box;
-    wlr_output_layout_get_box(tv.server->output_layout, NULL, &box);
+    output_get_layout_box(tv.server, &box);
     if (!box.width || !box.height) return;
     double scale = box.height / 1080.0;
     if (scale * 730 > box.width) scale = box.width / 730.0;
