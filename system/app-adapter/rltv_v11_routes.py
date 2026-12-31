@@ -268,7 +268,7 @@ def register_v11_subsystems(app: web.Application, manager: Any, app_registry: Di
         elif kind in ("system_power_off", "system_reboot"):
             act = str(p["action"])
             asyncio.get_event_loop().run_in_executor(None, manager.graceful_power, act)
-            msg = "Shutting down RLTV OS..." if act == "shutdown" else "Restarting RLTV OS..."
+            msg = "Shutting down HerbOS..." if act == "shutdown" else "Restarting HerbOS..."
         else:
             return {
                 "ok": False,

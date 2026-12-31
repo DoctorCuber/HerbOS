@@ -307,7 +307,7 @@ class TVHardwareController:
         }
 
     def switch_active_source(self) -> Dict[str, object]:
-        return self.send_cec_command("as", label="Switch TV Input to RLTV")
+        return self.send_cec_command("as", label="Switch TV Input to HerbOS")
 
     def standby_tv(self) -> Dict[str, object]:
         """Put connected HDMI TV into standby."""

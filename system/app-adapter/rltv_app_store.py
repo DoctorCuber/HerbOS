@@ -34,7 +34,7 @@ STORE_CATALOG: List[Dict[str, Any]] = [
         "name": "Immich",
         "version": "1.1.1",
         "category": "Homelab",
-        "developer": "Immich / RLTV Curated",
+        "developer": "Immich / HerbOS Curated",
         "url": "http://immich.local:2283",
         "iconUrl": "https://www.google.com/s2/favicons?domain=immich.app&sz=128",
         "description": "Self-hosted photo and video library for your living room TV. Edit server URL in Web Apps after install.",
@@ -49,7 +49,7 @@ STORE_CATALOG: List[Dict[str, Any]] = [
         "name": "Nextcloud",
         "version": "1.1.1",
         "category": "Homelab",
-        "developer": "Nextcloud / RLTV Curated",
+        "developer": "Nextcloud / HerbOS Curated",
         "url": "http://nextcloud.local",
         "iconUrl": "https://www.google.com/s2/favicons?domain=nextcloud.com&sz=128",
         "description": "Self-hosted cloud files, photos, media, and dashboards. Edit server URL in Web Apps after install.",
@@ -64,14 +64,14 @@ STORE_CATALOG: List[Dict[str, Any]] = [
         "name": "Stremio Web",
         "version": "1.1.0",
         "category": "Streaming",
-        "developer": "Stremio / RLTV Curated",
+        "developer": "Stremio / HerbOS Curated",
         "url": "https://web.stremio.com",
         "iconUrl": "https://www.google.com/s2/favicons?domain=stremio.com&sz=128",
         "description": "Modern media center & addon streaming web interface.",
         "permissions": ["Isolated browser profile", "Fullscreen playback", "D-pad navigation"],
         "userAgentMode": "desktop_linux",
         "zoomLevel": 100,
-        "versionHistory": ["1.1.0 — Verified RLTV TV focus navigation & persistent profile"],
+        "versionHistory": ["1.1.0 — Verified HerbOS TV focus navigation & persistent profile"],
         "packageType": "webapp",
     },
     {
@@ -79,7 +79,7 @@ STORE_CATALOG: List[Dict[str, Any]] = [
         "name": "Crunchyroll",
         "version": "1.1.0",
         "category": "Streaming",
-        "developer": "Crunchyroll / RLTV Curated",
+        "developer": "Crunchyroll / HerbOS Curated",
         "url": "https://www.crunchyroll.com",
         "iconUrl": "https://www.google.com/s2/favicons?domain=crunchyroll.com&sz=128",
         "description": "Anime streaming with Widevine DRM and persistent account login.",
@@ -94,7 +94,7 @@ STORE_CATALOG: List[Dict[str, Any]] = [
         "name": "Twitch",
         "version": "1.1.0",
         "category": "Live",
-        "developer": "Twitch / RLTV Curated",
+        "developer": "Twitch / HerbOS Curated",
         "url": "https://www.twitch.tv",
         "iconUrl": "https://www.google.com/s2/favicons?domain=twitch.tv&sz=128",
         "description": "Live gaming, esports, and creator streams.",
@@ -109,7 +109,7 @@ STORE_CATALOG: List[Dict[str, Any]] = [
         "name": "SonyLIV",
         "version": "1.1.0",
         "category": "Streaming",
-        "developer": "SonyLIV / RLTV Curated",
+        "developer": "SonyLIV / HerbOS Curated",
         "url": "https://www.sonyliv.com",
         "iconUrl": "https://www.google.com/s2/favicons?domain=sonyliv.com&sz=128",
         "description": "Live sports, originals, and Indian entertainment.",
@@ -124,7 +124,7 @@ STORE_CATALOG: List[Dict[str, Any]] = [
         "name": "ZEE5",
         "version": "1.1.0",
         "category": "Streaming",
-        "developer": "ZEE5 / RLTV Curated",
+        "developer": "ZEE5 / HerbOS Curated",
         "url": "https://www.zee5.com",
         "iconUrl": "https://www.google.com/s2/favicons?domain=zee5.com&sz=128",
         "description": "Movies, TV shows, and live channels.",
@@ -139,7 +139,7 @@ STORE_CATALOG: List[Dict[str, Any]] = [
         "name": "Home Assistant Dashboard",
         "version": "1.1.0",
         "category": "Smart Home",
-        "developer": "Home Assistant / RLTV Curated",
+        "developer": "Home Assistant / HerbOS Curated",
         "url": "http://homeassistant.local:8123",
         "iconUrl": "https://www.google.com/s2/favicons?domain=home-assistant.io&sz=128",
         "description": "Full-screen living-room smart home dashboard.",
@@ -154,7 +154,7 @@ STORE_CATALOG: List[Dict[str, Any]] = [
         "name": "Grafana Monitoring",
         "version": "1.1.0",
         "category": "Homelab",
-        "developer": "Grafana Labs / RLTV Curated",
+        "developer": "Grafana Labs / HerbOS Curated",
         "url": "http://127.0.0.1:3000",
         "iconUrl": "https://www.google.com/s2/favicons?domain=grafana.com&sz=128",
         "description": "Real-time homelab metrics and server dashboards.",
@@ -169,7 +169,7 @@ STORE_CATALOG: List[Dict[str, Any]] = [
         "name": "Google Photos",
         "version": "1.1.0",
         "category": "Media",
-        "developer": "Google / RLTV Curated",
+        "developer": "Google / HerbOS Curated",
         "url": "https://photos.google.com",
         "iconUrl": "https://www.google.com/s2/favicons?domain=photos.google.com&sz=128",
         "description": "Browse albums and living-room slideshows.",
@@ -184,7 +184,7 @@ STORE_CATALOG: List[Dict[str, Any]] = [
         "name": "SoundCloud",
         "version": "1.1.0",
         "category": "Music",
-        "developer": "SoundCloud / RLTV Curated",
+        "developer": "SoundCloud / HerbOS Curated",
         "url": "https://soundcloud.com",
         "iconUrl": "https://www.google.com/s2/favicons?domain=soundcloud.com&sz=128",
         "description": "Independent music, DJ sets, and podcasts.",
@@ -199,7 +199,7 @@ STORE_CATALOG: List[Dict[str, Any]] = [
         "name": "Wikipedia",
         "version": "1.1.0",
         "category": "Reference",
-        "developer": "Wikimedia / RLTV Curated",
+        "developer": "Wikimedia / HerbOS Curated",
         "url": "https://en.wikipedia.org",
         "iconUrl": "https://www.google.com/s2/favicons?domain=wikipedia.org&sz=128",
         "description": "Large-text living-room encyclopedia.",
@@ -237,7 +237,7 @@ class RLTVAppStore:
           - Built-in curated catalog manifests carry deterministic SHA-256 digests.
         """
         if manifest.get("packageType") != "webapp":
-            return False, "Only declarative sandboxed web-app manifests are permitted in RLTV App Store"
+            return False, "Only declarative sandboxed web-app manifests are permitted in HerbOS App Store"
         if "script" in manifest or "postInstall" in manifest or "exec" in manifest:
             return False, "Arbitrary executable scripts are forbidden in App Store manifests"
 
@@ -256,7 +256,7 @@ class RLTVAppStore:
         app_id = manifest.get("appId")
         curated = next((c for c in STORE_CATALOG if c["appId"] == app_id), None)
         if curated and _manifest_digest(curated) == _manifest_digest(manifest):
-            return True, "Verified curated RLTV App Store manifest"
+            return True, "Verified curated HerbOS App Store manifest"
         return False, "Unsigned external manifest rejected"
 
     def list_catalog(self) -> List[Dict[str, Any]]:

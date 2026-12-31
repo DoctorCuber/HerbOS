@@ -13,7 +13,7 @@ function pressRemoteKey(code: string, key?: string) {
   });
 }
 
-describe("RL TV OS — Minimal UI, Dark Mode, System Volume HUD (0-100%), Audio Output & OSK", () => {
+describe("HerbOS — Minimal UI, Dark Mode, System Volume HUD (0-100%), Audio Output & OSK", () => {
   beforeEach(() => {
     window.history.pushState({}, "", "/");
     localStorage.clear();
@@ -63,6 +63,8 @@ describe("RL TV OS — Minimal UI, Dark Mode, System Volume HUD (0-100%), Audio 
 
     expect(screen.getByTestId("rltv-root")).toBeInTheDocument();
     expect(screen.getByTestId("home-screen")).toBeInTheDocument();
+    expect(screen.getByLabelText("HerbOS")).toBeInTheDocument();
+    expect(document.body.textContent).toContain("HerbOS");
     expect(document.body.textContent).not.toContain("Tears of Steel");
     expect(document.body.textContent).not.toContain("RishabhsLab-5G");
     expect(document.body.textContent).not.toContain("Continue Watching");

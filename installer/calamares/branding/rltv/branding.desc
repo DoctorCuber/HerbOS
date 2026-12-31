@@ -9,13 +9,13 @@ sidebar: widget
 navigation: widget
 
 strings:
-  productName: "RL TV OS"
-  shortProductName: "RL TV OS"
+  productName: "HerbOS"
+  shortProductName: "HerbOS"
   version: "1.0.0 (Trixie)"
   shortVersion: "1.0.0"
-  versionedName: "RL TV OS 1.0.0 (Rishabh's Lab Television Edition)"
-  shortVersionedName: "RL TV OS 1.0"
-  bootloaderEntryName: "RL TV OS"
+  versionedName: "HerbOS 1.0.0 (Television Edition)"
+  shortVersionedName: "HerbOS 1.0"
+  bootloaderEntryName: "HerbOS"
   productUrl: "https://github.com/Rishabhbhasintopic/rltv-os"
   supportUrl: "https://github.com/Rishabhbhasintopic/rltv-os/issues"
 

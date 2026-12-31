@@ -303,7 +303,7 @@ def test_loopback_guard_and_companion_pin_api(tmp_path: Path, monkeypatch):
             r_comp = await client.get("/companion")
             assert r_comp.status == 200
             text = await r_comp.text()
-            assert "RLTV Phone Companion" in text
+            assert "HerbOS Phone Companion" in text
 
             # Companion action rejects wrong PIN
             r_bad = await client.post("/api/companion/action", json={"pin": "000000", "action": "home"})
