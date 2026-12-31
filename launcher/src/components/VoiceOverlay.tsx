@@ -94,7 +94,7 @@ export const VoiceOverlay: React.FC<VoiceOverlayProps> = ({
             <div>
               <div className="text-xs font-bold uppercase tracking-widest text-indigo-400 flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5" />
-                RLTV Voice Assistant (Local)
+                HerbOS Voice Assistant (Local)
               </div>
               <div data-testid="voice-overlay-status" className="text-sm font-medium opacity-80">
                 {privacyMuted

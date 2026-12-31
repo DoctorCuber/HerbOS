@@ -211,7 +211,7 @@ class VoiceCommandRegistry:
                     params={"action": "shutdown"},
                     raw_text=raw,
                     requires_confirmation=True,
-                    confirmation_prompt="Power off RLTV OS and put TV into standby?",
+                    confirmation_prompt="Power off HerbOS and put TV into standby?",
                     description="Turn off television",
                 )
             if re.search(r"\b(reboot|restart)\s+(the\s+)?(tv|television|system|os|rltv)\b", norm):
@@ -220,7 +220,7 @@ class VoiceCommandRegistry:
                     params={"action": "reboot"},
                     raw_text=raw,
                     requires_confirmation=True,
-                    confirmation_prompt="Restart RLTV OS now?",
+                    confirmation_prompt="Restart HerbOS now?",
                     description="Restart television",
                 )
             return None

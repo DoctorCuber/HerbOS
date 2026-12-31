@@ -186,7 +186,7 @@ def main() -> int:
         logger.info("Starting persistent cec-client listener for TV remote & power control...")
         try:
             active_proc = subprocess.Popen(
-                [cec_bin, "-t", "p", "-o", "RLTV OS", "-d", "8"],
+                [cec_bin, "-t", "p", "-o", "HerbOS", "-d", "8"],
                 stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,

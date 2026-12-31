@@ -1680,7 +1680,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             <div className="flex items-center justify-between gap-4">
               <div>
                 <h2 className={`text-2xl font-bold ${titleCls}`}>System</h2>
-                <p className={`text-sm mt-1 ${subCls}`}>RL TV OS {otaStatus?.currentVersion || ""} • Debian 13 (Trixie)</p>
+                <p className={`text-sm mt-1 ${subCls}`}>HerbOS {otaStatus?.currentVersion || ""} • Debian 13 (Trixie)</p>
               </div>
               <div className="flex items-center gap-2">
                 <button

@@ -37,7 +37,7 @@ export const AppStoreView: React.FC<AppStoreViewProps> = ({
         <div>
           <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2.5">
             <Store className="w-6 h-6 text-indigo-400" />
-            <span>RLTV App Store</span>
+            <span>HerbOS App Store</span>
           </h1>
           <p className={`text-sm mt-0.5 ${subCls}`}>
             Signed, sandboxed web-app manifests running in isolated persistent browser profiles.

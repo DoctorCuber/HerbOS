@@ -86,7 +86,7 @@ export const V11SettingsPanels: React.FC<V11PanelSharedProps & { panel: string }
     const timer = window.setTimeout(() => setResetPending(false), 6000);
     return () => window.clearTimeout(timer);
   }, [resetPending]);
-  const [tvName, setTvName] = useState("RLTV Living Room TV");
+  const [tvName, setTvName] = useState("HerbOS Living Room TV");
 
   useEffect(() => {
     setResetPending(false);
@@ -166,7 +166,7 @@ export const V11SettingsPanels: React.FC<V11PanelSharedProps & { panel: string }
                   homeConfig.defaultStartupApp === aid ? activePill : tileBg
                 }`}
               >
-                {aid === "launcher" ? "RLTV Home" : INITIAL_APPS.find(app => app.id === aid)?.name}
+                {aid === "launcher" ? "HerbOS Home" : INITIAL_APPS.find(app => app.id === aid)?.name}
               </button>
             ))}
           </div>
@@ -351,7 +351,7 @@ export const V11SettingsPanels: React.FC<V11PanelSharedProps & { panel: string }
               <p><strong>Official TV Code Pairing:</strong> {streamDiag.youtubeConnectivity.leanbackPairingInstructions}</p>
               <p className={subCls}><strong>Google Cast Receiver Notice:</strong> {streamDiag.youtubeConnectivity.nativeGoogleCastExplanation}</p>
               <div className="pt-1 flex flex-wrap items-center gap-3">
-                Scan the QR code beside the day/night button to control RLTV with your phone.
+                Scan the QR code beside the day/night button to control HerbOS with your phone.
               </div>
             </div>
           )}
@@ -501,7 +501,7 @@ export const V11SettingsPanels: React.FC<V11PanelSharedProps & { panel: string }
 
         <div className={`p-5 rounded-2xl border space-y-3 ${tileBg}`}>
           <div className="text-sm font-bold flex items-center gap-2">
-            <Smartphone className="w-4 h-4 text-indigo-400" /> RLTV Phone Companion Web Remote
+            <Smartphone className="w-4 h-4 text-indigo-400" /> HerbOS Phone Companion Web Remote
           </div>
           <div className="phone-settings">
             <PhoneSettingsCode/>

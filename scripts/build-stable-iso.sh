@@ -113,15 +113,15 @@ insmod part_gpt
 insmod part_msdos
 set menu_color_normal=white/black
 set menu_color_highlight=black/white
-menuentry "RLTV OS $version - Try live" {
+menuentry "HerbOS $version - Try live" {
     linux /boot/vmlinuz boot=live components quiet rltv.mode=live username=rltv hostname=rltv-os console=ttyS0,115200 console=tty0
     initrd /boot/initrd.img
 }
-menuentry "Install RLTV OS $image_version - choose a disk and confirm" {
+menuentry "Install HerbOS $image_version - choose a disk and confirm" {
     linux /boot/vmlinuz boot=live components quiet rltv.mode=installer username=rltv hostname=rltv-os console=ttyS0,115200 console=tty0
     initrd /boot/initrd.img
 }
-menuentry "RLTV OS $version - HDMI compatibility (1280x720)" {
+menuentry "HerbOS $version - HDMI compatibility (1280x720)" {
     linux /boot/vmlinuz boot=live components quiet rltv.mode=live video=1280x720 username=rltv hostname=rltv-os console=ttyS0,115200 console=tty0
     initrd /boot/initrd.img
 }
@@ -129,14 +129,14 @@ CFG
 mksquashfs "$root" "$disc/live/filesystem.squashfs" -noappend -no-progress -comp zstd -Xcompression-level 8 -processors 4
 if [[ $r2 = yes ]]; then
     # Rebuild BIOS and UEFI partition bounds for the new SquashFS size.
-    xorriso -as mkisofs -R -V "RLTV_OS_${image_version//[.-]/_}" \
+    xorriso -as mkisofs -R -V "HERBOS_${image_version//[.-]/_}" \
         --grub2-mbr "--interval:local_fs:0s-15s:zero_mbrpt,zero_gpt,zero_apm:$base" \
         --protective-msdos-label -partition_cyl_align off -efi-boot-part --efi-boot-image \
         -c boot.catalog -b boot/grub/i386-pc/eltorito.img -no-emul-boot -boot-load-size 4 \
         -boot-info-table --grub2-boot-info -eltorito-alt-boot -e efi.img -no-emul-boot \
         -o "$build/$name" "$disc"
 else
-    grub-mkrescue -o "$build/$name" "$disc" -- -volid "RLTV_OS_${image_version//[.-]/_}"
+    grub-mkrescue -o "$build/$name" "$disc" -- -volid "HERBOS_${image_version//[.-]/_}"
 fi
 xorriso -indev "$build/$name" -report_el_torito plain > "$build/boot.txt"
 grep -q BIOS "$build/boot.txt"

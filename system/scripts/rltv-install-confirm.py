@@ -112,8 +112,8 @@ def confirm(screen, device, details):
             screen.addstr(top + row, (width - len(text)) // 2, text, attr)
 
         screen.erase()
-        line(0, "RLTV OS    /    DISK SETUP", accent)
-        line(2, "Install RLTV OS on this disk?", curses.A_BOLD)
+        line(0, "HerbOS    /    DISK SETUP", accent)
+        line(2, "Install HerbOS on this disk?", curses.A_BOLD)
         line(4, device, accent)
         line(5, details)
         line(7, "All data on this disk may be erased.", danger)

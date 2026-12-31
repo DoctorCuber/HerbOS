@@ -1,6 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
-  <rect x="12" y="12" width="216" height="216" rx="40" fill="#1c1d21" stroke="#3f3f46" stroke-width="3"/>
-  <circle cx="120" cy="104" r="46" fill="#e4e4e7"/>
-  <text x="120" y="120" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="44" font-weight="700" fill="#ffffff">RL</text>
-  <text x="120" y="190" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="600" fill="#e4e4e7">RL TV</text>
+  <rect x="12" y="12" width="216" height="216" rx="40" fill="#142016" stroke="#3f6b45" stroke-width="3"/>
+  <path d="M120 168 V96" stroke="#d7f5c4" stroke-width="8" stroke-linecap="round"/>
+  <path d="M120 104 C86 102 62 76 66 48 C98 54 120 78 120 104Z" fill="#7dce73"/>
+  <path d="M120 118 C154 114 180 88 176 60 C144 66 120 92 120 118Z" fill="#a6e08a"/>
+  <path d="M120 142 C92 144 74 126 78 106 C100 110 120 126 120 142Z" fill="#5fb85a"/>
+  <text x="120" y="204" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="600" fill="#e4e4e7">HerbOS</text>
 </svg>

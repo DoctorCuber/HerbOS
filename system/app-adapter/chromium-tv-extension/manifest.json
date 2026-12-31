@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "RL TV OS Universal Remote & System Companion",
+  "name": "HerbOS Universal Remote & System Companion",
   "version": "2.10.0",
   "description": "One D-pad controller for TV apps, playback controls, volume, remote bindings and an on-screen keyboard.",
   "permissions": [

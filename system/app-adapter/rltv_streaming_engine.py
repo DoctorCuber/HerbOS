@@ -300,10 +300,10 @@ class StreamingEngine:
         return self._ensure_companion_pin()
 
     def get_tv_display_name(self) -> str:
-        return str(self.db.get_kv("connectivity", "tv_display_name", socket.gethostname() or "RLTV Living Room TV"))
+        return str(self.db.get_kv("connectivity", "tv_display_name", socket.gethostname() or "HerbOS Living Room TV"))
 
     def set_tv_display_name(self, name: str) -> str:
-        clean = (name or "").strip()[:48] or "RLTV Living Room TV"
+        clean = (name or "").strip()[:48] or "HerbOS Living Room TV"
         self.db.set_kv("connectivity", "tv_display_name", clean)
         return clean
 
@@ -555,7 +555,7 @@ class StreamingEngine:
                 ),
                 "nativeGoogleCastReceiver": False,
                 "nativeGoogleCastExplanation": (
-                    "Official Google Cast receiver (_googlecast._tcp) requires signed Google Cast hardware/Android TV certification keys. RLTV OS never spoofs cryptographic device certification."
+                    "Official Google Cast receiver (_googlecast._tcp) requires signed Google Cast hardware/Android TV certification keys. HerbOS never spoofs cryptographic device certification."
                 ),
                 "companionRemoteEnabled": True,
                 "companionUrl": f"http://{host_ip}:{port}/companion",

@@ -98,7 +98,7 @@ assemble_iso_image() {
              "${ISO_STAGE}/boot/grub" \
              "${ISO_STAGE}/.disk"
 
-    echo "RL TV OS ${ISO_VERSION} (Debian 13 Trixie Smart Television Operating System) - amd64" > "${ISO_STAGE}/.disk/info"
+    echo "HerbOS ${ISO_VERSION} (Debian 13 Trixie Smart Television Operating System) - amd64" > "${ISO_STAGE}/.disk/info"
 
     # Copy Debian 13 amd64 kernel and initramfs
     cp -f "/boot/vmlinuz-${KERNEL_VER}" "${ISO_STAGE}/boot/vmlinuz"

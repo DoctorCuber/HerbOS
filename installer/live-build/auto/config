@@ -9,8 +9,8 @@ lb config noauto \
     --bootloaders "grub-efi" \
     --chroot-filesystem squashfs \
     --debian-installer none \
-    --iso-application "RL TV OS 1.0.0" \
+    --iso-application "HerbOS 1.0.0" \
     --iso-publisher "Rishabhs Lab" \
-    --iso-volume "RL_TV_OS_1_0_0" \
+    --iso-volume "HERBOS_1_0_0" \
     --bootappend-live "boot=live components quiet splash username=rltv hostname=rltv-os" \
     "${@}"

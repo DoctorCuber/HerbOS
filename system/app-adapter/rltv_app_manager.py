@@ -498,7 +498,7 @@ class UniversalAppAdapterManager:
                 "supervised": sup_pid is not None,
                 "alreadyOnLauncher": True,
                 "navigateUrl": "http://127.0.0.1:8765",
-                "message": "Already on RL TV Launcher (preserved without restart)",
+                "message": "Already on HerbOS Launcher (preserved without restart)",
             }
 
         msg_start = f"HOME_TRANSITION_STARTED active_service={active_service} profile={profile_dir} reason=HOME_TRANSITION"
@@ -510,7 +510,7 @@ class UniversalAppAdapterManager:
         return {
             "ok": True,
             "appId": "launcher",
-            "name": "RL TV Launcher",
+            "name": "HerbOS Launcher",
             "activeService": active_service,
             "supervised": supervised,
             "navigateUrl": "http://127.0.0.1:8765",
@@ -542,11 +542,11 @@ class UniversalAppAdapterManager:
             return {
                 "ok": True,
                 "appId": "launcher",
-                "name": "RL TV Launcher",
+                "name": "HerbOS Launcher",
                 "supervised": supervised,
                 "navigateUrl": f"http://127.0.0.1:8765{query}",
                 "navigationStack": list(self.navigation_history),
-                "message": "Switched to RL TV Launcher",
+                "message": "Switched to HerbOS Launcher",
             }
         meta = APP_REGISTRY.get(app_id)
         if not meta:

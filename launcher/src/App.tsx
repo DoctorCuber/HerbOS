@@ -1471,9 +1471,14 @@ export const App: React.FC = () => {
       <div className="tv-shell relative z-10 flex-1 flex flex-col min-h-0">
         {/* Top Minimal Navigation Bar */}
         <header className="flex items-center justify-between shrink-0 mb-4">
-          <div className="tv-logo" aria-label="RL TV">
-            <svg viewBox="0 0 42 38" aria-hidden="true"><path d="M5 5 Q5 1 9 3 L36 17 Q40 19 36 21 L9 35 Q5 37 5 33Z" fill="#ff9352"/><path d="M7 6 20 19 7 32Z" fill="#ffdb91"/></svg>
-            <b>RL</b>TV
+          <div className="tv-logo" aria-label="HerbOS">
+            <svg viewBox="0 0 42 38" aria-hidden="true">
+              <path d="M21 34 V16" stroke="#d7f5c4" strokeWidth="2.2" strokeLinecap="round" fill="none"/>
+              <path d="M21 17 C12 16 7 10 8 4 C16 5 21 10 21 17Z" fill="#7dce73"/>
+              <path d="M21 21 C30 20 36 14 35 8 C27 9 21 15 21 21Z" fill="#a6e08a"/>
+              <path d="M21 27 C14 28 9 24 10 19 C16 20 21 23 21 27Z" fill="#5fb85a"/>
+            </svg>
+            <b>Herb</b>OS
           </div>
           <nav
             aria-label="Primary Navigation"
