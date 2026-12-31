@@ -30,7 +30,7 @@ def frame(name, state, pin="", mobile=False, mode="fill", selection=None):
     def label(x, y, text, size, color=INK, bold=False, anchor="lm"):
         draw.text((x, y), text, fill=color, font=font(size, bold), anchor=anchor)
     draw.polygon([(121, 90), (121, 137), (163, 113)], GOLD)
-    label(181, 113, "RLTV", 36, bold=True)
+    label(181, 113, "HerbOS", 36, bold=True)
     label(326, 113, " /   Screen Mirroring", 31, MUTED)
     statuses = {"starting": "Starting receiver", "ready": "Ready to connect",
                 "offline": "No network", "code": "Ready to connect",

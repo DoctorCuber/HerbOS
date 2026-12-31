@@ -26,7 +26,17 @@ def console_keys():
         ec.KEY_TAB: 9, ec.KEY_ENTER: 10, ec.KEY_KPENTER: 10, ec.KEY_OK: 10,
         ec.KEY_SELECT: 10, ec.KEY_BACK: 27, ec.KEY_ESC: 27, ec.KEY_BACKSPACE: 27,
         ec.KEY_HOME: curses.KEY_HOME, ec.KEY_HOMEPAGE: curses.KEY_HOME,
+        getattr(ec, "BTN_A", ec.BTN_SOUTH): 10, getattr(ec, "BTN_SOUTH", 0x130): 10,
+        getattr(ec, "BTN_B", ec.BTN_EAST): 27, getattr(ec, "BTN_EAST", 0x131): 27,
     }
+    hat_x = getattr(ec, "ABS_HAT0X", 16)
+    hat_y = getattr(ec, "ABS_HAT0Y", 17)
+
+    def abs_codes(dev):
+        codes = set()
+        for item in dev.capabilities().get(ec.EV_ABS, ()):
+            codes.add(item[0] if isinstance(item, tuple) else item)
+        return codes
     devices = {}
     rescan = 0
     try:
@@ -37,7 +47,8 @@ def console_keys():
                         dev = evdev.InputDevice(path)
                     except OSError:
                         continue
-                    if keys.keys() & set(dev.capabilities().get(ec.EV_KEY, ())):
+                    caps = set(dev.capabilities().get(ec.EV_KEY, ()))
+                    if keys.keys() & caps or abs_codes(dev) & {hat_x, hat_y}:
                         devices[path] = dev
                     else:
                         dev.close()
@@ -49,10 +60,19 @@ def console_keys():
                 try:
                     for event in dev.read():
                         # Never auto-confirm on a held or auto-repeating button.
+                        mapped = None
                         if event.type == ec.EV_KEY and event.value == 1:
+                            mapped = keys.get(event.code, 0)
+                        elif event.type == ec.EV_ABS and event.value:
+                            # Xbox 360 D-pads report hat axes, not BTN_DPAD_*.
+                            if event.code == hat_x:
+                                mapped = curses.KEY_LEFT if event.value < 0 else curses.KEY_RIGHT
+                            elif event.code == hat_y:
+                                mapped = curses.KEY_UP if event.value < 0 else curses.KEY_DOWN
+                        if mapped is not None:
                             if Path("/sys/class/tty/tty0/active").read_text().strip() != "tty1":
                                 yield curses.KEY_HOME
-                            yield keys.get(event.code, 0)
+                            yield mapped
                 except OSError:
                     devices.pop(dev.path).close()
                     yield 0  # Disarm on disconnect.
@@ -92,8 +112,8 @@ def confirm(screen, device, details):
             screen.addstr(top + row, (width - len(text)) // 2, text, attr)
 
         screen.erase()
-        line(0, "RLTV OS    /    DISK SETUP", accent)
-        line(2, "Install RLTV OS on this disk?", curses.A_BOLD)
+        line(0, "HerbOS    /    DISK SETUP", accent)
+        line(2, "Install HerbOS on this disk?", curses.A_BOLD)
         line(4, device, accent)
         line(5, details)
         line(7, "All data on this disk may be erased.", danger)

@@ -40,7 +40,7 @@ def identity(mobile=False):
     if len(suffix) != 5:
         raise ValueError("Invalid receiver address")
     addr = b"\x02" + suffix
-    return "RLTV " + addr[-2:].hex().upper(), addr.hex(":")
+    return "HerbOS " + addr[-2:].hex().upper(), addr.hex(":")
 
 
 def lan_addresses():
@@ -295,7 +295,7 @@ def main():
     from gi.repository import Gtk, GLib, Gdk
     from screen import layout
 
-    window = Gtk.Window(title="RLTV Screen Mirroring")
+    window = Gtk.Window(title="HerbOS Screen Mirroring")
     window.fullscreen()
     window.set_decorated(False)
     picture, render = layout(Gtk, Gdk)
@@ -332,7 +332,7 @@ def main():
                 menu.selected = None
             state, current_code = status, code
             announce_size()
-            name = "RLTV" if state in ("starting", "error") else identity(mobile)[0]
+            name = "HerbOS" if state in ("starting", "error") else identity(mobile)[0]
             render(name, status, code, mobile, sizing.mode, menu.selected)
         return False
 

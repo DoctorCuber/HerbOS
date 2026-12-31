@@ -9,8 +9,18 @@ sys.path.insert(0, str(ROOT / "system" / "app-adapter"))
 from rltv_app_manager import UniversalAppAdapterManager, APP_REGISTRY
 
 def test_all_streaming_and_media_apps_registered():
-    required = {"youtube", "netflix", "primevideo", "jiohotstar", "spotify", "kodi", "plex", "jellyfin", "browser"}
+    required = {
+        "youtube", "netflix", "primevideo", "espn", "disneyplus", "hbomax", "hulu", "peacock",
+        "jiohotstar", "spotify", "kodi", "plex", "jellyfin", "browser",
+    }
     assert required.issubset(set(APP_REGISTRY.keys()))
+    assert APP_REGISTRY["espn"]["url"] == "https://www.espn.com/watch/"
+    assert APP_REGISTRY["disneyplus"]["url"] == "https://www.disneyplus.com/"
+    assert APP_REGISTRY["hbomax"]["url"] == "https://www.max.com/"
+    assert APP_REGISTRY["hulu"]["url"] == "https://www.hulu.com/"
+    assert APP_REGISTRY["peacock"]["url"] == "https://www.peacocktv.com/"
+    for app_id in ("espn", "disneyplus", "hbomax", "hulu", "peacock"):
+        assert APP_REGISTRY[app_id]["mode"] == "MODE_3_COMPATIBILITY"
 
 def test_universal_app_adapter_lifecycle_and_runaway_prevention():
     mgr = UniversalAppAdapterManager()
@@ -36,7 +46,7 @@ def test_universal_app_adapter_lifecycle_and_runaway_prevention():
     assert close_res["ok"] is True
 
 def test_systemd_services_kodi_xml_and_chromium_extension():
-    for svc in ["rltv-backend.service", "rltv-input.service", "rltv-keyboard.service", "rltv-kiosk.service", "rltv-watchdog.service"]:
+    for svc in ["rltv-backend.service", "rltv-input.service", "rltv-keyboard.service", "rltv-xbox360.service", "rltv-kiosk.service", "rltv-watchdog.service"]:
         p = ROOT / "system" / "services" / svc
         assert p.exists(), f"Missing systemd unit {svc}"
         content = p.read_text()

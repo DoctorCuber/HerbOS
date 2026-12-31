@@ -70,22 +70,36 @@ def test_remote_launch_routes_and_search(tmp_path: Path, monkeypatch):
                     "appId": app_id, "spawnRealProcess": True, "search": search,
                 })
 
-            for app_id in ("youtube", "netflix", "primevideo", "jiohotstar", "spotify",
+            for app_id in ("youtube", "netflix", "primevideo", "espn", "disneyplus", "hbomax",
+                           "hulu", "peacock", "jiohotstar", "spotify",
                            "sonyliv", "kodi", "plex", "jellyfin", "browser", "mirror"):
                 reply = await launch(app_id)
                 data = await reply.json()
                 assert reply.status == 200 and data["ok"] and data["supervised"], (app_id, data)
                 assert calls[-1] == (app_id, "")
-            for app_id in ("youtube", "netflix", "primevideo", "spotify", "browser"):
+            search_prefixes = {
+                "youtube": "https://www.youtube.com/tv#/search?q=",
+                "netflix": "https://www.netflix.com/search?q=",
+                "primevideo": "https://www.primevideo.com/search?phrase=",
+                "espn": "https://www.espn.com/search/_/q/",
+                "disneyplus": "https://www.disneyplus.com/search?q=",
+                "hbomax": "https://play.max.com/search?q=",
+                "hulu": "https://www.hulu.com/search?q=",
+                "peacock": "https://www.peacocktv.com/search?q=",
+                "spotify": "https://open.spotify.com/search/",
+                "browser": "https://www.google.com/search?q=",
+            }
+            for app_id, prefix in search_prefixes.items():
                 reply = await launch(app_id, "A & B/#")
-                assert reply.status == 200 and calls[-1][0] == app_id
-                assert calls[-1][1].endswith("A%20%26%20B%2F%23")
+                assert reply.status == 200 and calls[-1] == (app_id, prefix + "A%20%26%20B%2F%23")
             assert calls[-1] == ("browser", "https://www.google.com/search?q=A%20%26%20B%2F%23")
             assert app_mgr_mod.APP_REGISTRY["browser"]["url"] == "https://www.google.com/"
             assert (await launch("kodi", "test")).status == 400
             catalog = await (await client.get("/api/apps/managed")).json()
             assert {item["appId"] for item in catalog["apps"]} == set(app_mgr_mod.APP_REGISTRY)
             assert "youtube" in app_mgr_mod.APP_REGISTRY
+            for app_id in ("espn", "disneyplus", "hbomax", "hulu", "peacock"):
+                assert app_id in app_mgr_mod.APP_REGISTRY
             count = len(calls)
             assert (await launch("android:com.example.tv")).status == 404
             assert len(calls) == count
@@ -108,6 +122,21 @@ def test_tv_boot_and_app_switcher_have_no_package_runtime():
     assert app_mgr_mod.APP_REGISTRY["youtube"]["url"] == "https://www.youtube.com/tv"
     assert app_mgr_mod.APP_REGISTRY["kodi"]["url"] == "native://kodi"
     assert app_mgr_mod.APP_REGISTRY["jellyfin"]["url"] == "native://jellyfin"
+    supervisor = (REPO_ROOT / "system/scripts/rltv-app-supervisor").read_text(encoding="utf-8")
+    launch = (REPO_ROOT / "system/scripts/rltv-launch-app").read_text(encoding="utf-8")
+    stop = (REPO_ROOT / "system/scripts/rltv-graceful-browser-stop").read_text(encoding="utf-8")
+    for app_id, url in (
+        ("espn", "https://www.espn.com/watch/"),
+        ("disneyplus", "https://www.disneyplus.com/"),
+        ("hbomax", "https://www.max.com/"),
+        ("hulu", "https://www.hulu.com/"),
+        ("peacock", "https://www.peacocktv.com/"),
+    ):
+        assert app_mgr_mod.APP_REGISTRY[app_id]["url"] == url
+        assert app_id in supervisor
+        assert f"    {app_id})" in launch
+        assert url in launch
+        assert app_id in stop
     assert not (REPO_ROOT / "system/services/rltv-waydroid.service").exists()
 
 

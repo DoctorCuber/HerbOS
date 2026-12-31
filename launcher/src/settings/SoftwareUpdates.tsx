@@ -213,7 +213,7 @@ export function SoftwareUpdates({ focusPrimary }: { focusPrimary?: () => void })
 
   return <article data-testid="settings-panel-ota" className="update-center">
     <header className="update-hero">
-      <div className="update-eyebrow">RLTV OS <i/> Software Updates {report && <b>{channels[report.channel]}</b>}</div>
+      <div className="update-eyebrow">HerbOS <i/> Software Updates {report && <b>{channels[report.channel]}</b>}</div>
       <h2 data-testid="ota-status-label" aria-live="polite">{title}</h2>
       <p>{report && <>Installed {version(report.currentVersion)}</>}
         {(offer || restart) && target && target !== report?.currentVersion && <strong> → {version(target)}</strong>}

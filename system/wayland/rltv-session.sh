@@ -16,9 +16,15 @@ LOG_FILE="/tmp/rltv-session.log"
 exec > >(tee -a "${LOG_FILE}" 2>/dev/null) 2>&1
 echo "[RLTV-SESSION] Starting RL TV OS Wayland Session as user=$(id -un) uid=$(id -u) HOME=${HOME}..."
 
-for mod in drm drm_kms_helper virtio_gpu bochs usbhid hid_generic evdev uinput; do
+for mod in drm drm_kms_helper virtio_gpu bochs usbhid hid_generic evdev uinput xpad joydev; do
     sudo -n /sbin/modprobe "$mod" 2>/dev/null || true
 done
+if [ -f /opt/rltv/system/input-manager/rltv_xbox360_mapper.py ]; then
+    if ! sudo -n /bin/systemctl start rltv-xbox360.service 2>/dev/null; then
+        sudo -n /usr/bin/python3 /opt/rltv/system/input-manager/rltv_xbox360_mapper.py \
+            >>/tmp/rltv-xbox360.log 2>&1 &
+    fi
+fi
 
 export XDG_SESSION_TYPE=wayland
 export XDG_CURRENT_DESKTOP=RLTV

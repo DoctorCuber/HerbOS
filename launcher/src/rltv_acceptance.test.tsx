@@ -3,6 +3,7 @@ import { render, screen, fireEvent, act } from "@testing-library/react";
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { App } from "./App";
 import { SpatialNavigationEngine } from "./navigation/NavigationEngine";
+import { INITIAL_APPS } from "./services/appCatalog";
 import { systemBridge } from "./services/systemBridge";
 
 function pressRemoteKey(code: string, key?: string) {
@@ -12,7 +13,7 @@ function pressRemoteKey(code: string, key?: string) {
   });
 }
 
-describe("RL TV OS — Minimal UI, Dark Mode, System Volume HUD (0-100%), Audio Output & OSK", () => {
+describe("HerbOS — Minimal UI, Dark Mode, System Volume HUD (0-100%), Audio Output & OSK", () => {
   beforeEach(() => {
     window.history.pushState({}, "", "/");
     localStorage.clear();
@@ -62,6 +63,8 @@ describe("RL TV OS — Minimal UI, Dark Mode, System Volume HUD (0-100%), Audio 
 
     expect(screen.getByTestId("rltv-root")).toBeInTheDocument();
     expect(screen.getByTestId("home-screen")).toBeInTheDocument();
+    expect(screen.getByLabelText("HerbOS")).toBeInTheDocument();
+    expect(document.body.textContent).toContain("HerbOS");
     expect(document.body.textContent).not.toContain("Tears of Steel");
     expect(document.body.textContent).not.toContain("RishabhsLab-5G");
     expect(document.body.textContent).not.toContain("Continue Watching");
@@ -175,6 +178,7 @@ describe("RL TV OS — Minimal UI, Dark Mode, System Volume HUD (0-100%), Audio 
       screen.getByTestId("settings-cat-remote").click();
     });
     expect(screen.getByTestId("settings-panel-remote")).toBeInTheDocument();
+    expect(screen.getByTestId("remote-xbox-pads")).toBeInTheDocument();
 
     // Start capture -> press F4 -> bind to Toggle Dark / Light Mode
     act(() => {
@@ -550,14 +554,49 @@ describe("RL TV OS — Minimal UI, Dark Mode, System Volume HUD (0-100%), Audio 
     expect(screen.getByTestId("home-app-youtube")).toBeInTheDocument();
   });
 
-  it("16. Offers eleven TV apps directly and keeps diagnostics free of runtime controls", () => {
+  it("lists ESPN, Disney+, HBO Max, Hulu, and Peacock on Home from the launcher catalog", () => {
+    render(<App />);
+    for (const app of [
+      { id: "espn", name: "ESPN", url: "https://www.espn.com/watch/" },
+      { id: "disneyplus", name: "Disney+", url: "https://www.disneyplus.com/" },
+      { id: "hbomax", name: "HBO Max", url: "https://www.max.com/" },
+      { id: "hulu", name: "Hulu", url: "https://www.hulu.com/" },
+      { id: "peacock", name: "Peacock", url: "https://www.peacocktv.com/" },
+    ]) {
+      const catalogApp = INITIAL_APPS.find((entry) => entry.id === app.id);
+      expect(catalogApp?.name).toBe(app.name);
+      expect(catalogApp?.url).toBe(app.url);
+      expect(catalogApp?.launchCommand).toBe(`/usr/local/bin/rltv-launch-app ${app.id}`);
+      expect(screen.getByTestId(`home-app-${app.id}`)).toBeInTheDocument();
+    }
+  });
+
+  it("shows Widevine status and the Chrome install action in Settings -> Streaming", async () => {
+    render(<App />);
+    await act(async () => { await new Promise((r) => setTimeout(r, 60)); });
+    fireEvent.click(screen.getByTestId("nav-tab-settings"));
+    fireEvent.click(screen.getByTestId("settings-cat-streaming"));
+    expect(screen.getByTestId("settings-panel-streaming")).toBeInTheDocument();
+    expect(screen.getByTestId("widevine-setup-card")).toBeInTheDocument();
+    expect(screen.getByTestId("widevine-status")).toHaveTextContent("Not detected");
+    expect(screen.getByTestId("widevine-install-btn")).toHaveTextContent("Install Widevine");
+    for (const appId of ["espn", "disneyplus", "hbomax", "hulu", "peacock"]) {
+      expect(screen.getByTestId(`streaming-tab-${appId}`)).toBeInTheDocument();
+    }
+  });
+
+  it("16. Offers every catalog TV app directly and keeps diagnostics free of runtime controls", () => {
     render(<App />);
     fireEvent.click(screen.getByTestId("nav-tab-settings"));
     fireEvent.click(screen.getByTestId("settings-cat-applications"));
-    expect(screen.getAllByTestId(/^manage-open-/)).toHaveLength(11);
+    expect(screen.getAllByTestId(/^manage-open-/)).toHaveLength(INITIAL_APPS.length);
     expect(screen.getByTestId("manage-open-mirror")).toHaveAccessibleName("Open Screen Mirroring");
     expect(screen.getByTestId("manage-open-youtube")).toHaveAccessibleName("Open YouTube");
     expect(screen.getByTestId("manage-open-kodi")).toBeInTheDocument();
+    for (const appId of ["espn", "disneyplus", "hbomax", "hulu", "peacock"]) {
+      expect(document.querySelector(`[data-focus-id="startup-${appId}"]`)).not.toBeNull();
+      expect(screen.getByTestId(`manage-open-${appId}`)).toBeInTheDocument();
+    }
     expect(screen.getByTestId("toggle-resume-last-app")).toBeInTheDocument();
     expect(screen.queryByTestId("apps-provision-youtube-btn")).not.toBeInTheDocument();
     expect(document.querySelector('input[type="file"]')).toBeNull();

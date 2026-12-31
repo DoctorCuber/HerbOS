@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <defs><linearGradient id="dplus" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b1f4b"/><stop offset="100%" stop-color="#113a8a"/></linearGradient></defs>
+  <rect width="240" height="240" rx="54" fill="url(#dplus)"/>
+  <text x="120" y="118" text-anchor="middle" font-family="Georgia,serif" font-size="36" font-weight="700" fill="#ffffff">Disney</text>
+  <text x="168" y="118" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="36" font-weight="800" fill="#7dd3fc">+</text>
+  <path d="M58 148 Q120 176 182 148" fill="none" stroke="#93c5fd" stroke-width="6" stroke-linecap="round"/>
+</svg>

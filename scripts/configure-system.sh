@@ -63,11 +63,11 @@ main() {
     cp -f "${ROOT_DIR}/system/scripts/rltv-app-supervisor" "${TARGET_ROOT}/usr/local/bin/rltv-app-supervisor"
     chmod 755 "${TARGET_ROOT}/usr/local/sbin/rltv-ota-apply" "${TARGET_ROOT}/usr/local/sbin/rltv-graceful-browser-stop" "${TARGET_ROOT}/usr/local/sbin/rltv-debian-installer" "${TARGET_ROOT}/usr/local/bin/rltv-app-supervisor"
     cat > "${TARGET_ROOT}/etc/rltv/os-release" << OSEOF
-NAME="RL TV OS"
-VERSION="${ISO_VERSION} (Rishabh's Lab Television Edition)"
+NAME="HerbOS"
+VERSION="${ISO_VERSION} (Television Edition)"
 ID=rltv
 ID_LIKE=debian
-PRETTY_NAME="RL TV OS ${ISO_VERSION} (Debian 13 Trixie Smart TV)"
+PRETTY_NAME="HerbOS ${ISO_VERSION} (Debian 13 Trixie Smart TV)"
 VERSION_ID="${ISO_VERSION}"
 HOME_URL="https://rltv.rishabhslab.in/"
 OSEOF
@@ -79,6 +79,7 @@ OSEOF
     cp -f "${ROOT_DIR}/system/scripts/rltv-launch-app" "${TARGET_ROOT}/usr/local/bin/rltv-launch-app"
     cp -f "${ROOT_DIR}/system/scripts/rltv-watchdog.sh" "${TARGET_ROOT}/usr/local/bin/rltv-watchdog"
     ln -sf "/opt/rltv/system/input-manager/rltv_input_daemon.py" "${TARGET_ROOT}/usr/local/bin/rltv-input-daemon"
+    ln -sf "/opt/rltv/system/input-manager/rltv_xbox360_mapper.py" "${TARGET_ROOT}/usr/local/bin/rltv-xbox360-mapper"
     ln -sf "/opt/rltv/system/keyboard-service/rltv_keyboard_daemon.py" "${TARGET_ROOT}/usr/local/bin/rltv-keyboard-daemon"
     ln -sf "/opt/rltv/system/app-adapter/rltv_app_manager.py" "${TARGET_ROOT}/usr/local/bin/rltv-app-manager"
     chmod +x "${TARGET_ROOT}/usr/local/bin/rltv-launch-app" "${TARGET_ROOT}/usr/local/bin/rltv-watchdog"
@@ -91,6 +92,8 @@ OSEOF
     # 5. Install udev rules
     cp -f "${ROOT_DIR}/system/udev/99-rltv-remotes.rules" \
           "${TARGET_ROOT}/etc/udev/rules.d/99-rltv-remotes.rules"
+    cp -f "${ROOT_DIR}/system/udev/99-rltv-xbox360.rules" \
+          "${TARGET_ROOT}/etc/udev/rules.d/99-rltv-xbox360.rules"
 
     # 6. Install Kodi remote keymaps & media sources into /etc/skel
     cp -rf "${ROOT_DIR}/system/configuration/kodi/userdata/"* \
@@ -102,8 +105,8 @@ OSEOF
     cp -f "${ROOT_DIR}/assets/boot/boot-logo.png" "${TARGET_ROOT}/usr/share/plymouth/themes/rltv/boot-logo.png"
     cat > "${TARGET_ROOT}/usr/share/plymouth/themes/rltv/rltv.plymouth" << 'PLYEOF'
 [Plymouth Theme]
-Name=RL TV OS Boot Animation
-Description=Rishabh's Lab Television OS Cinematic Boot Splash
+Name=HerbOS Boot Animation
+Description=HerbOS Cinematic Boot Splash
 ModuleName=script
 
 [script]

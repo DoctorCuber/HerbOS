@@ -45,9 +45,9 @@ describe("Home app order", () => {
     });
     const first = render(<App/>);
     await waitFor(() => expect(focused()).toBe("home-app-youtube"));
-    keys(...Array(8).fill("ArrowRight"), "ArrowDown");
+    keys(...Array(original.indexOf("jellyfin")).fill("ArrowRight"), "ArrowDown");
     expect(focused()).toBe("move-app");
-    keys("Enter", ...Array(10).fill("ArrowLeft"));
+    keys("Enter", ...Array(original.indexOf("jellyfin")).fill("ArrowLeft"));
     expect(focused()).toBe("home-app-jellyfin");
     expect(screen.getByText("Move Jellyfin")).toBeVisible();
     const expected = ["jellyfin", ...original.filter(id => id !== "jellyfin")];

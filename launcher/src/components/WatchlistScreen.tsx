@@ -6,6 +6,7 @@ import { v11Bridge, WatchlistItem } from "../services/v11Bridge";
 
 const PROVIDERS = [
   ["YouTube", "youtube"], ["Netflix", "netflix"], ["Prime Video", "primevideo"],
+  ["ESPN", "espn"], ["Disney+", "disneyplus"], ["HBO Max", "hbomax"], ["Hulu", "hulu"], ["Peacock", "peacock"],
   ["JioHotstar", "jiohotstar"], ["SonyLIV", "sonyliv"], ["Kodi", "kodi"], ["Jellyfin", "jellyfin"]
 ] as const;
 type Filter = "All" | "Up next" | "Watched";

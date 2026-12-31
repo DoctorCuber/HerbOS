@@ -279,6 +279,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   const [cecMsg, setCecMsg] = useState<string>("");
   const [remoteDevices, setRemoteDevices] = useState<any[]>([]);
   const [remoteBatteries, setRemoteBatteries] = useState<any[]>([]);
+  const [controllerPads, setControllerPads] = useState<any[]>([]);
   const [weatherCityDraft, setWeatherCityDraft] = useState<string>(homeConfig.weatherCity || "New Delhi");
   const [greetingDraft, setGreetingDraft] = useState<string>(homeConfig.greetingName || "Rishabh");
 
@@ -431,6 +432,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         if (r) {
           setRemoteDevices(Array.isArray(r.devices) ? r.devices : []);
           setRemoteBatteries(Array.isArray(r.batteries) ? r.batteries : []);
+          setControllerPads(Array.isArray(r.pads) ? r.pads : []);
         }
       });
     }
@@ -1504,6 +1506,29 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               )}
             </div>
 
+            <div data-testid="remote-xbox-pads" className={`p-4 rounded-2xl border space-y-2 ${tileBg}`}>
+              <div className="flex items-center justify-between">
+                <div className="text-xs font-semibold">Connected Xbox 360 controllers</div>
+                <span className={`text-[11px] ${subCls}`}>D-pad / left stick · A OK · B Back · Guide Home · Start Menu</span>
+              </div>
+              {controllerPads.length > 0 ? (
+                <div className="grid grid-cols-2 gap-2">
+                  {controllerPads.map((pad: any) => (
+                    <div key={pad.path} className="p-2.5 rounded-xl bg-black/15 border border-white/10 text-xs">
+                      <div className="font-semibold truncate">{pad.name}</div>
+                      <div className={`text-[11px] font-mono ${subCls}`}>
+                        {pad.path}{pad.vendor && pad.product ? ` • ${pad.vendor}:${pad.product}` : ""}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className={`text-xs ${subCls}`}>
+                  No wired Xbox 360 pad detected. Plug in a Microsoft or compatible USB controller to use it as a TV remote.
+                </div>
+              )}
+            </div>
+
             {capturingKey && (
               <div
                 data-testid="remote-capture-banner"
@@ -1655,7 +1680,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             <div className="flex items-center justify-between gap-4">
               <div>
                 <h2 className={`text-2xl font-bold ${titleCls}`}>System</h2>
-                <p className={`text-sm mt-1 ${subCls}`}>RL TV OS {otaStatus?.currentVersion || ""} • Debian 13 (Trixie)</p>
+                <p className={`text-sm mt-1 ${subCls}`}>HerbOS {otaStatus?.currentVersion || ""} • Debian 13 (Trixie)</p>
               </div>
               <div className="flex items-center gap-2">
                 <button

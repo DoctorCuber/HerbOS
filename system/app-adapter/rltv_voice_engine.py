@@ -174,7 +174,7 @@ class VoiceCommandRegistry:
 
     def list_supported_examples(self) -> List[Dict[str, str]]:
         return [
-            {"category": "Apps", "example": "Open YouTube / Netflix / Prime Video / JioHotstar / Kodi / Spotify"},
+            {"category": "Apps", "example": "Open YouTube / Netflix / Prime Video / Disney+ / Hulu / HBO Max / ESPN / Peacock / Kodi / Spotify"},
             {"category": "Websites", "example": "Open Home Assistant / Open Grafana / Open <website name>"},
             {"category": "Search", "example": "Search YouTube for Linux tutorials / Search the web for Debian"},
             {"category": "Volume", "example": "Set volume to 50% / Increase volume / Decrease volume / Mute"},
@@ -211,7 +211,7 @@ class VoiceCommandRegistry:
                     params={"action": "shutdown"},
                     raw_text=raw,
                     requires_confirmation=True,
-                    confirmation_prompt="Power off RLTV OS and put TV into standby?",
+                    confirmation_prompt="Power off HerbOS and put TV into standby?",
                     description="Turn off television",
                 )
             if re.search(r"\b(reboot|restart)\s+(the\s+)?(tv|television|system|os|rltv)\b", norm):
@@ -220,7 +220,7 @@ class VoiceCommandRegistry:
                     params={"action": "reboot"},
                     raw_text=raw,
                     requires_confirmation=True,
-                    confirmation_prompt="Restart RLTV OS now?",
+                    confirmation_prompt="Restart HerbOS now?",
                     description="Restart television",
                 )
             return None
@@ -323,6 +323,20 @@ class VoiceCommandRegistry:
             "amazon prime": "primevideo",
             "amazon prime video": "primevideo",
             "prime": "primevideo",
+            "espn": "espn",
+            "espn+": "espn",
+            "espn plus": "espn",
+            "disney+": "disneyplus",
+            "disney plus": "disneyplus",
+            "disneyplus": "disneyplus",
+            "disney": "disneyplus",
+            "hbo max": "hbomax",
+            "hbomax": "hbomax",
+            "hbo": "hbomax",
+            "max": "hbomax",
+            "hulu": "hulu",
+            "peacock": "peacock",
+            "peacock tv": "peacock",
             "jiohotstar": "jiohotstar",
             "jio hotstar": "jiohotstar",
             "hotstar": "jiohotstar",

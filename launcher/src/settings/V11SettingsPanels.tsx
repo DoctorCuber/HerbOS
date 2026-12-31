@@ -63,7 +63,7 @@ export const V11SettingsPanels: React.FC<V11PanelSharedProps & { panel: string }
   const titleCls = isDark ? "text-white" : "text-zinc-950";
 
   const [managedApps, setManagedApps] = useState<ManagedAppInfo[]>([]);
-  const [streamSvc, setStreamSvc] = useState<"youtube" | "netflix" | "jiohotstar">("youtube");
+  const [streamSvc, setStreamSvc] = useState<"youtube" | "netflix" | "espn" | "disneyplus" | "hbomax" | "hulu" | "peacock" | "jiohotstar">("youtube");
   const [streamDiag, setStreamDiag] = useState<Record<string, any> | null>(null);
   const [voiceStatus, setVoiceStatus] = useState<VoiceStatusReport | null>(null);
   const [perf, setPerf] = useState<PerformanceSnapshot | null>(null);
@@ -79,13 +79,14 @@ export const V11SettingsPanels: React.FC<V11PanelSharedProps & { panel: string }
   const [haEntities, setHaEntities] = useState<SmartHomeEntity[]>([]);
   const [haFeedback, setHaFeedback] = useState("");
 
+  const [widevineBusy, setWidevineBusy] = useState(false);
   const [resetPending, setResetPending] = useState(false);
   useEffect(() => {
     if (!resetPending) return;
     const timer = window.setTimeout(() => setResetPending(false), 6000);
     return () => window.clearTimeout(timer);
   }, [resetPending]);
-  const [tvName, setTvName] = useState("RLTV Living Room TV");
+  const [tvName, setTvName] = useState("HerbOS Living Room TV");
 
   useEffect(() => {
     setResetPending(false);
@@ -153,7 +154,7 @@ export const V11SettingsPanels: React.FC<V11PanelSharedProps & { panel: string }
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <span className={`text-xs ${subCls}`}>Default Startup:</span>
-            {["launcher", "youtube", "netflix", "primevideo", "jiohotstar", "kodi"].map((aid) => (
+            {["launcher", "youtube", "netflix", "primevideo", "espn", "disneyplus", "hbomax", "hulu", "peacock", "jiohotstar", "kodi"].map((aid) => (
               <button
                 key={aid}
                 type="button"
@@ -165,7 +166,7 @@ export const V11SettingsPanels: React.FC<V11PanelSharedProps & { panel: string }
                   homeConfig.defaultStartupApp === aid ? activePill : tileBg
                 }`}
               >
-                {aid === "launcher" ? "RLTV Home" : INITIAL_APPS.find(app => app.id === aid)?.name}
+                {aid === "launcher" ? "HerbOS Home" : INITIAL_APPS.find(app => app.id === aid)?.name}
               </button>
             ))}
           </div>
@@ -227,29 +228,62 @@ export const V11SettingsPanels: React.FC<V11PanelSharedProps & { panel: string }
   if (panel === "streaming") {
     return (
       <div data-testid="settings-panel-streaming" className="space-y-5 animate-view-fade">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className={`text-2xl font-bold ${titleCls}`}>Streaming</h2>
             <p className={`text-sm mt-1 ${subCls}`}>
               Check playback, copy protection and video decoding for each service.
             </p>
           </div>
-          <div className="flex gap-2">
-            {(["youtube", "netflix", "jiohotstar"] as const).map((svc) => (
+          <div className="flex flex-wrap gap-2">
+            {(["youtube", "netflix", "espn", "disneyplus", "hbomax", "hulu", "peacock", "jiohotstar"] as const).map((svc) => (
               <button
                 key={svc}
                 type="button"
                 data-testid={`streaming-tab-${svc}`}
                 aria-pressed={streamSvc === svc}
                 onClick={() => setStreamSvc(svc)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold border capitalize ${
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold border ${
                   streamSvc === svc ? activePill : tileBg
                 }`}
               >
-                {svc === "youtube" ? "YouTube" : svc === "netflix" ? "Netflix" : "JioHotstar"}
+                {INITIAL_APPS.find((app) => app.id === svc)?.name || svc}
               </button>
             ))}
           </div>
+        </div>
+
+        <div data-testid="widevine-setup-card" className={`p-5 rounded-2xl border space-y-3 ${tileBg}`}>
+          <div className="font-bold text-base">Widevine for protected playback</div>
+          <p className={`text-xs ${subCls}`}>
+            This ISO does not include Google's Widevine module. Install it from the official Chrome package.
+            Only WidevineCdm is copied into Chromium; Chrome itself is not installed.
+          </p>
+          <div className="text-xs">
+            Widevine CDM: <strong data-testid="widevine-status">{streamDiag?.widevine?.available ? "Installed" : "Not detected"}</strong>
+            {streamDiag?.widevine?.path ? <span className={`ml-2 font-mono ${subCls}`}>{streamDiag.widevine.path}</span> : null}
+          </div>
+          <p className={`text-xs ${subCls}`}>
+            {streamDiag?.widevine?.securityLevelNote || "Linux Chromium typically operates at Widevine L3. Some services may limit browser quality."}
+          </p>
+          <button
+            type="button"
+            data-testid="widevine-install-btn"
+            data-focus-id="widevine-install-btn"
+            disabled={widevineBusy}
+            onClick={async () => {
+              setWidevineBusy(true);
+              onToast(streamDiag?.widevine?.available ? "Updating Widevine from Google Chrome…" : "Downloading Widevine from Google Chrome…");
+              const res = await v11Bridge.installWidevine();
+              onToast(res.message);
+              const diag = await v11Bridge.getStreamingDiagnostics(streamSvc);
+              if (diag) setStreamDiag(diag);
+              setWidevineBusy(false);
+            }}
+            className={`px-4 py-2 rounded-xl text-xs font-bold ${activePill}`}
+          >
+            {widevineBusy ? "Installing Widevine…" : streamDiag?.widevine?.available ? "Reinstall Widevine" : "Install Widevine"}
+          </button>
         </div>
 
         <div className={`p-5 rounded-2xl border space-y-4 ${tileBg}`}>
@@ -317,7 +351,7 @@ export const V11SettingsPanels: React.FC<V11PanelSharedProps & { panel: string }
               <p><strong>Official TV Code Pairing:</strong> {streamDiag.youtubeConnectivity.leanbackPairingInstructions}</p>
               <p className={subCls}><strong>Google Cast Receiver Notice:</strong> {streamDiag.youtubeConnectivity.nativeGoogleCastExplanation}</p>
               <div className="pt-1 flex flex-wrap items-center gap-3">
-                Scan the QR code beside the day/night button to control RLTV with your phone.
+                Scan the QR code beside the day/night button to control HerbOS with your phone.
               </div>
             </div>
           )}
@@ -467,7 +501,7 @@ export const V11SettingsPanels: React.FC<V11PanelSharedProps & { panel: string }
 
         <div className={`p-5 rounded-2xl border space-y-3 ${tileBg}`}>
           <div className="text-sm font-bold flex items-center gap-2">
-            <Smartphone className="w-4 h-4 text-indigo-400" /> RLTV Phone Companion Web Remote
+            <Smartphone className="w-4 h-4 text-indigo-400" /> HerbOS Phone Companion Web Remote
           </div>
           <div className="phone-settings">
             <PhoneSettingsCode/>

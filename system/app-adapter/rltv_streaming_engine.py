@@ -50,6 +50,51 @@ STREAMING_APPS: Dict[str, Dict[str, Any]] = {
         "requiresWidevine": True,
         "notes": "Uses dedicated persistent Widevine-enabled desktop Linux profile.",
     },
+    "espn": {
+        "name": "ESPN",
+        "slug": "espn",
+        "defaultUrl": "https://www.espn.com/watch/",
+        "fallbackUrl": "https://www.espn.com/watch/",
+        "compatibilityProfiles": ["desktop_drm", "auto"],
+        "requiresWidevine": True,
+        "notes": "Uses dedicated persistent Widevine-enabled desktop Linux profile.",
+    },
+    "disneyplus": {
+        "name": "Disney+",
+        "slug": "disneyplus",
+        "defaultUrl": "https://www.disneyplus.com/",
+        "fallbackUrl": "https://www.disneyplus.com/",
+        "compatibilityProfiles": ["desktop_drm", "auto"],
+        "requiresWidevine": True,
+        "notes": "Uses dedicated persistent Widevine-enabled desktop Linux profile.",
+    },
+    "hbomax": {
+        "name": "HBO Max",
+        "slug": "hbomax",
+        "defaultUrl": "https://www.max.com/",
+        "fallbackUrl": "https://www.max.com/",
+        "compatibilityProfiles": ["desktop_drm", "auto"],
+        "requiresWidevine": True,
+        "notes": "Uses dedicated persistent Widevine-enabled desktop Linux profile.",
+    },
+    "hulu": {
+        "name": "Hulu",
+        "slug": "hulu",
+        "defaultUrl": "https://www.hulu.com/",
+        "fallbackUrl": "https://www.hulu.com/",
+        "compatibilityProfiles": ["desktop_drm", "auto"],
+        "requiresWidevine": True,
+        "notes": "Uses dedicated persistent Widevine-enabled desktop Linux profile.",
+    },
+    "peacock": {
+        "name": "Peacock",
+        "slug": "peacock",
+        "defaultUrl": "https://www.peacocktv.com/",
+        "fallbackUrl": "https://www.peacocktv.com/",
+        "compatibilityProfiles": ["desktop_drm", "auto"],
+        "requiresWidevine": True,
+        "notes": "Uses dedicated persistent Widevine-enabled desktop Linux profile.",
+    },
     "jiohotstar": {
         "name": "JioHotstar",
         "slug": "jiohotstar",
@@ -255,10 +300,10 @@ class StreamingEngine:
         return self._ensure_companion_pin()
 
     def get_tv_display_name(self) -> str:
-        return str(self.db.get_kv("connectivity", "tv_display_name", socket.gethostname() or "RLTV Living Room TV"))
+        return str(self.db.get_kv("connectivity", "tv_display_name", socket.gethostname() or "HerbOS Living Room TV"))
 
     def set_tv_display_name(self, name: str) -> str:
-        clean = (name or "").strip()[:48] or "RLTV Living Room TV"
+        clean = (name or "").strip()[:48] or "HerbOS Living Room TV"
         self.db.set_kv("connectivity", "tv_display_name", clean)
         return clean
 
@@ -436,6 +481,20 @@ class StreamingEngine:
             "message": f"Cleared temporary cache for {meta['name']} ({freed // 1024} KB freed; account login preserved)",
         }
 
+    def get_widevine_status(self) -> Dict[str, Any]:
+        return detect_widevine_cdm()
+
+    def install_widevine(self) -> Dict[str, Any]:
+        from rltv_widevine import install_widevine_from_chrome
+
+        result = install_widevine_from_chrome()
+        status = detect_widevine_cdm()
+        result["widevine"] = status
+        if result.get("ok") and not status.get("available"):
+            result["ok"] = False
+            result["message"] = "Widevine files were copied but the CDM library was not detected."
+        return result
+
     def run_service_diagnostics(self, service: str, lan_ip: str = "", port: int = 8765) -> Dict[str, Any]:
         slug = "prime-video" if service == "primevideo" else service
         app_id = "primevideo" if slug == "prime-video" else slug
@@ -496,7 +555,7 @@ class StreamingEngine:
                 ),
                 "nativeGoogleCastReceiver": False,
                 "nativeGoogleCastExplanation": (
-                    "Official Google Cast receiver (_googlecast._tcp) requires signed Google Cast hardware/Android TV certification keys. RLTV OS never spoofs cryptographic device certification."
+                    "Official Google Cast receiver (_googlecast._tcp) requires signed Google Cast hardware/Android TV certification keys. HerbOS never spoofs cryptographic device certification."
                 ),
                 "companionRemoteEnabled": True,
                 "companionUrl": f"http://{host_ip}:{port}/companion",

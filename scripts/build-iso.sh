@@ -80,6 +80,7 @@ prepare_debian13_chroot() {
 
     ln -sf /etc/systemd/system/rltv-backend.service "${DIST_DIR}/staging-rootfs/etc/systemd/system/multi-user.target.wants/rltv-backend.service"
     ln -sf /etc/systemd/system/rltv-input.service "${DIST_DIR}/staging-rootfs/etc/systemd/system/multi-user.target.wants/rltv-input.service"
+    ln -sf /etc/systemd/system/rltv-xbox360.service "${DIST_DIR}/staging-rootfs/etc/systemd/system/multi-user.target.wants/rltv-xbox360.service"
     ln -sf /etc/systemd/system/rltv-keyboard.service "${DIST_DIR}/staging-rootfs/etc/systemd/system/multi-user.target.wants/rltv-keyboard.service"
     ln -sf /etc/systemd/system/rltv-watchdog.service "${DIST_DIR}/staging-rootfs/etc/systemd/system/multi-user.target.wants/rltv-watchdog.service"
     ln -sf /etc/systemd/system/rltv-kiosk.service "${DIST_DIR}/staging-rootfs/etc/systemd/system/graphical.target.wants/rltv-kiosk.service"
@@ -97,7 +98,7 @@ assemble_iso_image() {
              "${ISO_STAGE}/boot/grub" \
              "${ISO_STAGE}/.disk"
 
-    echo "RL TV OS ${ISO_VERSION} (Debian 13 Trixie Smart Television Operating System) - amd64" > "${ISO_STAGE}/.disk/info"
+    echo "HerbOS ${ISO_VERSION} (Debian 13 Trixie Smart Television Operating System) - amd64" > "${ISO_STAGE}/.disk/info"
 
     # Copy Debian 13 amd64 kernel and initramfs
     cp -f "/boot/vmlinuz-${KERNEL_VER}" "${ISO_STAGE}/boot/vmlinuz"

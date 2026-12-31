@@ -190,7 +190,8 @@ def test_phone_in_app_dpad_no_duplicates_and_overlay_priority(tmp_path, monkeypa
                 res = await client.post(path, headers=headers, json={"kind":"remote", "action":action})
                 return res.status
 
-            for active in ("youtube", "netflix", "prime-video", "spotify", "sonyliv",
+            for active in ("youtube", "netflix", "prime-video", "espn", "disneyplus", "hbomax",
+                           "hulu", "peacock", "spotify", "sonyliv",
                            "jiohotstar", "plex", "browser", "web:site", "kodi", "jellyfin"):
                 for action, key in (("UP", "UP"), ("RIGHT", "RIGHT"), ("DOWN", "DOWN"),
                                     ("LEFT", "LEFT"), ("OK", "ENTER"),

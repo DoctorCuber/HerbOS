@@ -13,7 +13,7 @@ WEB_CUSTOM_UA=""
 WEB_ZOOM_FACTOR=""
 case "${APP_ID}" in
     primevideo|prime-video) PROFILE_SLUG="prime-video" ;;
-    youtube|netflix|jiohotstar|sonyliv|spotify|plex|browser|launcher) PROFILE_SLUG="${APP_ID}" ;;
+    youtube|netflix|espn|disneyplus|hbomax|hulu|peacock|jiohotstar|sonyliv|spotify|plex|browser|launcher) PROFILE_SLUG="${APP_ID}" ;;
     mirror)
         MIRROR="${RLTV_ROOT}/system/mirror"
         export LD_LIBRARY_PATH="${MIRROR}/runtime/lib"
@@ -229,6 +229,31 @@ case "${PROFILE_SLUG}" in
     prime-video)
         TARGET_URL="https://www.primevideo.com"
         if [[ "${EXTRA_QUERY}" == "https://www.primevideo.com/search?phrase="* ]]; then TARGET_URL="${EXTRA_QUERY}"; fi
+        exec_chromium_sigdfl "${COMMON_CHROMIUM_FLAGS[@]}" --user-agent="${DESKTOP_LINUX_UA}" "${TARGET_URL}"
+        ;;
+    espn)
+        TARGET_URL="https://www.espn.com/watch/"
+        if [[ "${EXTRA_QUERY}" == "https://www.espn.com/search/_/q/"* ]]; then TARGET_URL="${EXTRA_QUERY}"; fi
+        exec_chromium_sigdfl "${COMMON_CHROMIUM_FLAGS[@]}" --user-agent="${DESKTOP_LINUX_UA}" "${TARGET_URL}"
+        ;;
+    disneyplus)
+        TARGET_URL="https://www.disneyplus.com/"
+        if [[ "${EXTRA_QUERY}" == "https://www.disneyplus.com/search?q="* ]]; then TARGET_URL="${EXTRA_QUERY}"; fi
+        exec_chromium_sigdfl "${COMMON_CHROMIUM_FLAGS[@]}" --user-agent="${DESKTOP_LINUX_UA}" "${TARGET_URL}"
+        ;;
+    hbomax)
+        TARGET_URL="https://www.max.com/"
+        if [[ "${EXTRA_QUERY}" == "https://play.max.com/search?q="* ]]; then TARGET_URL="${EXTRA_QUERY}"; fi
+        exec_chromium_sigdfl "${COMMON_CHROMIUM_FLAGS[@]}" --user-agent="${DESKTOP_LINUX_UA}" "${TARGET_URL}"
+        ;;
+    hulu)
+        TARGET_URL="https://www.hulu.com/"
+        if [[ "${EXTRA_QUERY}" == "https://www.hulu.com/search?q="* ]]; then TARGET_URL="${EXTRA_QUERY}"; fi
+        exec_chromium_sigdfl "${COMMON_CHROMIUM_FLAGS[@]}" --user-agent="${DESKTOP_LINUX_UA}" "${TARGET_URL}"
+        ;;
+    peacock)
+        TARGET_URL="https://www.peacocktv.com/"
+        if [[ "${EXTRA_QUERY}" == "https://www.peacocktv.com/search?q="* ]]; then TARGET_URL="${EXTRA_QUERY}"; fi
         exec_chromium_sigdfl "${COMMON_CHROMIUM_FLAGS[@]}" --user-agent="${DESKTOP_LINUX_UA}" "${TARGET_URL}"
         ;;
     jiohotstar)
