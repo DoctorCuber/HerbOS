@@ -2,7 +2,7 @@
 """
 RLTV OS — Production OTA Update Client Engine
 Handles:
-  - HTTPS-only manifest retrieval from https://rltvota.rishabhslab.in
+  - HTTPS-only manifest retrieval from https://herbos.duckdns.org
   - Internet connectivity pre-check
   - Channel isolation (stable / beta / development)
   - Ed25519 cryptographic signature verification against embedded public key
@@ -41,7 +41,7 @@ except ImportError:
 logger = logging.getLogger("rltv-ota-engine")
 
 VALID_CHANNELS = ("stable", "beta", "development")
-DEFAULT_OTA_BASE_URL = "https://rltvota.rishabhslab.in"
+DEFAULT_OTA_BASE_URL = "https://herbos.duckdns.org"
 SIGNED_MANIFEST_FIELDS = (
     "product",
     "channel",

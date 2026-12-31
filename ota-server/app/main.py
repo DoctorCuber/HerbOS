@@ -12,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .db import OTADatabase, VALID_CHANNELS
 
-DEFAULT_PUBLIC_BASE_URL = "https://rltvota.rishabhslab.in"
+DEFAULT_PUBLIC_BASE_URL = "https://herbos.duckdns.org"
 
 
 def build_manifest(rec: Dict[str, Any], public_base_url: str) -> Dict[str, Any]:

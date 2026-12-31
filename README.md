@@ -106,6 +106,8 @@ The [installer](installer), [build scripts](scripts), [system services](system/s
 
 This snapshot omits private development history, lab configuration, deployment state, signing secrets, old website builds and test screenshots. It replaces machine-specific paths and network addresses with portable defaults. The development QEMU and Compose examples bind to localhost.
 
+The fork update server, Docker setup and publishing steps are in [`ota-server/README.md`](ota-server/README.md).
+
 ## Make the ISO image
 
 The installer ISO is a live Debian image with **Try live** and **Install** boot entries. Build it on Debian 13 amd64 as root. ISO creation writes timestamps into the image, so two builds of the same tree can have different checksums. Publish the SHA-256 of the image you distribute.
