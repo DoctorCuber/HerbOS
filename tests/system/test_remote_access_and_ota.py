@@ -237,11 +237,11 @@ def test_remote_access_manager_reports_lan_hostname_port_tailscale_and_controls(
 # ==============================================================================
 
 def test_ota_security_no_private_key_in_image_and_https_hostname_only():
-    """Security gates: private signing key MUST NOT exist in TV image; TV config MUST use https://herbos.duckdns.org."""
+    """Security gates: private signing key MUST NOT exist in TV image; TV config MUST use https://rltvota.rishabhslab.in."""
     assert list(CHROOT.rglob("*signing.key*")) == [], "Private key leaked into TV chroot!"
     assert (CHROOT / "etc/rltv/ota-signing.pub").is_file()
     ota_conf = (CHROOT / "etc/rltv/ota.conf").read_text(encoding="utf-8")
-    assert "OTA_BASE_URL=https://herbos.duckdns.org" in ota_conf
+    assert "OTA_BASE_URL=https://rltvota.rishabhslab.in" in ota_conf
     assert "OTA_CHANNEL=stable" in ota_conf
     assert not re.search(r"\b(?:\d{1,3}\.){3}\d{1,3}\b", ota_conf)
 
@@ -258,7 +258,7 @@ def test_ota_security_no_private_key_in_image_and_https_hostname_only():
         allow_insecure_http_for_tests=False,
     )
     with pytest.raises(ValueError, match="non-HTTPS"):
-        eng._validate_url_scheme("http://herbos.duckdns.org/api/v1/ota/stable/manifest.json")
+        eng._validate_url_scheme("http://rltvota.rishabhslab.in/api/v1/ota/stable/manifest.json")
 
 
 def test_ota_no_update_available_and_server_unavailable(live_ota_env):

@@ -79,8 +79,6 @@ The [OTA client](system/ota/rltv_ota_engine.py) checks the release manifest, ver
 
 The [1.6.3 release](https://github.com/Rishabhbhasintopic/rltv-os/releases/tag/v1.6.3) includes separate SHA-256 files for the installer and OTA archive. Verify the [installer ISO](docs/INSTALL.md#check-your-download) and the [OTA archive](https://github.com/Rishabhbhasintopic/rltv-os/releases/download/v1.6.3/rltv-os-1.6.3-amd64.tar.gz.sha256) against their respective checksums.
 
-To build and publish a new update from this checkout, follow [Issue an update](#issue-an-update). To produce a bootable installer, follow [Make the ISO image](#make-the-iso-image).
-
 ## Run the launcher locally
 
 Use a current Node.js installation and npm. From the repository root, run the following commands.
@@ -108,22 +106,11 @@ The [installer](installer), [build scripts](scripts), [system services](system/s
 
 This snapshot omits private development history, lab configuration, deployment state, signing secrets, old website builds and test screenshots. It replaces machine-specific paths and network addresses with portable defaults. The development QEMU and Compose examples bind to localhost.
 
-## Issue an update
+## Make the ISO image
 
-Installed TVs receive updates over HTTPS from the OTA server named in [`system/configuration/ota.conf`](system/configuration/ota.conf). The TV checks a signed manifest, downloads `rltv-os-<version>-amd64.tar.gz`, verifies the SHA-256 and Ed25519 signature, then installs the package. Profiles, Wi-Fi, SSH keys and other local state stay in place.
+The installer ISO is a live Debian image with **Try live** and **Install** boot entries. Build it on Debian 13 amd64 as root. ISO creation writes timestamps into the image, so two builds of the same tree can have different checksums. Publish the SHA-256 of the image you distribute.
 
-On a TV that is already running 1.5.0 or later:
-
-1. Open **Settings → Software Updates**.
-2. Choose the channel that matches the release: **Stable**, **Beta** or **Development**.
-3. Choose **Check for updates**, then **Download update** and **Install update**.
-4. Restart when the TV asks. To undo that update, choose **Restore** for the previous snapshot and restart.
-
-A clean USB install has no previous snapshot. Rollback cannot undo a disk installation.
-
-### Build the update package
-
-Use a Debian 13 amd64 host with network access and at least 10 GiB free. From the repository root:
+1. Install the host packages:
 
 ```sh
 ./scripts/install-dependencies.sh
@@ -132,7 +119,14 @@ sudo apt-get install -y meson ninja-build cmake build-essential pkg-config \
   libgstreamer-plugins-base1.0-dev libplist-dev libssl-dev
 ```
 
-Set the same version in [`system/configuration/version`](system/configuration/version) and [`launcher/package.json`](launcher/package.json). Stable releases use `X.Y.Z`. Beta releases use `X.Y.Z-betaN` or `X.Y.Z-beta.N`. Then prepare the runtime and build the unsigned archive:
+2. Download the pinned 1.5.0-r2 base ISO and confirm its checksum:
+
+```sh
+curl -LO https://github.com/Rishabhbhasintopic/rltv-os/releases/download/v1.5.0/RL-TV-OS-1.5.0-r2-amd64.iso
+echo "871dd120e72e3a8a24e0265e75a1d70cb9bb2a0b5dc39c8107fad874074401d2  RL-TV-OS-1.5.0-r2-amd64.iso" | sha256sum -c
+```
+
+3. Set the same version in [`system/configuration/version`](system/configuration/version) and [`launcher/package.json`](launcher/package.json). Then build the launcher, runtime and installer archive:
 
 ```sh
 ./scripts/build-launcher.sh
@@ -149,88 +143,17 @@ dist/1.6.4/rltv-os-1.6.4-amd64.tar.gz
 dist/1.6.4/rltv-os-1.6.4-amd64.tar.gz.sha256
 ```
 
-`build-beta-ota.py` writes an unsigned package. The TV accepts the update only after the matching private key signs the manifest.
-
-### Sign and publish the update
-
-The repository includes the OTA public key. It does not include the private signing key. Keep that private key on the release host only.
-
-This fork trusts [`system/configuration/ota-signing.pub`](system/configuration/ota-signing.pub) and fetches updates from `https://herbos.duckdns.org`. New installs pick up that URL and public key from the rebuilt ISO.
-
-To run your own update server for this fork:
-
-1. Generate a new keypair and copy the public key into both TV and server locations.
-2. Point `OTA_BASE_URL` in `system/configuration/ota.conf` at your HTTPS hostname. The TV refuses plain HTTP.
-3. Rebuild the ISO so new installs embed the new URL and public key. TVs already installed from another image keep the URL and key they were shipped with until they receive an update that changes those files.
-
-```sh
-cd ota-server
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-.venv/bin/python cli/rltv_ota_cli.py keygen
-cp keys/rltv-ota-signing.pub ../system/configuration/ota-signing.pub
-```
-
-Start the server behind HTTPS. The Compose file binds the app to localhost:
-
-```sh
-cd ota-server
-docker compose up -d --build
-```
-
-Publish the archive from the same `ota-server` directory. Set `RLTV_OTA_PUBLIC_URL` to the HTTPS URL TVs will use:
-
-```sh
-export RLTV_OTA_PUBLIC_URL=https://updates.example.com
-.venv/bin/python cli/rltv_ota_cli.py publish \
-  ../dist/1.6.4/rltv-os-1.6.4-amd64.tar.gz \
-  --version 1.6.4 \
-  --channel stable \
-  --min-version 1.5.0 \
-  --name "HerbOS 1.6.4" \
-  --notes-file ../docs/RELEASE-1.6.4.md
-```
-
-Use `--channel beta` or `--channel development` for those tracks. List what the server is offering, inspect one release, or move a channel back to an earlier published version with:
-
-```sh
-.venv/bin/python cli/rltv_ota_cli.py releases --channel stable
-.venv/bin/python cli/rltv_ota_cli.py release-info 1.6.4 --channel stable
-.venv/bin/python cli/rltv_ota_cli.py rollback 1.6.2 --channel stable
-```
-
-After publishing, check `https://updates.example.com/api/v1/ota/stable/manifest.json`. Then on a TV, open **Settings → Software Updates**, select the same channel and install the new version.
-
-Optional recovery check against a previous OTA archive. Run it as a normal user:
-
-```sh
-python3 scripts/verify-beta-ota.py /path/to/rltv-os-1.6.2-amd64.tar.gz 1.6.2
-```
-
-## Make the ISO image
-
-The installer ISO is a live Debian image with **Try live** and **Install** boot entries. Build it on Debian 13 amd64 as root after the update package exists. ISO creation writes timestamps into the image, so two builds of the same tree can have different checksums. Publish the SHA-256 of the image you distribute.
-
-1. Install the same host packages used for the update package.
-2. Download the pinned 1.5.0-r2 base ISO and confirm its checksum:
-
-```sh
-curl -LO https://github.com/Rishabhbhasintopic/rltv-os/releases/download/v1.5.0/RL-TV-OS-1.5.0-r2-amd64.iso
-echo "871dd120e72e3a8a24e0265e75a1d70cb9bb2a0b5dc39c8107fad874074401d2  RL-TV-OS-1.5.0-r2-amd64.iso" | sha256sum -c
-```
-
-3. Build the launcher, runtime and OTA archive as in [Issue an update](#issue-an-update). The ISO script reads `dist/<version>/rltv-os-<version>-amd64.tar.gz` and its `.sha256` file.
 4. Build the installer. The version must be a stable `X.Y.Z` value, and `dist/<version>/RL-TV-OS-<version>-amd64.iso` must not already exist:
 
 ```sh
-sudo ./scripts/build-stable-iso.sh /path/to/RL-TV-OS-1.5.0-r2-amd64.iso
+sudo ./scripts/build-stable-iso.sh dist/base/RL-TV-OS-1.5.0-r2-amd64.iso
 ```
 
 5. Confirm the output:
 
 ```sh
-ls -lh dist/1.6.3/RL-TV-OS-1.6.3-amd64.iso dist/1.6.3/RL-TV-OS-1.6.3-amd64.iso.sha256
-(cd dist/1.6.3 && sha256sum -c RL-TV-OS-1.6.3-amd64.iso.sha256)
+ls -lh dist/1.6.4/RL-TV-OS-1.6.4-amd64.iso dist/1.6.4/RL-TV-OS-1.6.4-amd64.iso.sha256
+(cd dist/1.6.4 && sha256sum -c RL-TV-OS-1.6.4-amd64.iso.sha256)
 ```
 
 Write that ISO to USB or attach it in Proxmox with the [installation guide](docs/INSTALL.md). **Flashing a USB drive erases it. Installation can erase the target disk.** Try the live session first, then install only after you confirm the disk name and capacity.

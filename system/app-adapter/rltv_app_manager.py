@@ -1943,7 +1943,7 @@ def create_app() -> web.Application:
                     "availableChannels": ["stable", "beta", "development"],
                     "autoCheck": True,
                     "serverStatus": "offline",
-                    "serverUrl": "https://herbos.duckdns.org",
+                    "serverUrl": "https://rltvota.rishabhslab.in",
                     "updateAvailable": False,
                     "downloaded": False,
                     "downloadProgress": 0,

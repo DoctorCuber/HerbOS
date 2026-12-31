@@ -14,7 +14,7 @@ RUN useradd --system --home-dir /data --shell /usr/sbin/nologin rltvota \
 
 USER rltvota
 ENV RLTV_OTA_DATA_DIR=/data
-ENV RLTV_OTA_PUBLIC_URL=https://herbos.duckdns.org
+ENV RLTV_OTA_PUBLIC_URL=https://rltvota.rishabhslab.in
 EXPOSE 8765
 
 HEALTHCHECK --interval=30s --timeout=5s --retries=3 CMD curl -sf http://127.0.0.1:8765/api/v1/ota/health || exit 1
