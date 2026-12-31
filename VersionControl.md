@@ -2,11 +2,11 @@
 
 This document explains how to publish a HerbOS update so every installed TV can find it, verify it, and install it from GitHub Release assets.
 
-Installed TVs read signed files attached to a GitHub Release on [DoctorCuber/TV-OS](https://github.com/DoctorCuber/TV-OS). GitHub delivers those files. The TV checks the Ed25519 signature and SHA-256 hash, then installs the package.
+Installed TVs read signed files attached to a GitHub Release on [DoctorCuber/HerbOS](https://github.com/DoctorCuber/HerbOS). GitHub delivers those files. The TV checks the Ed25519 signature and SHA-256 hash, then installs the package.
 
 ## What a TV does
 
-1. **Settings → Software Updates** or the background checker asks GitHub for recent releases on [DoctorCuber/TV-OS](https://github.com/DoctorCuber/TV-OS/releases).
+1. **Settings → Software Updates** or the background checker asks GitHub for recent releases on [DoctorCuber/HerbOS](https://github.com/DoctorCuber/HerbOS/releases).
 2. The TV skips drafts. On the **Stable** channel it also skips prereleases.
 3. It downloads the release asset named `manifest.json`.
 4. It accepts that manifest only when all of these are true:
@@ -28,7 +28,7 @@ The update source lives in [`system/configuration/ota.conf`](system/configuratio
 
 ```text
 OTA_SOURCE=github
-OTA_GITHUB_REPO=DoctorCuber/TV-OS
+OTA_GITHUB_REPO=DoctorCuber/HerbOS
 OTA_GITHUB_API=https://api.github.com
 OTA_CHANNEL=stable
 ```
@@ -163,7 +163,7 @@ Open `manifest.json` and confirm:
 
 - `latest_version` is the new version
 - `channel` is the channel you intend
-- `package_url` is `https://github.com/DoctorCuber/TV-OS/releases/download/v1.6.5/herbos-1.6.5-amd64.tar.gz`
+- `package_url` is `https://github.com/DoctorCuber/HerbOS/releases/download/v1.6.5/herbos-1.6.5-amd64.tar.gz`
 - `sha256` matches the archive
 - `signature` is present
 
@@ -213,9 +213,9 @@ Build that ISO with the steps in [README.md](README.md) before uploading it.
 ### 6. Verify the public assets
 
 ```sh
-curl -fsSL https://github.com/DoctorCuber/TV-OS/releases/download/v1.6.5/manifest.json
+curl -fsSL https://github.com/DoctorCuber/HerbOS/releases/download/v1.6.5/manifest.json
 curl -fsSL -o /tmp/herbos-1.6.5-amd64.tar.gz \
-  https://github.com/DoctorCuber/TV-OS/releases/download/v1.6.5/herbos-1.6.5-amd64.tar.gz
+  https://github.com/DoctorCuber/HerbOS/releases/download/v1.6.5/herbos-1.6.5-amd64.tar.gz
 sha256sum /tmp/herbos-1.6.5-amd64.tar.gz
 ```
 
@@ -286,7 +286,7 @@ Keep the previous known-good archive and notes until the new release has been ch
 | TV says GitHub is unreachable | The TV has no internet path to `api.github.com` or `github.com` |
 | Signature verification failed | The manifest was edited after signing, signed with the wrong key, or `manifest.json` is missing |
 | SHA-256 mismatch | The uploaded archive is not the file that was signed |
-| Package URL refused | `package_url` does not point at `https://github.com/DoctorCuber/TV-OS/releases/download/...` |
+| Package URL refused | `package_url` does not point at `https://github.com/DoctorCuber/HerbOS/releases/download/...` |
 | Cross-channel rejection | The TV channel and manifest `channel` differ |
 | Downgrade blocked | The published version is older than the version on the TV |
 | TV never sees GitHub | That install still runs the old updater or an old `ota.conf` |

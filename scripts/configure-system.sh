@@ -74,7 +74,7 @@ ID=herbos
 ID_LIKE=debian
 PRETTY_NAME="HerbOS ${ISO_VERSION} (Debian 13 Trixie Smart TV)"
 VERSION_ID="${ISO_VERSION}"
-HOME_URL="https://github.com/DoctorCuber/TV-OS"
+HOME_URL="https://github.com/DoctorCuber/HerbOS"
 OSEOF
 
     mkdir -p "${TARGET_ROOT}/etc/systemd/logind.conf.d"

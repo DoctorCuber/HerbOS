@@ -1,6 +1,6 @@
 # Install HerbOS 1.6.4
 
-Build the installer with the [README](../README.md), or download `HerbOS-1.6.4-amd64.iso` from [GitHub Releases](https://github.com/DoctorCuber/TV-OS/releases) when that asset is published. Compare the ISO with the matching `.sha256` file from the same release or build folder.
+Build the installer with the [README](../README.md), or download `HerbOS-1.6.4-amd64.iso` from [GitHub Releases](https://github.com/DoctorCuber/HerbOS/releases) when that asset is published. Compare the ISO with the matching `.sha256` file from the same release or build folder.
 
 Already on HerbOS 1.5.0 or later? Open **Settings → Software Updates** to keep your profiles and settings.
 

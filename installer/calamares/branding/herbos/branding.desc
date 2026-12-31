@@ -16,8 +16,8 @@ strings:
   versionedName: "HerbOS 1.0.0 (Television Edition)"
   shortVersionedName: "HerbOS 1.0"
   bootloaderEntryName: "HerbOS"
-  productUrl: "https://github.com/DoctorCuber/TV-OS"
-  supportUrl: "https://github.com/DoctorCuber/TV-OS/issues"
+  productUrl: "https://github.com/DoctorCuber/HerbOS"
+  supportUrl: "https://github.com/DoctorCuber/HerbOS/issues"
 
 images:
   productLogo: "herbos-logo.png"

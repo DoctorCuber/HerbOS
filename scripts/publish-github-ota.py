@@ -17,7 +17,7 @@ sys.path.insert(0, str(ROOT / "system" / "ota"))
 from app.crypto import compute_file_sha256, sign_manifest  # noqa: E402
 from herbos_ota_engine import parse_semver  # noqa: E402
 
-DEFAULT_REPO = "DoctorCuber/TV-OS"
+DEFAULT_REPO = "DoctorCuber/HerbOS"
 DEFAULT_KEY = ROOT / "ota-server" / "keys" / "herbos-ota-signing.key"
 CHANNELS = ("stable", "beta", "development")
 

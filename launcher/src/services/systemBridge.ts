@@ -918,7 +918,7 @@ class HerbOSSystemBridge {
         autoCheck: true,
         lastCheckedAt: null,
         serverStatus: "unknown",
-        serverUrl: "https://github.com/DoctorCuber/TV-OS/releases",
+        serverUrl: "https://github.com/DoctorCuber/HerbOS/releases",
         updateAvailable: false,
         releaseName: "",
         releaseDate: "",

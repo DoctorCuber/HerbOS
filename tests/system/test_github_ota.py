@@ -80,7 +80,7 @@ class GitHubReleaseMock:
 
             def do_GET(self):
                 parsed = urlparse(self.path)
-                if parsed.path == "/repos/DoctorCuber/TV-OS/releases":
+                if parsed.path == "/repos/DoctorCuber/HerbOS/releases":
                     body = json.dumps(mock.releases).encode("utf-8")
                     self.send_response(200)
                     self.send_header("Content-Type", "application/json")
@@ -132,7 +132,7 @@ def _engine(tmp_path: Path, pub: Path, api: str, current: str = "1.0.0", channel
     ver_file.write_text(current + "\n", encoding="utf-8")
     conf.write_text(
         "OTA_SOURCE=github\n"
-        "OTA_GITHUB_REPO=DoctorCuber/TV-OS\n"
+        "OTA_GITHUB_REPO=DoctorCuber/HerbOS\n"
         f"OTA_GITHUB_API={api}\n"
         f"OTA_CHANNEL={channel}\n"
         f"OTA_PUBLIC_KEY={pub}\n"
@@ -202,7 +202,7 @@ def test_github_release_check_download_and_channel_isolation(tmp_path):
         chk = stable_engine.check_for_updates()
         assert chk["ok"] is True
         assert chk["ota"]["latestVersion"] == "1.2.0"
-        assert chk["ota"]["serverUrl"] == "https://github.com/DoctorCuber/TV-OS/releases"
+        assert chk["ota"]["serverUrl"] == "https://github.com/DoctorCuber/HerbOS/releases"
         part = stable_engine.download_update(max_bytes_for_test_interrupt=64)
         assert part["ok"] is False and part["downloadedBytes"] == 64
         done = stable_engine.download_update()
@@ -268,4 +268,4 @@ def test_github_source_is_default_for_legacy_update_urls(tmp_path):
     conf.write_text("OTA_BASE_URL=https://updates.example.invalid\nOTA_CHANNEL=stable\n", encoding="utf-8")
     engine = HerbOSOTAEngine(config_path=conf, work_dir=tmp_path / "legacy-work")
     assert engine.get_source() == "github"
-    assert engine.get_base_url() == "https://github.com/DoctorCuber/TV-OS/releases"
+    assert engine.get_base_url() == "https://github.com/DoctorCuber/HerbOS/releases"

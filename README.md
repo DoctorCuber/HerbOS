@@ -1,12 +1,12 @@
+![HerbOS logo](assets/branding/herbos-logo.png)
+
 # HerbOS · Turn a spare PC into a smart TV
 
 Plug a 64-bit Intel or AMD PC into a television over HDMI. Boot HerbOS from USB, scan the QR code on Home, and use a phone as the remote. The remote runs in the phone browser. A USB keyboard, compatible TV remote, wired Xbox 360 controller, or HDMI-CEC remote can drive the same interface.
 
 HerbOS is a remote-first television system. Every Home screen, Settings panel, and supported app is meant to be used from the couch with directional keys, OK, Back, and Home.
 
-**Source:** [github.com/DoctorCuber/TV-OS](https://github.com/DoctorCuber/TV-OS) · **Install:** [USB and Proxmox guide](docs/INSTALL.md) · **Updates:** [VersionControl.md](VersionControl.md)
-
-[![HerbOS on a television. A mini PC runs the living-room launcher.](docs/herbos-preview.jpg)](docs/INSTALL.md)
+**Source:** [github.com/DoctorCuber/HerbOS](https://github.com/DoctorCuber/HerbOS) · **Install:** [USB and Proxmox guide](docs/INSTALL.md) · **Updates:** [VersionControl.md](VersionControl.md)
 
 ## What HerbOS is
 
@@ -28,7 +28,7 @@ Use a 64-bit Intel or AMD PC with at least 2 GB of RAM. Connect the display over
 
 ## Try it or install it
 
-1. Build the installer ISO with the steps below, or download a published ISO from [GitHub Releases](https://github.com/DoctorCuber/TV-OS/releases) when one is attached.
+1. Build the installer ISO with the steps below, or download a published ISO from [GitHub Releases](https://github.com/DoctorCuber/HerbOS/releases) when one is attached.
 2. Verify the ISO checksum before writing it to USB.
 3. Follow the [USB guide](docs/INSTALL.md#make-a-bootable-usb) and boot the live session. **Flashing erases the USB drive. Back up the target disk before installing.**
 4. Choose **Try live** to check picture, sound, and navigation. Choose **Install** only after the confirmation screen shows the correct disk.
@@ -109,7 +109,7 @@ SSH starts disabled. Open **Settings → System → Remote Access**, set a passw
 
 ### Software updates
 
-Installed TVs read signed assets from [DoctorCuber/TV-OS releases](https://github.com/DoctorCuber/TV-OS/releases). The [OTA client](system/ota/herbos_ota_engine.py) downloads `manifest.json`, checks the Ed25519 signature against the [public key](system/configuration/ota-signing.pub) baked into the image, downloads the matching `.tar.gz`, and checks SHA-256. The [apply helper](system/scripts/herbos-ota-apply) installs the package, keeps user data, and can restore the previous snapshot.
+Installed TVs read signed assets from [DoctorCuber/HerbOS releases](https://github.com/DoctorCuber/HerbOS/releases). The [OTA client](system/ota/herbos_ota_engine.py) downloads `manifest.json`, checks the Ed25519 signature against the [public key](system/configuration/ota-signing.pub) baked into the image, downloads the matching `.tar.gz`, and checks SHA-256. The [apply helper](system/scripts/herbos-ota-apply) installs the package, keeps user data, and can restore the previous snapshot.
 
 Open **Settings → Software Updates**, choose **Stable**, **Beta**, or **Development**, then check, download, install, and restart. Auto-check runs about every six hours while playback is idle.
 

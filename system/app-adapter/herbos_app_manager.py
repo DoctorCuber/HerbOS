@@ -2036,7 +2036,7 @@ def create_app() -> web.Application:
                     "availableChannels": ["stable", "beta", "development"],
                     "autoCheck": True,
                     "serverStatus": "offline",
-                    "serverUrl": "https://github.com/DoctorCuber/TV-OS/releases",
+                    "serverUrl": "https://github.com/DoctorCuber/HerbOS/releases",
                     "updateAvailable": False,
                     "downloaded": False,
                     "downloadProgress": 0,

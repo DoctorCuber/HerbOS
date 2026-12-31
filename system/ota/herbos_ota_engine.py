@@ -2,7 +2,7 @@
 """
 HerbOS — Production OTA Update Client Engine
 Handles:
-  - Signed GitHub Release asset retrieval from DoctorCuber/TV-OS
+  - Signed GitHub Release asset retrieval from DoctorCuber/HerbOS
   - Optional local/test update-server manifests
   - Internet connectivity pre-check
   - Channel isolation (stable / beta / development)
@@ -44,9 +44,9 @@ logger = logging.getLogger("herbos-ota-engine")
 VALID_CHANNELS = ("stable", "beta", "development")
 VALID_SOURCES = ("github", "server")
 DEFAULT_OTA_SOURCE = "github"
-DEFAULT_GITHUB_REPO = "DoctorCuber/TV-OS"
+DEFAULT_GITHUB_REPO = "DoctorCuber/HerbOS"
 DEFAULT_GITHUB_API = "https://api.github.com"
-DEFAULT_OTA_BASE_URL = "https://github.com/DoctorCuber/TV-OS/releases"
+DEFAULT_OTA_BASE_URL = "https://github.com/DoctorCuber/HerbOS/releases"
 GITHUB_MANIFEST_ASSET = "manifest.json"
 GITHUB_REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 SIGNED_MANIFEST_FIELDS = (

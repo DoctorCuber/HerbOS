@@ -88,7 +88,7 @@ tar -xzf "$out/$package" -C "$root" --exclude='*/retire_legacy.py' --exclude='*w
 cmp "$root/etc/herbos/ota-signing.pub" "$repo/system/configuration/ota-signing.pub"
 grep -qx 'OTA_CHANNEL=stable' "$root/etc/herbos/ota.conf"
 grep -qx 'OTA_SOURCE=github' "$root/etc/herbos/ota.conf"
-grep -qx 'OTA_GITHUB_REPO=DoctorCuber/TV-OS' "$root/etc/herbos/ota.conf"
+grep -qx 'OTA_GITHUB_REPO=DoctorCuber/HerbOS' "$root/etc/herbos/ota.conf"
 grep -q -- '--autologin herbos' "$root/etc/systemd/system/getty@tty1.service.d/override.conf"
 
 # No inherited account passwords, network state, SSH keys or machine identity.

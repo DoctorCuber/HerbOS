@@ -244,7 +244,7 @@ def test_ota_security_no_private_key_in_image_and_https_hostname_only():
     """Security gates: private signing key MUST NOT exist in TV image; TV config MUST use GitHub releases."""
     source_conf = (REPO_ROOT / "system/configuration/ota.conf").read_text(encoding="utf-8")
     assert "OTA_SOURCE=github" in source_conf
-    assert "OTA_GITHUB_REPO=DoctorCuber/TV-OS" in source_conf
+    assert "OTA_GITHUB_REPO=DoctorCuber/HerbOS" in source_conf
     assert "OTA_CHANNEL=stable" in source_conf
     assert not re.search(r"\b(?:\d{1,3}\.){3}\d{1,3}\b", source_conf)
 
@@ -254,7 +254,7 @@ def test_ota_security_no_private_key_in_image_and_https_hostname_only():
         assert (CHROOT / "etc/herbos/ota-signing.pub").is_file()
         ota_conf = image_conf.read_text(encoding="utf-8")
         assert "OTA_SOURCE=github" in ota_conf
-        assert "OTA_GITHUB_REPO=DoctorCuber/TV-OS" in ota_conf
+        assert "OTA_GITHUB_REPO=DoctorCuber/HerbOS" in ota_conf
         assert "OTA_CHANNEL=stable" in ota_conf
         assert not re.search(r"\b(?:\d{1,3}\.){3}\d{1,3}\b", ota_conf)
 
@@ -276,7 +276,7 @@ def test_ota_security_no_private_key_in_image_and_https_hostname_only():
         allow_insecure_http_for_tests=False,
     )
     with pytest.raises(ValueError, match="non-HTTPS"):
-        eng._validate_url_scheme("http://github.com/DoctorCuber/TV-OS/releases/download/v1.6.4/manifest.json")
+        eng._validate_url_scheme("http://github.com/DoctorCuber/HerbOS/releases/download/v1.6.4/manifest.json")
     with pytest.raises(ValueError, match="outside"):
         eng._validate_github_package_url("https://example.invalid/herbos-1.6.4-amd64.tar.gz")
 
