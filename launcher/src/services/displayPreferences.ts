@@ -5,7 +5,7 @@ export interface DisplayPreferences {
   reduceMotion: boolean;
 }
 
-export const DISPLAY_PREFERENCES_KEY = "rltv_display_preferences_v1";
+export const DISPLAY_PREFERENCES_KEY = "herbos_display_preferences_v1";
 export const DEFAULT_DISPLAY_PREFERENCES: DisplayPreferences = {
   clockFormat: "24h",
   reduceMotion: false

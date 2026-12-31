@@ -1,0 +1,16 @@
+[Unit]
+Description=Install Widevine and enable Chromium protected playback
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/python3 /opt/herbos/system/app-adapter/herbos_widevine.py --ensure
+Restart=on-failure
+RestartSec=30
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

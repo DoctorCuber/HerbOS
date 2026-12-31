@@ -1,16 +1,16 @@
 services:
-  rltv-ota-server:
+  herbos-ota-server:
     build: .
-    container_name: rltv-ota-server
+    container_name: herbos-ota-server
     restart: unless-stopped
     environment:
-      RLTV_OTA_DATA_DIR: /data
-      RLTV_OTA_PUBLIC_URL: https://rltvota.rishabhslab.in
+      HERBOS_OTA_DATA_DIR: /data
+      HERBOS_OTA_PUBLIC_URL: http://127.0.0.1:8765
     ports:
       - "127.0.0.1:8765:8765"
     volumes:
       - ./data:/data
-      - ./keys/rltv-ota-signing.pub:/etc/rltv-ota/signing.pub:ro
+      - ./keys/herbos-ota-signing.pub:/etc/herbos-ota/signing.pub:ro
     read_only: false
     security_opt:
       - no-new-privileges:true

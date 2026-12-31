@@ -15,7 +15,7 @@ async function trackpad(browser, name) {
   p.setDefaultTimeout(3500);
   await p.route("**/*", r=>r.fulfill({contentType:"text/html",body:remote}));
   await p.addInitScript(()=>{
-    localStorage.setItem("rltv_device","test");
+    localStorage.setItem("herbos_device","test");
     window.events=[];
     window.WebSocket=class {
       constructor() {setTimeout(()=>this.onopen(),5)}
@@ -107,7 +107,7 @@ async function typing(browser) {
   });
   for (const file of ["navigation.js","content_script.js"]) await p.addScriptTag({path:path.join(ext,file)});
   await p.focus("#a");
-  await p.locator(".rltv-osk-key").first().click(timeout);
+  await p.locator(".herbosk-key").first().click(timeout);
   assert(await p.evaluate(()=>document.activeElement.id==="a"));
   const res=await p.evaluate(()=>{
     const ask=type=>{let response; msg({type,ticket:"t",edit:{op:"insert",text:"🍿TV"}},null,r=>response=r);return response};

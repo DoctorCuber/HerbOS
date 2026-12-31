@@ -1,4 +1,4 @@
-# RLTV OS 1.6.3 Stable
+# HerbOS 1.6.3 Stable
 
 Save a film for later with **Search → Watchlist**. Enter a title, choose its app and add an optional note. Switch between **Up next**, **Watched** and **All**. Open takes you to the app and passes the title to providers that support search.
 
@@ -10,7 +10,7 @@ Save a film for later with **Search → Watchlist**. Enter a title, choose its a
 
 ## Update and recovery
 
-On RLTV OS 1.5.0 or later, open **Settings → Software Updates**, choose **Stable**, check for updates, install 1.6.3 and restart. To roll back, select **Restore** for the previous snapshot and restart.
+On HerbOS 1.5.0 or later, open **Settings → Software Updates**, choose **Stable**, check for updates, install 1.6.3 and restart. To roll back, select **Restore** for the previous snapshot and restart.
 
 For a new installation, follow the [USB and Proxmox guide](https://github.com/Rishabhbhasintopic/rltv-os/blob/v1.6.3/docs/INSTALL.md). Verify the ISO checksum and back up the target disk before installing. Installation can erase the disk. The ISO excludes Widevine, so some protected content may be unavailable.
 

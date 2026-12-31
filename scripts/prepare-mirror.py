@@ -50,7 +50,7 @@ def compile_receiver(tmp, dest):
         archive.extractall(tmp, filter="data")
     root = tmp / f"UxPlay-{VERSION}"
     # Forward the original DNS-SD TXT bytes and PIN over a private socket.
-    # A stock RLTV image has no system Avahi daemon. Never print or persist PINs.
+    # A stock HerbOS image has no system Avahi daemon. Never print or persist PINs.
     dns = root / "lib/dnssd.c"
     replace(dns, '#include "dnssdint.h"', '''#include "dnssdint.h"
 #include <sys/socket.h>
@@ -59,7 +59,7 @@ static DNSServiceErrorType tv_register(DNSServiceRef *ref, DNSServiceFlags flags
         uint32_t index, const char *name, const char *type, const char *domain,
         const char *host, uint16_t port, uint16_t size, const void *txt,
         DNSServiceRegisterReply cb, void *context) {
-    const char *fd = getenv("RLTV_UI_FD");
+    const char *fd = getenv("HERBOS_UI_FD");
     if (!fd) return -1;
     struct iovec parts[] = {
         {(void*)type, strlen(type)+1}, {(void*)name, strlen(name)+1},
@@ -168,7 +168,7 @@ __attribute__((constructor)) static void tv_parent_guard() {
         int ret = srp_validate_proof(''')
     replace(handlers, '            logger_log(raop->logger, LOGGER_ERR, "Client Authentication Failure (client proof not validated)");',
             '''            if (++raop->auth_fail_count >= MAX_PW_ATTEMPTS) {
-                const char *fd = getenv("RLTV_UI_FD");
+                const char *fd = getenv("HERBOS_UI_FD");
                 if (fd) send(atoi(fd), "locked", 6, MSG_NOSIGNAL | MSG_DONTWAIT);
             }''')
     replace(handlers, '        plist_t res_proof_node =', '''        conn->pin_proven = true;
@@ -226,7 +226,7 @@ __attribute__((constructor)) static void tv_parent_guard() {
             '        plist_mem_free(deviceID);', '')
     replace(cpp, 'extern "C" void display_pin(void *cls, char *pin) {', '''#include <sys/socket.h>
 static void tv_event(const char *data, size_t length) {
-    const char *fd = getenv("RLTV_UI_FD");
+    const char *fd = getenv("HERBOS_UI_FD");
     if (fd) send(atoi(fd), data, length, MSG_NOSIGNAL | MSG_DONTWAIT);
 }
 extern "C" void display_pin(void *cls, char *pin) {
@@ -270,7 +270,7 @@ extern "C" void display_pin(void *cls, char *pin) {
 #include <sys/socket.h>
 #include <stdlib.h>
 static GstPadProbeReturn tv_frame(GstPad *pad, GstPadProbeInfo *info, gpointer user) {
-    const char *fd = getenv("RLTV_UI_FD");
+    const char *fd = getenv("HERBOS_UI_FD");
     if (fd) send(atoi(fd), "frame", 5, MSG_NOSIGNAL | MSG_DONTWAIT);
     return GST_PAD_PROBE_REMOVE;
 }''')

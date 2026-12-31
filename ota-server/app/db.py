@@ -1,4 +1,4 @@
-"""SQLite metadata repository for RLTV OS OTA Server."""
+"""SQLite metadata repository for HerbOS OTA Server."""
 
 import sqlite3
 import time

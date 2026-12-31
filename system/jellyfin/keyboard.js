@@ -1,8 +1,8 @@
-// RLTV add-on for Jellyfin Media Player 1.12.0. Use the player's own forms,
+// HerbOS add-on for Jellyfin Media Player 1.12.0. Use the player's own forms,
 // credentials, sign-in and search. Never put text in a URL, log or local store.
 (() => {
-    if (window.rltvKeyboard) return;
-    window.rltvKeyboard = true;
+    if (window.herbosKeyboard) return;
+    window.herbosKeyboard = true;
     const setup = () => document.getElementById('connect-form');
     const shown = node => node && node.getClientRects().length && !node.disabled;
     const isField = el => el instanceof HTMLInputElement && !el.readOnly &&
@@ -25,7 +25,7 @@
             'header{color:#73daff;font-size:1.5vw;display:flex;justify-content:space-between}output{display:block;background:#080f20;border:1px solid #5875a2;border-radius:.65vw;padding:.9vw 1vw;font-size:2vw;height:4.5vw;margin:1vw 0;overflow:hidden;white-space:pre}' +
             'section{display:flex;gap:.55vw;margin-top:.55vw}b{flex:1;display:grid;place-items:center;height:4.3vw;background:#24354e;border-radius:.65vw;font-weight:500}' +
             '.done{background:#4256bf}.focus{background:linear-gradient(110deg,#9dceff,#55edff);color:#07142d;box-shadow:0 0 0 .18vw white;font-weight:bold}</style>' +
-            '<main><header><span></span><span>Jellyfin &nbsp; / &nbsp; RLTV</span></header><output></output><div></div></main>';
+            '<main><header><span></span><span>Jellyfin &nbsp; / &nbsp; HerbOS</span></header><output></output><div></div></main>';
         shadow.querySelector('header span').textContent = title;
         document.body.appendChild(overlay);
         const keys = shadow.querySelector('div');

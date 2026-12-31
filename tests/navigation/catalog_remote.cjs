@@ -36,13 +36,13 @@ async function open(browser,host,markup,width=1280) {
   await install(p,`https://www.${host}.com/`,css+markup);
   const focus=async id=>{
     try {
-      await p.locator("#"+id+".rltv-spatial-focus").waitFor({state:"visible",timeout:1800});
+      await p.locator("#"+id+".herbos-spatial-focus").waitFor({state:"visible",timeout:1800});
     } catch {
-      const got=await p.locator(".rltv-spatial-focus").evaluateAll(nodes=>nodes.map(el=>el.id||el.className));
+      const got=await p.locator(".herbos-spatial-focus").evaluateAll(nodes=>nodes.map(el=>el.id||el.className));
       assert.fail("Expected "+id+" but focused "+JSON.stringify(got)+" "+errors.join(" "));
     }
     const bad=await p.evaluate(()=>{
-      const nodes=document.querySelectorAll(".rltv-spatial-focus");
+      const nodes=document.querySelectorAll(".herbos-spatial-focus");
       if(nodes.length!==1) return "focus count "+nodes.length;
       const el=nodes[0],r=el.getBoundingClientRect();
       const port=el.closest(".slick-list,[data-testid=card-container-list]");
@@ -89,7 +89,7 @@ async function prime(browser,width) {
   await focus("p0");
   await press("LEFT","search");
   await press("OK","query");
-  assert.equal(await p.locator("#rltv-inline-osk.visible").count(),1);
+  assert.equal(await p.locator("#herbos-inline-osk.visible").count(),1);
   await press("BACK");
   await press("BACK","search");
   await press("DOWN","p0");
@@ -200,7 +200,7 @@ async function sony(browser) {
       await install(p,"https://www."+host+".com/watch/test","<video></video><button>Pause</button>");
       assert(await p.evaluate(()=>["ArrowLeft","ArrowDown","Enter","MediaPlayPause","Escape"].every(key=>
         window.dispatchEvent(new KeyboardEvent("keydown",{key,cancelable:true,bubbles:true})))));
-      assert.equal(await p.locator(".rltv-spatial-focus").count(),0);
+      assert.equal(await p.locator(".herbos-spatial-focus").count(),0);
       await p.close();
     }
   }finally{await browser.close();}

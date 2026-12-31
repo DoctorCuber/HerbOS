@@ -1,4 +1,5 @@
 import { RemoteAction, RemoteKeyEventLog } from "../navigation/NavigationEngine";
+import { herbosBackendBase, herbosBackendWsUrl } from "./backendUrl";
 
 export type UITheme = "light" | "dark";
 export type ThemeMode = "manual" | "auto";
@@ -265,6 +266,26 @@ export interface WifiNetworkItem {
   signal: number;
   security: string;
   connected: boolean;
+  saved?: boolean;
+}
+
+export interface InputDeviceStatus {
+  physicalKeyboard: boolean;
+  mouse: boolean;
+  keyboards: string[];
+  mice: string[];
+}
+
+export interface TailscaleStatus {
+  ok?: boolean;
+  installed: boolean;
+  loggedIn: boolean;
+  backendState: string;
+  ip: string | null;
+  hostname: string;
+  authUrl: string;
+  loginPending: boolean;
+  message: string;
 }
 
 export const EMPTY_TELEMETRY: SystemTelemetry = {
@@ -304,7 +325,7 @@ type BindingsListener = (bindings: Record<string, CustomKeyBinding>) => void;
 const isJsdom = () =>
   typeof navigator !== "undefined" && navigator.userAgent.includes("jsdom");
 
-class RLTVSystemBridge {
+class HerbOSSystemBridge {
   private ws: WebSocket | null = null;
   private remoteListeners: Set<RemoteListener> = new Set();
   private oskListeners: Set<ExternalOskListener> = new Set();
@@ -312,7 +333,7 @@ class RLTVSystemBridge {
   private themeListeners: Set<ThemeListener> = new Set();
   private bindingsListeners: Set<BindingsListener> = new Set();
   private rawListeners: Set<(msg: any) => void> = new Set();
-  private backendBaseUrl = "http://127.0.0.1:8765";
+  private backendBaseUrl = herbosBackendBase();
 
   public get launcherConnected() {
     return this.ws?.readyState === 1;
@@ -322,7 +343,7 @@ class RLTVSystemBridge {
     if (typeof window === "undefined" || typeof WebSocket === "undefined" || isJsdom()) return;
     try {
       if (this.ws && (this.ws.readyState === WebSocket.CONNECTING || this.ws.readyState === WebSocket.OPEN)) return;
-      this.ws = new WebSocket("ws://127.0.0.1:8765/ws");
+      this.ws = new WebSocket(herbosBackendWsUrl());
       this.ws.onopen = () => this.rawListeners.forEach(cb => cb({type:"LAUNCHER_SOCKET", online:true}));
       this.ws.onmessage = (event) => {
         try {
@@ -425,13 +446,101 @@ class RLTVSystemBridge {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ssid, password: password || "" }),
-        signal: AbortSignal.timeout(15000)
+        signal: AbortSignal.timeout(20000)
       });
       if (res.ok) return await res.json();
     } catch {
       // ignore
     }
     return { ok: false, message: "Could not reach NetworkManager backend." };
+  }
+
+  public async forgetWifi(ssid: string): Promise<{ ok: boolean; message: string }> {
+    if (typeof fetch === "undefined" || isJsdom()) {
+      return { ok: true, message: `Forgot ${ssid}` };
+    }
+    try {
+      const res = await fetch(`${this.backendBaseUrl}/api/wifi/forget`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ssid }),
+        signal: AbortSignal.timeout(8000)
+      });
+      if (res.ok) return await res.json();
+    } catch {
+      // ignore
+    }
+    return { ok: false, message: "Could not forget that network." };
+  }
+
+  public async fetchInputDevices(): Promise<InputDeviceStatus> {
+    const empty = { physicalKeyboard: false, mouse: false, keyboards: [], mice: [] };
+    if (typeof fetch === "undefined" || isJsdom()) return empty;
+    try {
+      const res = await fetch(`${this.backendBaseUrl}/api/input/devices`, { signal: AbortSignal.timeout(3000) });
+      if (res.ok) return (await res.json()) as InputDeviceStatus;
+    } catch {
+      // ignore
+    }
+    return empty;
+  }
+
+  public async fetchTailscaleStatus(): Promise<TailscaleStatus> {
+    const empty: TailscaleStatus = {
+      installed: false,
+      loggedIn: false,
+      backendState: "Unknown",
+      ip: null,
+      hostname: "",
+      authUrl: "",
+      loginPending: false,
+      message: "Tailscale status is unavailable."
+    };
+    if (typeof fetch === "undefined" || isJsdom()) return empty;
+    try {
+      const res = await fetch(`${this.backendBaseUrl}/api/tailscale/status`, { signal: AbortSignal.timeout(5000) });
+      if (res.ok) return (await res.json()) as TailscaleStatus;
+    } catch {
+      // ignore
+    }
+    return empty;
+  }
+
+  public async installTailscale(): Promise<TailscaleStatus> {
+    return this.postTailscale("/api/tailscale/install", 180000);
+  }
+
+  public async loginTailscale(): Promise<TailscaleStatus> {
+    return this.postTailscale("/api/tailscale/login", 20000);
+  }
+
+  public async logoutTailscale(): Promise<TailscaleStatus> {
+    return this.postTailscale("/api/tailscale/logout", 15000);
+  }
+
+  private async postTailscale(path: string, timeoutMs: number): Promise<TailscaleStatus> {
+    try {
+      const res = await fetch(`${this.backendBaseUrl}${path}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: "{}",
+        signal: AbortSignal.timeout(timeoutMs)
+      });
+      const data = await res.json();
+      return data as TailscaleStatus;
+    } catch {
+      return {
+        ok: false,
+        installed: false,
+        loggedIn: false,
+        backendState: "Unknown",
+        ip: null,
+        hostname: "",
+        authUrl: "",
+        loginPending: false,
+        message: "Could not reach the Tailscale service."
+      };
+    }
   }
 
   public async setAudioVolume(opts: {
@@ -722,7 +831,7 @@ class RLTVSystemBridge {
 
   public async fetchAuthLogs(): Promise<{ ok: boolean; logPath?: string; lines: string[] }> {
     if (typeof fetch === "undefined" || isJsdom()) {
-      return { ok: true, logPath: "/var/lib/rltv/auth-diagnostics.log", lines: [] };
+      return { ok: true, logPath: "/var/lib/herbos/auth-diagnostics.log", lines: [] };
     }
     try {
       const res = await fetch(`${this.backendBaseUrl}/api/auth/logs`, { signal: AbortSignal.timeout(3000) });
@@ -742,11 +851,11 @@ class RLTVSystemBridge {
         running: true,
         enabledAtBoot: true,
         lanIp: "192.168.1.150",
-        hostname: "rltv-os",
+        hostname: "herbos",
         port: 22,
-        username: "rltv",
+        username: "herbos",
         tailscaleIp: null,
-        sshCommand: "ssh rltv@192.168.1.150",
+        sshCommand: "ssh herbos@192.168.1.150",
         tailscaleCommand: null,
         rootLoginDisabled: true,
         pubkeyAuthEnabled: true,
@@ -809,7 +918,7 @@ class RLTVSystemBridge {
         autoCheck: true,
         lastCheckedAt: null,
         serverStatus: "unknown",
-        serverUrl: "https://rltvota.rishabhslab.in",
+        serverUrl: "https://github.com/DoctorCuber/TV-OS/releases",
         updateAvailable: false,
         releaseName: "",
         releaseDate: "",
@@ -972,4 +1081,4 @@ class RLTVSystemBridge {
   }
 }
 
-export const systemBridge = new RLTVSystemBridge();
+export const systemBridge = new HerbOSSystemBridge();

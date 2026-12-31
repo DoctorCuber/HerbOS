@@ -1,0 +1,24 @@
+[Unit]
+Description=HerbOS Over-The-Air (OTA) Update Service
+After=network-online.target NetworkManager.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=herbos-ota
+Group=herbos-ota
+WorkingDirectory=/var/lib/herbos/ota
+Environment=PYTHONUNBUFFERED=1
+Environment=HERBOS_OTA_CONF=/etc/herbos/ota.conf
+Environment=HERBOS_OTA_WORKDIR=/var/lib/herbos/ota
+Environment=HERBOS_OTA_LOCAL_PORT=8766
+ExecStart=/usr/bin/python3 /opt/herbos/system/ota/herbos_ota_service.py
+Restart=on-failure
+RestartSec=5
+PrivateTmp=true
+ProtectHome=true
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

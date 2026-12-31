@@ -7,7 +7,7 @@ export interface CommunityPreferences {
   weatherUnit: WeatherUnit;
 }
 
-export const COMMUNITY_KEY = "rltv_community_preferences_v1";
+export const COMMUNITY_KEY = "herbos_community_preferences_v1";
 export const COMMUNITY_DEFAULTS: CommunityPreferences = {
   textSize: "normal",
   language: "en", showWeather: true, weatherUnit: "auto"

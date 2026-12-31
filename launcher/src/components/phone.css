@@ -1,4 +1,4 @@
-[data-testid=rltv-root] {
+[data-testid=herbos-root] {
   --graphite:#191d23; --graphite-raised:#252b33; --graphite-edge:#343c46;
   --glass-fill:linear-gradient(135deg,#343b45e8,#13181ff2);
   --glass-line:1px solid #ffffff24;
@@ -18,7 +18,7 @@
 }
 [data-testid=top-right-status-cluster] button.phone-trigger[data-size=large] {--tile:max(125px,8.32rem)}
 [data-testid=top-right-status-cluster] button.phone-trigger[data-size=extra] {--tile:max(166px,10.45rem)}
-[data-testid=rltv-root] [data-testid=top-right-status-cluster] button[data-focus-id=phone-remote][data-focused=true] {box-shadow:none!important}
+[data-testid=herbos-root] [data-testid=top-right-status-cluster] button[data-focus-id=phone-remote][data-focused=true] {box-shadow:none!important}
 .phone-glass {
   position:absolute; right:0; top:0; width:13rem; height:var(--control-size); pointer-events:auto;
   display:flex; align-items:center; justify-content:center; overflow:hidden; gap:.69rem;

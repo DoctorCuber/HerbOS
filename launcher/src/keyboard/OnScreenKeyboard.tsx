@@ -112,7 +112,7 @@ export const OnScreenKeyboard: React.FC<OnScreenKeyboardProps> = ({
 
   return (
     <div
-      data-testid="rltv-osk-overlay"
+      data-testid="herbosk-overlay"
       aria-label="HerbOS On-Screen Keyboard"
       className={`fixed inset-x-0 z-50 px-8 py-4 flex justify-center animate-osk-up ${
         dockPosition === "top" ? "top-4" : "bottom-4"

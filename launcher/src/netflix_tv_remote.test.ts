@@ -49,13 +49,13 @@ describe("Shared TV navigation on Netflix", () => {
     p2.addEventListener("click", p2Click);
 
     pressKey("ArrowRight"); // focuses p1
-    expect(document.querySelector(".rltv-spatial-focus")).toBe(p1);
+    expect(document.querySelector(".herbos-spatial-focus")).toBe(p1);
     pressKey("ArrowRight"); // moves to p2
-    expect(document.querySelector(".rltv-spatial-focus")).toBe(p2);
+    expect(document.querySelector(".herbos-spatial-focus")).toBe(p2);
     pressKey("ArrowDown"); // jumps to Manage Profiles
-    expect(document.querySelector(".rltv-spatial-focus")).toBe(manage);
+    expect(document.querySelector(".herbos-spatial-focus")).toBe(manage);
     pressKey("ArrowUp"); // returns to p1
-    expect(document.querySelector(".rltv-spatial-focus")).toBe(p1);
+    expect(document.querySelector(".herbos-spatial-focus")).toBe(p1);
     pressKey("ArrowRight");
     pressKey("Enter");
     expect(p2Click).toHaveBeenCalled();
@@ -95,15 +95,15 @@ describe("Shared TV navigation on Netflix", () => {
     document.getElementById("r1-next")!.addEventListener("click", nextClick);
 
     pressKey("ArrowDown"); // focuses bb-play first
-    expect(document.querySelector(".rltv-spatial-focus")).toBe(document.getElementById("bb-play"));
+    expect(document.querySelector(".herbos-spatial-focus")).toBe(document.getElementById("bb-play"));
     pressKey("ArrowDown"); // moves into Row 1 Card 1
-    expect(document.querySelector(".rltv-spatial-focus")).toBe(document.getElementById("r1c1"));
+    expect(document.querySelector(".herbos-spatial-focus")).toBe(document.getElementById("r1c1"));
     pressKey("ArrowRight"); // moves to Row 1 Card 2
-    expect(document.querySelector(".rltv-spatial-focus")).toBe(document.getElementById("r1c2"));
+    expect(document.querySelector(".herbos-spatial-focus")).toBe(document.getElementById("r1c2"));
     pressKey("ArrowRight"); // at end of row -> auto-paginates via .handleNext!
     expect(nextClick).toHaveBeenCalledTimes(1);
     pressKey("ArrowDown"); // moves cleanly into Row 2 Card 1
-    expect(document.querySelector(".rltv-spatial-focus")).toBe(document.getElementById("r2c1"));
+    expect(document.querySelector(".herbos-spatial-focus")).toBe(document.getElementById("r2c1"));
 
     // Open a Netflix detail modal & verify focus trap + Back close
     const modal = document.createElement("div");
@@ -133,8 +133,8 @@ describe("Shared TV navigation on Netflix", () => {
       expect(ev.defaultPrevented).toBe(false);
     }
 
-    expect(document.getElementById("rltv-nf-player-bar")).toBeNull();
-    expect(document.getElementById("rltv-nf-osd")).toBeNull();
-    expect(document.getElementById("rltv-nf-skip-hint")).toBeNull();
+    expect(document.getElementById("herbos-nf-player-bar")).toBeNull();
+    expect(document.getElementById("herbos-nf-osd")).toBeNull();
+    expect(document.getElementById("herbos-nf-skip-hint")).toBeNull();
   });
 });

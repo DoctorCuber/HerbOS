@@ -5,7 +5,7 @@ from types import SimpleNamespace
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "system" / "input-manager"))
 
-from rltv_xbox360_mapper import (
+from herbos_xbox360_mapper import (
     PadMapper,
     WIRED_XBOX360_IDS,
     is_xbox360_pad,
@@ -66,7 +66,7 @@ def test_wired_microsoft_and_clone_ids_are_recognized():
         info=SimpleNamespace(vendor=0x0E6F, product=0x0113),
     )
     keyboard = SimpleNamespace(
-        name="RLTV Xbox 360 Keyboard",
+        name="HerbOS Xbox 360 Keyboard",
         path="/dev/input/event11",
         info=SimpleNamespace(vendor=0, product=0),
     )
@@ -82,10 +82,10 @@ def test_wired_microsoft_and_clone_ids_are_recognized():
 
 
 def test_session_loads_xpad_and_udev_covers_microsoft_wired_pad():
-    session = (ROOT / "system/wayland/rltv-session.sh").read_text(encoding="utf-8")
+    session = (ROOT / "system/wayland/herbos-session.sh").read_text(encoding="utf-8")
     assert "xpad" in session and "joydev" in session
-    rules = (ROOT / "system/udev/99-rltv-xbox360.rules").read_text(encoding="utf-8")
+    rules = (ROOT / "system/udev/99-herbos-xbox360.rules").read_text(encoding="utf-8")
     assert 'ATTRS{idVendor}=="045e"' in rules
     assert 'ATTRS{idProduct}=="028e"' in rules
-    installer = (ROOT / "system/scripts/rltv-install-confirm.py").read_text(encoding="utf-8")
+    installer = (ROOT / "system/scripts/herbos-install-confirm.py").read_text(encoding="utf-8")
     assert "ABS_HAT0X" in installer and "BTN_SOUTH" in installer

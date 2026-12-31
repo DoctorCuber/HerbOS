@@ -5,7 +5,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_session_starts_the_overlay_compositor_in_mirror_mode():
-    session = (ROOT / "system/wayland/rltv-session.sh").read_text()
+    session = (ROOT / "system/wayland/herbos-session.sh").read_text()
     assert 'COMPOSITOR_ARGS+=(-m mirror)' in session
     assert 'dbus-run-session -- "$COMPOSITOR" "${COMPOSITOR_ARGS[@]}" -- "$LAUNCH_CMD"' in session
     assert "exec dbus-run-session -- cage -s --" in session

@@ -18,7 +18,7 @@ TYPES = {b"_airplay._tcp", b"_raop._tcp"}
 
 
 def profile_dir(mobile):
-    return Path.home() / ".local/share/rltv/mirror" / ("mobile" if mobile else "mac")
+    return Path.home() / ".local/share/herbos/mirror" / ("mobile" if mobile else "mac")
 
 
 def prepare_profile(mobile, forget=False):
@@ -76,7 +76,7 @@ def advertise(records, addresses, mac):
     try:
         for kind, label, port, txt in records.values():
             info = ServiceInfo(kind, label + "." + kind, port=port, properties=txt,
-                               parsed_addresses=addresses, server="rltv-" + mac.replace(":", "") + ".local.")
+                               parsed_addresses=addresses, server="herbos-" + mac.replace(":", "") + ".local.")
             zc.register_service(info)
         return zc
     except Exception:
@@ -183,15 +183,15 @@ def run_session(stop, update, mobile, picture=None):
     name, mac = identity(mobile)
     connection = Connection(update)
     pin = None
-    with tempfile.TemporaryDirectory(prefix="rltv-air-") as home:
+    with tempfile.TemporaryDirectory(prefix="herbos-air-") as home:
         events, child = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
         with events, child:
             env = dict(os.environ, HOME=home, XDG_CONFIG_HOME=home, UXPLAYRC=os.devnull,
-                       RLTV_UI_FD=str(child.fileno()), GST_PLUGIN_SYSTEM_PATH_1_0=str(RUNTIME / "plugins"),
+                       HERBOS_UI_FD=str(child.fileno()), GST_PLUGIN_SYSTEM_PATH_1_0=str(RUNTIME / "plugins"),
                        GST_PLUGIN_PATH_1_0="", GST_REGISTRY_FORK="no", GST_REGISTRY_1_0=home + "/gst.bin")
             sent = picture.message()
             if mobile:
-                env["RLTV_PICTURE"] = sent
+                env["HERBOS_PICTURE"] = sent
             events.settimeout(.35)
             proc = None
             discovery = None
@@ -318,7 +318,7 @@ def main():
             with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as client:
                 client.setblocking(False)
                 client.sendto(json.dumps(payload).encode(),
-                              "/run/rltv/display-events.sock")
+                              "/run/herbos/display-events.sock")
         except OSError:
             pass  # Standalone Cage can still choose the size before pairing.
 
@@ -431,7 +431,7 @@ def main():
         GLib.unix_signal_add(GLib.PRIORITY_HIGH, sig, Gtk.main_quit)
 
     remote = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
-    path = Path("/run/rltv/mirror.sock")
+    path = Path("/run/herbos/mirror.sock")
     def event_ready(*_):
         try:
             select(remote.recv(16).decode("ascii", errors="ignore"))

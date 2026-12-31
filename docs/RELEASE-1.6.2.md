@@ -1,8 +1,8 @@
-# RLTV OS 1.6.2 Stable
+# HerbOS 1.6.2 Stable
 
 ## Choose where sound plays
 
-In **Settings → Audio → Audio Output Source**, choose your TV’s HDMI / DisplayPort connection or the built-in speakers. If you just connected the cable, turn on the TV and refresh the list. If the new output fails to appear after a profile switch, RLTV tries to restore the previous profile.
+In **Settings → Audio → Audio Output Source**, choose your TV’s HDMI / DisplayPort connection or the built-in speakers. If you just connected the cable, turn on the TV and refresh the list. If the new output fails to appear after a profile switch, HerbOS tries to restore the previous profile.
 
 ## Fine-tune your phone remote
 
@@ -18,6 +18,6 @@ Updating preserves existing passwords. Use **Change SSH password** and enter you
 
 ## Update and recovery
 
-On RLTV OS 1.5.0 or later, open **Settings → Software Updates**, select **Stable**, check for updates, install 1.6.2 and restart. To go back, choose **Restore** for the previous snapshot and restart. Restoring the software keeps your current password.
+On HerbOS 1.5.0 or later, open **Settings → Software Updates**, select **Stable**, check for updates, install 1.6.2 and restart. To go back, choose **Restore** for the previous snapshot and restart. Restoring the software keeps your current password.
 
 For a fresh installation, follow the [USB and Proxmox guide](https://github.com/Rishabhbhasintopic/rltv-os/blob/v1.6.2/docs/INSTALL.md). Back up the target disk first. The installer can erase it. The ISO excludes Widevine, so some protected content may be unavailable.

@@ -4,7 +4,7 @@ export default {
   theme: {
     extend: {
       colors: {
-        rltv: {
+        herbos: {
           bg: "#050811",
           surface: "#0d1323",
           card: "#141c32",

@@ -1,6 +1,6 @@
-# RLTV OS 1.5 Stable
+# HerbOS 1.5 Stable
 
-RLTV OS 1.5.0 is available for 64-bit Intel and AMD PCs. The installer and the signed Stable update use the same launcher tested on a physical TV in Beta 3.
+HerbOS 1.5.0 is available for 64-bit Intel and AMD PCs. The installer and the signed Stable update use the same launcher tested on a physical TV in Beta 3.
 
 [Download Installer R2](https://github.com/Rishabhbhasintopic/rltv-os/releases/download/v1.5.0/RL-TV-OS-1.5.0-r2-amd64.iso) · [SHA-256](https://github.com/Rishabhbhasintopic/rltv-os/releases/download/v1.5.0/RL-TV-OS-1.5.0-r2-amd64.iso.sha256) · [Website](https://rltv.rishabhslab.in/) · [Installer source](https://github.com/Rishabhbhasintopic/rltv-os/tree/installer-1.5.0-r2)
 
@@ -36,7 +36,7 @@ The installer creates a fresh system identity and SSH host keys. It has no share
 Select **Restore** in Software Updates, confirm and restart. Recovery requires a matching local snapshot. If the launcher is unavailable, run this from an administrator terminal on the TV.
 
 ```sh
-sudo /usr/local/sbin/rltv-ota-apply --rollback && sudo systemctl reboot
+sudo /usr/local/sbin/herbos-ota-apply --rollback && sudo systemctl reboot
 ```
 
 Rollback restores the previous OTA version. It cannot recover a disk erased by a USB installation.
@@ -45,5 +45,5 @@ Rollback restores the previous OTA version. It cannot recover a disk erased by a
 
 ```text
 871dd120e72e3a8a24e0265e75a1d70cb9bb2a0b5dc39c8107fad874074401d2  RL-TV-OS-1.5.0-r2-amd64.iso
-276e45bc3f948c60e5179ec4db43cd78c961a295596d892d67311ea107d76b67  rltv-os-1.5.0-amd64.tar.gz
+276e45bc3f948c60e5179ec4db43cd78c961a295596d892d67311ea107d76b67  herbos-1.5.0-amd64.tar.gz
 ```

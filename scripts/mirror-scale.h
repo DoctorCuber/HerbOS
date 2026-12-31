@@ -68,10 +68,10 @@ static void tv_install_scaling(GstElement *pipeline) {
     GstElement *scale = gst_bin_get_by_name(GST_BIN(pipeline), "tv_scale");
     if (!scale) return;
     TvPicture *p = g_new0(TvPicture, 1);
-    const char *fd = getenv("RLTV_UI_FD");
+    const char *fd = getenv("HERBOS_UI_FD");
     p->fd = fd ? atoi(fd) : -1;
     tv_size(p, "size 1920 1080 1");
-    tv_size(p, getenv("RLTV_PICTURE"));
+    tv_size(p, getenv("HERBOS_PICTURE"));
     GstPad *pad = gst_element_get_static_pad(scale, "src");
     gst_pad_add_probe(pad, GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM | GST_PAD_PROBE_TYPE_BUFFER,
                       tv_resize, p, tv_free_picture);

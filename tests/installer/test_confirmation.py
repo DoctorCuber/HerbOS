@@ -12,7 +12,7 @@ import time
 import pytest
 
 
-PROMPT = Path(__file__).resolve().parents[2] / "system/scripts/rltv-install-confirm.py"
+PROMPT = Path(__file__).resolve().parents[2] / "system/scripts/herbos-install-confirm.py"
 CANCEL = 10
 LEFT, RIGHT, UP, DOWN = (b"\x1b[" + k for k in (b"D", b"C", b"A", b"B"))
 

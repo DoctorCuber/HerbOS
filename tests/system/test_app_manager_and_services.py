@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "system" / "app-adapter"))
 
-from rltv_app_manager import UniversalAppAdapterManager, APP_REGISTRY
+from herbos_app_manager import UniversalAppAdapterManager, APP_REGISTRY
 
 def test_all_streaming_and_media_apps_registered():
     required = {
@@ -46,14 +46,14 @@ def test_universal_app_adapter_lifecycle_and_runaway_prevention():
     assert close_res["ok"] is True
 
 def test_systemd_services_kodi_xml_and_chromium_extension():
-    for svc in ["rltv-backend.service", "rltv-input.service", "rltv-keyboard.service", "rltv-xbox360.service", "rltv-kiosk.service", "rltv-watchdog.service"]:
+    for svc in ["herbos-backend.service", "herbos-input.service", "herbos-keyboard.service", "herbos-xbox360.service", "herbos-kiosk.service", "herbos-watchdog.service"]:
         p = ROOT / "system" / "services" / svc
         assert p.exists(), f"Missing systemd unit {svc}"
         content = p.read_text()
         assert "[Unit]" in content and "[Service]" in content and "Restart=always" in content
 
     # Verify Kodi keymap XML is well-formed
-    kodi_keymap = ROOT / "system" / "configuration" / "kodi" / "userdata" / "keymaps" / "rltv_remote.xml"
+    kodi_keymap = ROOT / "system" / "configuration" / "kodi" / "userdata" / "keymaps" / "herbos_remote.xml"
     tree = ET.parse(kodi_keymap)
     assert tree.getroot().tag == "keymap"
 
@@ -65,7 +65,7 @@ def test_systemd_services_kodi_xml_and_chromium_extension():
 
 def test_wallpaper_and_screensaver_settings_persistence(tmp_path):
     """Backend persists Light/Dark wallpaper selection and screensaver timeout across restarts."""
-    from rltv_app_manager import UniversalAppAdapterManager
+    from herbos_app_manager import UniversalAppAdapterManager
     state_file = tmp_path / "state.json"
     m1 = UniversalAppAdapterManager()
     m1.state_path = state_file
@@ -102,8 +102,8 @@ def test_cec_key_mapper_and_night_schedule():
     import datetime, sys
     from pathlib import Path
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "system" / "input-manager"))
-    from rltv_cec_daemon import CECKeyMapper
-    from rltv_hardware_control import evaluate_night_schedule
+    from herbos_cec_daemon import CECKeyMapper
+    from herbos_hardware_control import evaluate_night_schedule
 
     mapper = CECKeyMapper(debounce_ms=150)
     ev1 = mapper.parse_line("DEBUG: key pressed: up (1)", now_ms=1000.0)
@@ -134,7 +134,7 @@ def test_cec_key_mapper_and_night_schedule():
 def test_hardware_brightness_cec_and_auto_night_persistence(tmp_path):
     """Verify brightness clamping (20-100%), CEC toggles, and Auto Night schedule persist across restarts."""
     import datetime
-    from rltv_app_manager import UniversalAppAdapterManager
+    from herbos_app_manager import UniversalAppAdapterManager
 
     state_file = tmp_path / "state.json"
     m1 = UniversalAppAdapterManager()
@@ -171,18 +171,27 @@ def test_hardware_brightness_cec_and_auto_night_persistence(tmp_path):
     assert m2.cec_volume_control is True
 
 
+def test_volume_uses_pipewire_and_full_scale_hardware_mixer():
+    root = Path(__file__).resolve().parents[2]
+    src = (root / "system/app-adapter/herbos_app_manager.py").read_text(encoding="utf-8")
+    assert "_raise_hardware_playback_volume" in src
+    assert 'sset", control, "100%", "unmute"' in src
+    assert 'sset", "Master", f"{clamped}%"' not in src
+    assert "live_after = self._read_live_system_volume()" in src
+
+
 def test_ota_ui_cache_bust_headers_and_launcher_script():
     """Ensure OTA UI updates reflect immediately without stale Chromium disk cache."""
     from pathlib import Path
     root = Path(__file__).resolve().parents[2]
-    am_src = (root / "system/app-adapter/rltv_app_manager.py").read_text(encoding="utf-8")
+    am_src = (root / "system/app-adapter/herbos_app_manager.py").read_text(encoding="utf-8")
     assert "no_cache_middleware" in am_src
     assert "no-store, no-cache, must-revalidate" in am_src
 
-    launch_src = (root / "system/scripts/rltv-launch-app").read_text(encoding="utf-8")
-    assert ".rltv-ui-ver" in launch_src
+    launch_src = (root / "system/scripts/herbos-launch-app").read_text(encoding="utf-8")
+    assert ".herbos-ui-ver" in launch_src
     assert "?v=${OS_VER}" in launch_src
 
-    apply_src = (root / "system/scripts/rltv-ota-apply").read_text(encoding="utf-8")
+    apply_src = (root / "system/scripts/herbos-ota-apply").read_text(encoding="utf-8")
     assert "Prune stale hashed launcher JS/CSS assets" in apply_src
     assert "daemon-reload" in apply_src

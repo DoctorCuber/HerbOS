@@ -74,4 +74,9 @@ stage_repo "${TARGET_ROOT}"
 bind_chroot "${TARGET_ROOT}"
 run_root chroot "${TARGET_ROOT}" /usr/bin/env DEBIAN_FRONTEND=noninteractive apt-get update -y
 run_root chroot "${TARGET_ROOT}" /usr/bin/env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends brave-browser
-run_root test -x "${TARGET_ROOT}/usr/bin/brave-browser"
+# Brave installs absolute symlinks. Check the binary inside the target root,
+# because a host-side test -x follows those links onto this build machine.
+if ! run_root chroot "${TARGET_ROOT}" /usr/bin/test -x /usr/bin/brave-browser; then
+    echo "Brave Browser was installed, but /usr/bin/brave-browser is missing inside ${TARGET_ROOT}." >&2
+    exit 1
+fi

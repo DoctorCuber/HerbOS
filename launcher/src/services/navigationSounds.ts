@@ -1,5 +1,5 @@
 // One audio graph per launcher. Short attack and release ramps avoid pops.
-export const SOUNDS_KEY = "rltv_navigation_sounds";
+export const SOUNDS_KEY = "herbos_navigation_sounds";
 export function soundsEnabled() {
   try { return localStorage.getItem(SOUNDS_KEY) !== "off"; }
   catch { return true; }

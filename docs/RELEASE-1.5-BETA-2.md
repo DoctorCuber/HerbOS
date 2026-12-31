@@ -1,6 +1,6 @@
-# RL TV OS 1.5 Beta 2
+# HerbOS 1.5 Beta 2
 
-This optional amd64 update removes the Android subsystem from RL TV OS. It supports upgrades from version 1.1.2 onward, including Beta 1.
+This optional amd64 update removes the Android subsystem from HerbOS. It supports upgrades from version 1.1.2 onward, including Beta 1.
 
 - YouTube opens directly in the TV web interface. Kodi remains native. All ten built-in apps are available without a container or APK.
 - The launcher no longer waits for a separate runtime. Package upload, installation, provisioning, background sessions, Android APIs and runtime controls have been removed.
@@ -16,7 +16,7 @@ To reverse this update, select **Restore** for the prior version, press OK twice
 If the launcher is unavailable, use an administrator terminal on the updated TV.
 
 ```sh
-sudo /usr/local/sbin/rltv-ota-apply --rollback && sudo systemctl reboot
+sudo /usr/local/sbin/herbos-ota-apply --rollback && sudo systemctl reboot
 ```
 
 ## Checks

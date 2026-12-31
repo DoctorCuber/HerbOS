@@ -10,9 +10,9 @@ from aiohttp.test_utils import TestClient, TestServer
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "system" / "app-adapter"))
 
-from rltv_database import RLTVDatabase
-from rltv_streaming_engine import StreamingEngine, detect_widevine_cdm
-from rltv_widevine import (
+from herbos_database import HerbOSDatabase
+from herbos_streaming_engine import StreamingEngine, detect_widevine_cdm
+from herbos_widevine import (
     DEFAULT_INSTALL_DIR,
     OFFICIAL_CHROME_DEB_URL,
     WidevineInstallError,
@@ -40,7 +40,7 @@ def _write_fake_chrome_deb(tmp_path: Path, *, include_cdm: bool = True, include_
     pkg = tmp_path / "pkg"
     (pkg / "DEBIAN").mkdir(parents=True)
     (pkg / "DEBIAN" / "control").write_text(
-        "Package: google-chrome-stable\nVersion: 1.0\nArchitecture: amd64\nMaintainer: RLTV Test\nDescription: fake chrome\n",
+        "Package: google-chrome-stable\nVersion: 1.0\nArchitecture: amd64\nMaintainer: HerbOS Test\nDescription: fake chrome\n",
         encoding="utf-8",
     )
     if include_chrome_binary:
@@ -108,7 +108,7 @@ def test_install_refuses_non_google_download_url(tmp_path: Path):
 
 
 def test_streaming_engine_reports_widevine_status(tmp_path: Path):
-    db = RLTVDatabase(db_path=tmp_path / "rltv.db")
+    db = HerbOSDatabase(db_path=tmp_path / "herbos.db")
     engine = StreamingEngine(db, profiles_root=tmp_path / "profiles")
     status = engine.get_widevine_status()
     probed = detect_widevine_cdm()
@@ -120,12 +120,12 @@ def test_streaming_engine_reports_widevine_status(tmp_path: Path):
 
 def test_iso_build_still_strips_widevine_and_launch_wires_install_path():
     iso = (REPO_ROOT / "scripts/build-stable-iso.sh").read_text(encoding="utf-8")
-    assert 'rm -rf "$root/tmp/rinix" "$root/var/lib/rltv/ota/.kodi" "$root/usr/lib/chromium/WidevineCdm"' in iso
+    assert 'rm -rf "$root/tmp/rinix" "$root/var/lib/herbos/ota/.kodi" "$root/usr/lib/chromium/WidevineCdm"' in iso
     assert "*widevinecdm*" in iso
-    launch = (REPO_ROOT / "system/scripts/rltv-launch-app").read_text(encoding="utf-8")
+    launch = (REPO_ROOT / "system/scripts/herbos-launch-app").read_text(encoding="utf-8")
     assert "if [ -d /usr/lib/chromium/WidevineCdm ]; then" in launch
     assert "protected_media_identifier" in launch
-    installer = (REPO_ROOT / "system/app-adapter/rltv_widevine.py").read_text(encoding="utf-8")
+    installer = (REPO_ROOT / "system/app-adapter/herbos_widevine.py").read_text(encoding="utf-8")
     assert "google-chrome-stable_current_amd64.deb" in installer
     assert "/usr/lib/chromium/WidevineCdm" in installer
     repo_hits = [
@@ -138,21 +138,21 @@ def test_iso_build_still_strips_widevine_and_launch_wires_install_path():
 def test_future_isos_enable_chromium_protected_content():
     import json
 
-    drm = json.loads((REPO_ROOT / "system/configuration/rltv-drm.json").read_text(encoding="utf-8"))
+    drm = json.loads((REPO_ROOT / "system/configuration/herbos-drm.json").read_text(encoding="utf-8"))
     assert drm["DefaultProtectedMediaIdentifierSetting"] == 1
     assert "https://*.netflix.com" in drm["ProtectedMediaIdentifierAllowedForUrls"]
     configure = (REPO_ROOT / "scripts/configure-system.sh").read_text(encoding="utf-8")
     assert "etc/chromium/policies/managed" in configure
-    assert "rltv-drm.json" in configure
+    assert "herbos-drm.json" in configure
     assert "chromium-master-preferences.json" in configure
-    assert "rltv-widevine.service" in configure
-    session = (REPO_ROOT / "system/wayland/rltv-session.sh").read_text(encoding="utf-8")
-    assert "rltv_widevine.py --ensure" in session
-    unit = (REPO_ROOT / "system/services/rltv-widevine.service").read_text(encoding="utf-8")
-    assert "rltv_widevine.py --ensure" in unit
+    assert "herbos-widevine.service" in configure
+    session = (REPO_ROOT / "system/wayland/herbos-session.sh").read_text(encoding="utf-8")
+    assert "herbos_widevine.py --ensure" in session
+    unit = (REPO_ROOT / "system/services/herbos-widevine.service").read_text(encoding="utf-8")
+    assert "herbos_widevine.py --ensure" in unit
     ota = (REPO_ROOT / "scripts/build-beta-ota.py").read_text(encoding="utf-8")
-    assert "rltv-drm.json" in ota
-    assert "rltv-widevine.service" in ota
+    assert "herbos-drm.json" in ota
+    assert "herbos-widevine.service" in ota
 
 
 def test_prepare_enables_protected_content_without_wiping_profile(tmp_path: Path):
@@ -188,20 +188,20 @@ def test_prepare_enables_protected_content_without_wiping_profile(tmp_path: Path
 
 
 def test_widevine_status_and_install_api(tmp_path: Path, monkeypatch):
-    monkeypatch.setenv("RLTV_STATE_DIR", str(tmp_path / "state"))
-    monkeypatch.setenv("RLTV_PROFILES_ROOT", str(tmp_path / "profiles"))
-    monkeypatch.setenv("RLTV_DB_PATH", str(tmp_path / "rltv.db"))
+    monkeypatch.setenv("HERBOS_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("HERBOS_PROFILES_ROOT", str(tmp_path / "profiles"))
+    monkeypatch.setenv("HERBOS_DB_PATH", str(tmp_path / "herbos.db"))
 
-    import rltv_app_manager as app_mgr_mod
-    import rltv_v11_routes as routes_mod
-    from rltv_home_assistant import HomeAssistantClient
+    import herbos_app_manager as app_mgr_mod
+    import herbos_v11_routes as routes_mod
+    from herbos_home_assistant import HomeAssistantClient
 
-    monkeypatch.setattr(routes_mod, "RLTVDatabase", lambda: RLTVDatabase(db_path=tmp_path / "rltv.db"))
+    monkeypatch.setattr(routes_mod, "HerbOSDatabase", lambda: HerbOSDatabase(db_path=tmp_path / "herbos.db"))
     monkeypatch.setattr(routes_mod, "HomeAssistantClient", lambda: HomeAssistantClient(secret_path=tmp_path / "ha.json"))
 
     async def _run():
         app = app_mgr_mod.create_app()
-        streaming = app["rltv_v11"]["streaming"]
+        streaming = app["herbos_v11"]["streaming"]
         monkeypatch.setattr(
             streaming,
             "install_widevine",

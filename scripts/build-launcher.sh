@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# RL TV OS — Build Launcher Script
+# HerbOS — Build Launcher Script
 # Compiles the React + TypeScript + Tailwind CSS TV Launcher into launcher/dist
 # ==============================================================================
 set -euo pipefail
@@ -16,7 +16,7 @@ log() {
 }
 
 main() {
-    log "Building RL TV OS Launcher in ${LAUNCHER_DIR}..."
+    log "Building HerbOS Launcher in ${LAUNCHER_DIR}..."
     cd "${LAUNCHER_DIR}"
     if [ ! -d "node_modules" ]; then
         log "Installing npm packages..."

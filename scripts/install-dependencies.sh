@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# RL TV OS — Dependency Installation Script (Debian 13 Trixie)
+# HerbOS — Dependency Installation Script (Debian 13 Trixie)
 # Idempotent, logged, checks disk space and network connectivity.
 # ==============================================================================
 set -euo pipefail
@@ -100,7 +100,7 @@ PACKAGES=(
 )
 
 main() {
-    log "Starting RL TV OS dependency check and installation..."
+    log "Starting HerbOS dependency check and installation..."
     check_disk_space
     check_network
 
@@ -122,6 +122,9 @@ main() {
     log "Installing Brave Browser from the official Brave apt repository..."
     "${ROOT_DIR}/scripts/install-brave.sh" 2>&1 | tee -a "${LOG_FILE}"
 
+    log "Installing Tailscale from the official Tailscale apt repository..."
+    "${ROOT_DIR}/scripts/install-tailscale.sh" 2>&1 | tee -a "${LOG_FILE}"
+
     log "Verifying essential commands..."
     for cmd in node npm python3 mksquashfs xorriso grub-mkrescue chromium brave-browser kodi labwc cage calamares; do
         if command -v "${cmd}" >/dev/null 2>&1; then
@@ -132,7 +135,7 @@ main() {
         fi
     done
 
-    log "All RL TV OS dependencies verified."
+    log "All HerbOS dependencies verified."
 }
 
 main "$@"

@@ -114,7 +114,7 @@ body,#root{font-family:Manrope,system-ui,sans-serif}
 [data-testid=settings-screen] .text-xs,[data-testid=quick-control-panel] .text-xs{font-size:.91rem;line-height:1.42}
 [data-testid=search-screen]{padding:1rem 5vw}
 [data-testid=search-screen] button{flex-shrink:0}
-[data-testid=rltv-root] [data-focus-id]:not([data-focus-id^=home-app-])[data-focused=true]{box-shadow:0 0 0 .15rem #131c2a,0 0 0 .36rem #ffa45e,0 1rem 1.8rem #0002!important}
+[data-testid=herbos-root] [data-focus-id]:not([data-focus-id^=home-app-])[data-focused=true]{box-shadow:0 0 0 .15rem #131c2a,0 0 0 .36rem #ffa45e,0 1rem 1.8rem #0002!important}
 [data-focus-id]{scroll-margin:.9rem}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media(max-aspect-ratio: 3/2){.tv-shell>header{gap:1rem}.feature p{max-width:46vw}.cinema-backdrop img{object-position:65% center}.tv-rail button{flex-basis:18rem}}

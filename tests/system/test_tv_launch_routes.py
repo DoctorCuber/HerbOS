@@ -6,24 +6,24 @@ from aiohttp.test_utils import TestClient, TestServer
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "system" / "app-adapter"))
-import rltv_app_manager as app_mgr_mod
-from rltv_database import RLTVDatabase
-from rltv_home_assistant import HomeAssistantClient
+import herbos_app_manager as app_mgr_mod
+from herbos_database import HerbOSDatabase
+from herbos_home_assistant import HomeAssistantClient
 
 
 def test_remote_launch_routes_and_search(tmp_path: Path, monkeypatch):
     """Exercise the TV app, keyboard and remote routes without launching apps on the test host."""
-    monkeypatch.setenv("RLTV_STATE_DIR", str(tmp_path / "state"))
-    monkeypatch.setenv("RLTV_PROFILES_ROOT", str(tmp_path / "profiles"))
-    monkeypatch.setenv("RLTV_ANDROID_SHARED", str(tmp_path / "RLTV-Shared"))
-    import rltv_v11_routes as routes
-    monkeypatch.setattr(routes, "RLTVDatabase", lambda: RLTVDatabase(db_path=tmp_path / "rltv.db"))
+    monkeypatch.setenv("HERBOS_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("HERBOS_PROFILES_ROOT", str(tmp_path / "profiles"))
+    monkeypatch.setenv("HERBOS_ANDROID_SHARED", str(tmp_path / "HerbOS-Shared"))
+    import herbos_v11_routes as routes
+    monkeypatch.setattr(routes, "HerbOSDatabase", lambda: HerbOSDatabase(db_path=tmp_path / "herbos.db"))
     monkeypatch.setattr(routes, "HomeAssistantClient", lambda: HomeAssistantClient(secret_path=tmp_path / "ha.json"))
 
     async def run():
         app = app_mgr_mod.create_app()
         manager = app["manager"]
-        assert "rltv_waydroid" not in app and "rltv_hybrid_apps" not in app
+        assert "herbos_waydroid" not in app and "herbos_hybrid_apps" not in app
         calls = []
 
         def switch(app_id, query="", reason=""):
@@ -113,18 +113,18 @@ def test_remote_launch_routes_and_search(tmp_path: Path, monkeypatch):
 
 
 def test_tv_boot_and_app_switcher_have_no_package_runtime():
-    for path in ("system/scripts/rltv-app-supervisor", "system/scripts/rltv-launch-app",
-                 "system/wayland/rltv-session.sh", "system/app-adapter/rltv_app_manager.py",
-                 "system/app-adapter/rltv_v11_routes.py"):
+    for path in ("system/scripts/herbos-app-supervisor", "system/scripts/herbos-launch-app",
+                 "system/wayland/herbos-session.sh", "system/app-adapter/herbos_app_manager.py",
+                 "system/app-adapter/herbos_v11_routes.py"):
         content = (REPO_ROOT / path).read_text().lower()
-        for tag in ("waydroid", "android:", "rltv_android", "/api/android", "keeper_pid"):
+        for tag in ("waydroid", "android:", "herbos_android", "/api/android", "keeper_pid"):
             assert tag not in content, (path, tag)
     assert app_mgr_mod.APP_REGISTRY["youtube"]["url"] == "https://www.youtube.com/tv"
     assert app_mgr_mod.APP_REGISTRY["kodi"]["url"] == "native://kodi"
     assert app_mgr_mod.APP_REGISTRY["jellyfin"]["url"] == "native://jellyfin"
-    supervisor = (REPO_ROOT / "system/scripts/rltv-app-supervisor").read_text(encoding="utf-8")
-    launch = (REPO_ROOT / "system/scripts/rltv-launch-app").read_text(encoding="utf-8")
-    stop = (REPO_ROOT / "system/scripts/rltv-graceful-browser-stop").read_text(encoding="utf-8")
+    supervisor = (REPO_ROOT / "system/scripts/herbos-app-supervisor").read_text(encoding="utf-8")
+    launch = (REPO_ROOT / "system/scripts/herbos-launch-app").read_text(encoding="utf-8")
+    stop = (REPO_ROOT / "system/scripts/herbos-graceful-browser-stop").read_text(encoding="utf-8")
     for app_id, url in (
         ("espn", "https://www.espn.com/watch/"),
         ("disneyplus", "https://www.disneyplus.com/"),
@@ -137,14 +137,14 @@ def test_tv_boot_and_app_switcher_have_no_package_runtime():
         assert f"    {app_id})" in launch
         assert url in launch
         assert app_id in stop
-    assert not (REPO_ROOT / "system/services/rltv-waydroid.service").exists()
+    assert not (REPO_ROOT / "system/services/herbos-waydroid.service").exists()
     assert 'BROWSER_BIN="/usr/bin/chromium"' in launch
     assert "/opt/brave.com/brave/brave" in launch
     assert 'if [ "${PROFILE_SLUG}" = browser ]; then' in launch
     assert "    browser)" in launch
     assert "/usr/bin/chromium" in launch
     assert "brave" in stop
-    packages = (REPO_ROOT / "installer/package-lists/rltv.list.chroot").read_text(encoding="utf-8")
+    packages = (REPO_ROOT / "installer/package-lists/herbos.list.chroot").read_text(encoding="utf-8")
     assert "chromium" in packages.splitlines()
     assert "brave-browser" in packages.splitlines()
 
@@ -153,17 +153,17 @@ def test_upgrade_cleanup_requires_a_matching_snapshot_and_preserves_user_data(tm
     import json
     import runpy
     retire = runpy.run_path(str(REPO_ROOT / "scripts/ota-migrations/retire_legacy.py"))["migrate"]
-    version = tmp_path / "etc/rltv/version"
+    version = tmp_path / "etc/herbos/version"
     version.parent.mkdir(parents=True)
     version.write_text("1.5.0-beta.2")
-    package = tmp_path / "opt/rltv/system/app-adapter/rltv_android_routes.py"
+    package = tmp_path / "opt/herbos/system/app-adapter/herbos_android_routes.py"
     package.parent.mkdir(parents=True)
     package.write_text("# previous code")
     image = tmp_path / "var/lib/waydroid/images/system.img"
     image.parent.mkdir(parents=True)
     image.write_text("keep")
-    (package.parent / "rltv_waydroid_manager.py").symlink_to(image)
-    info = tmp_path / "var/lib/rltv/ota/rollback/1.5.0-beta.1/recovery.json"
+    (package.parent / "herbos_waydroid_manager.py").symlink_to(image)
+    info = tmp_path / "var/lib/herbos/ota/rollback/1.5.0-beta.1/recovery.json"
     info.parent.mkdir(parents=True)
     record = {"fromVersion": "1.5.0-beta.1", "toVersion": "1.3.5", "status": "applied", "backedUpFiles": []}
     info.write_text(json.dumps(record))
@@ -174,7 +174,27 @@ def test_upgrade_cleanup_requires_a_matching_snapshot_and_preserves_user_data(tm
     retire(tmp_path)
     retire(tmp_path)
     assert not package.exists() and image.read_text() == "keep"
-    assert (package.parent / "rltv_waydroid_manager.py").is_symlink()
+    assert (package.parent / "herbos_waydroid_manager.py").is_symlink()
     rel = str(package.relative_to(tmp_path))
     assert json.loads(info.read_text())["backedUpFiles"] == [rel]
     assert (info.parent / "files" / rel).read_text() == "# previous code"
+
+
+def test_identity_migration_moves_previous_paths_onto_herbos(tmp_path):
+    import runpy
+    migrate = runpy.run_path(str(REPO_ROOT / "scripts/ota-migrations/retire_legacy.py"))["migrate_identity"]
+    (tmp_path / "etc/rltv").mkdir(parents=True)
+    (tmp_path / "etc/rltv/version").write_text("1.6.4\n")
+    (tmp_path / "etc/rltv/ota.conf").write_text("OTA_PRODUCT=HerbOS\n")
+    (tmp_path / "var/lib/rltv/ota").mkdir(parents=True)
+    (tmp_path / "opt/rltv/system").mkdir(parents=True)
+    (tmp_path / "etc/hostname").write_text("rltv-os\n")
+    migrate(tmp_path)
+    assert (tmp_path / "etc/herbos/version").read_text() == "1.6.4\n"
+    assert (tmp_path / "etc/herbos/ota.conf").read_text() == "OTA_PRODUCT=HerbOS\n"
+    assert (tmp_path / "var/lib/herbos/ota").is_dir()
+    assert (tmp_path / "opt/herbos/system").is_dir()
+    assert (tmp_path / "etc/hostname").read_text() == "herbos\n"
+    assert (tmp_path / "etc/rltv").is_symlink()
+    assert (tmp_path / "opt/rltv").is_symlink()
+    assert (tmp_path / "var/lib/rltv").is_symlink()

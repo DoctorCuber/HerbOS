@@ -1,5 +1,5 @@
 /**
- * RL TV OS — Clean Universal Companion Content Script (v2.0)
+ * HerbOS — Clean Universal Companion Content Script (v2.0)
  * - Zero permanent overlay bar on streaming apps (edge-to-edge fullscreen).
  * - Zero direct localhost/127.0.0.1 calls from page origin (uses MV3 background.js),
  *   so Chromium never prompts "access other apps and services on this device".
@@ -8,8 +8,8 @@
  * - Auto-showing Remote On-Screen Keyboard on input focus / F3.
  */
 (function () {
-  if (window.__RLTV_EXTENSION_ACTIVE__) return;
-  window.__RLTV_EXTENSION_ACTIVE__ = true;
+  if (window.__HERBOS_EXTENSION_ACTIVE__) return;
+  window.__HERBOS_EXTENSION_ACTIVE__ = true;
 
   if (
     window.location.hostname === "127.0.0.1" &&
@@ -24,13 +24,13 @@
   let forwardedSubmit = null;
   let oskRow = 0;
   let oskCol = 0;
-  let rltvTheme = "light";
+  let herbosTheme = "light";
   let customBindings = {};
   let volHudTimer = null;
 
   const style = document.createElement("style");
   style.textContent = `
-    #rltv-sys-vol-hud {
+    #herbos-sys-vol-hud {
       position: fixed !important;
       top: 72px !important;
       left: 50% !important;
@@ -50,37 +50,37 @@
       -webkit-backdrop-filter: blur(22px) saturate(1.4) !important;
       transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 260ms cubic-bezier(0.22, 1, 0.36, 1) !important;
     }
-    #rltv-sys-vol-hud.rltv-hud-visible {
+    #herbos-sys-vol-hud.herbos-hud-visible {
       opacity: 1 !important;
       transform: translateX(-50%) translateY(0) scale(1) !important;
     }
-    #rltv-sys-vol-hud.rltv-hud-light {
+    #herbos-sys-vol-hud.herbos-hud-light {
       background: rgba(255, 255, 255, 0.9) !important;
       color: #09090b !important;
       border: 1px solid rgba(255, 255, 255, 0.95) !important;
       box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16) !important;
     }
-    #rltv-sys-vol-hud.rltv-hud-dark {
+    #herbos-sys-vol-hud.herbos-hud-dark {
       background: rgba(18, 20, 28, 0.92) !important;
       color: #fafafa !important;
       border: 1px solid rgba(255, 255, 255, 0.14) !important;
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55) !important;
     }
-    .rltv-hud-track {
+    .herbos-hud-track {
       flex: 1 !important;
       height: 6px !important;
       border-radius: 999px !important;
       overflow: hidden !important;
       background: rgba(113, 113, 122, 0.25) !important;
     }
-    .rltv-hud-fill {
+    .herbos-hud-fill {
       height: 100% !important;
       border-radius: 999px !important;
       transition: width 180ms cubic-bezier(0.22, 1, 0.36, 1) !important;
     }
-    #rltv-sys-vol-hud.rltv-hud-light .rltv-hud-fill { background: #09090b !important; }
-    #rltv-sys-vol-hud.rltv-hud-dark .rltv-hud-fill { background: #ffffff !important; }
-    #rltv-inline-osk {
+    #herbos-sys-vol-hud.herbos-hud-light .herbos-hud-fill { background: #09090b !important; }
+    #herbos-sys-vol-hud.herbos-hud-dark .herbos-hud-fill { background: #ffffff !important; }
+    #herbos-inline-osk {
       position: fixed;
       left: 50%;
       bottom: 18px;
@@ -97,14 +97,14 @@
       color: #f4f4f5;
       display: none;
     }
-    #rltv-inline-osk.visible { display: block; }
-    .rltv-osk-grid {
+    #herbos-inline-osk.visible { display: block; }
+    .herbosk-grid {
       display: grid;
       grid-template-columns: repeat(10, 1fr);
       gap: 6px;
       margin-top: 10px;
     }
-    .rltv-osk-key {
+    .herbosk-key {
       background: rgba(255, 255, 255, 0.08);
       color: #f4f4f5;
       border: 1px solid rgba(255, 255, 255, 0.1);
@@ -115,7 +115,7 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .rltv-osk-key.focused {
+    .herbosk-key.focused {
       background: #ffffff !important;
       color: #09090b !important;
       font-weight: 800;
@@ -125,16 +125,16 @@
 
   // Auto-hiding System-Wide Volume HUD
   const volHud = document.createElement("div");
-  volHud.id = "rltv-sys-vol-hud";
-  volHud.className = "rltv-hud-light";
+  volHud.id = "herbos-sys-vol-hud";
+  volHud.className = "herbos-hud-light";
   volHud.innerHTML = `
-    <span id="rltv-hud-icon" style="font-size:17px;line-height:1;">🔊</span>
+    <span id="herbos-hud-icon" style="font-size:17px;line-height:1;">🔊</span>
     <div style="flex:1;display:flex;flex-direction:column;gap:4px;min-width:160px;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
-        <span id="rltv-hud-sink" style="font-size:11px;font-weight:600;opacity:0.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px;">System Audio</span>
-        <span id="rltv-hud-pct" style="font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;">80%</span>
+        <span id="herbos-hud-sink" style="font-size:11px;font-weight:600;opacity:0.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px;">System Audio</span>
+        <span id="herbos-hud-pct" style="font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;">80%</span>
       </div>
-      <div class="rltv-hud-track"><div id="rltv-hud-fill" class="rltv-hud-fill" style="width:80%;"></div></div>
+      <div class="herbos-hud-track"><div id="herbos-hud-fill" class="herbos-hud-fill" style="width:80%;"></div></div>
     </div>
   `;
   (document.body || document.documentElement).appendChild(volHud);
@@ -142,21 +142,21 @@
   function showSystemVolumeHud(vol, muted, sinkName, theme) {
     const topLayer = document.fullscreenElement || document.body || document.documentElement;
     if (volHud.parentNode !== topLayer) topLayer.appendChild(volHud);
-    if (theme === "dark" || theme === "light") rltvTheme = theme;
+    if (theme === "dark" || theme === "light") herbosTheme = theme;
     const pct = Math.max(0, Math.min(100, Math.round(Number(vol) || 0)));
-    volHud.classList.toggle("rltv-hud-dark", rltvTheme === "dark");
-    volHud.classList.toggle("rltv-hud-light", rltvTheme !== "dark");
-    const iconEl = document.getElementById("rltv-hud-icon");
-    const pctEl = document.getElementById("rltv-hud-pct");
-    const fillEl = document.getElementById("rltv-hud-fill");
-    const sinkEl = document.getElementById("rltv-hud-sink");
+    volHud.classList.toggle("herbos-hud-dark", herbosTheme === "dark");
+    volHud.classList.toggle("herbos-hud-light", herbosTheme !== "dark");
+    const iconEl = document.getElementById("herbos-hud-icon");
+    const pctEl = document.getElementById("herbos-hud-pct");
+    const fillEl = document.getElementById("herbos-hud-fill");
+    const sinkEl = document.getElementById("herbos-hud-sink");
     if (iconEl) iconEl.textContent = (muted || pct === 0) ? "🔇" : (pct < 45 ? "🔉" : "🔊");
     if (pctEl) pctEl.textContent = muted ? "Muted" : `${pct}%`;
     if (fillEl) fillEl.style.width = `${muted ? 0 : pct}%`;
     if (sinkEl) sinkEl.textContent = sinkName || "System Audio";
-    volHud.classList.add("rltv-hud-visible");
+    volHud.classList.add("herbos-hud-visible");
     if (volHudTimer) clearTimeout(volHudTimer);
-    volHudTimer = setTimeout(() => volHud.classList.remove("rltv-hud-visible"), 2200);
+    volHudTimer = setTimeout(() => volHud.classList.remove("herbos-hud-visible"), 2200);
   }
 
   // On-Screen Keyboard (only visible on input focus or F3 / custom OSK key)
@@ -189,20 +189,20 @@
   }
 
   const osk = document.createElement("div");
-  osk.id = "rltv-inline-osk";
+  osk.id = "herbos-inline-osk";
   osk.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#a1a1aa;">
       <span><strong style="color:#fff;">On-Screen Keyboard</strong> — Arrows &amp; Enter</span>
-      <span id="rltv-osk-preview" style="color:#fff;font-family:monospace;font-size:14px;"></span>
+      <span id="herbosk-preview" style="color:#fff;font-family:monospace;font-size:14px;"></span>
     </div>
-    <div id="rltv-osk-rows"></div>
+    <div id="herbosk-rows"></div>
   `;
   (document.body || document.documentElement).appendChild(osk);
 
   let renderedMode = null;
   function renderOskKeys() {
-    const container = document.getElementById("rltv-osk-rows");
-    const preview = document.getElementById("rltv-osk-preview");
+    const container = document.getElementById("herbosk-rows");
+    const preview = document.getElementById("herbosk-preview");
     if (!container) return;
     if (preview) {
       const isPw = activeInputEl && (activeInputEl.type || "").toLowerCase() === "password";
@@ -222,12 +222,12 @@
     container.replaceChildren();
     getOskRows().forEach((row, rIdx) => {
       const rowDiv = document.createElement("div");
-      rowDiv.className = "rltv-osk-grid";
+      rowDiv.className = "herbosk-grid";
       if (row.length < 10) rowDiv.style.gridTemplateColumns = `repeat(${row.length}, 1fr)`;
       row.forEach((keyLabel, cIdx) => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "rltv-osk-key" + (rIdx === oskRow && cIdx === oskCol ? " focused" : "");
+        btn.className = "herbosk-key" + (rIdx === oskRow && cIdx === oskCol ? " focused" : "");
         btn.textContent = keyLabel;
         // A mouse click on the TV keyboard must leave the caret in the field.
         btn.addEventListener("mousedown", event => event.preventDefault());
@@ -254,7 +254,7 @@
     oskOpen = false;
     osk.classList.remove("visible");
   }
-  window.__RLTV_OSK__ = {
+  window.__HERBOS_OSK__ = {
     open: showOsk,
     close: hideOsk,
     isOpen: () => oskOpen
@@ -328,7 +328,7 @@
     }
   });
 
-  const navigation = globalThis.createRLTVNavigation({
+  const navigation = globalThis.createHerbOSNavigation({
     keyboard(el) {
       el.focus({preventScroll:true});
       if (!oskOpen && !focusingForPhone) showOsk(el);
@@ -392,7 +392,7 @@
 
   function sendVolumeViaBg(payload) {
     try {
-      chrome.runtime.sendMessage({ type: "RLTV_VOLUME_CMD", payload }, (resp) => {
+      chrome.runtime.sendMessage({ type: "HERBOS_VOLUME_CMD", payload }, (resp) => {
         if (resp && resp.ok && resp.data && !resp.data.composited && typeof resp.data.volumePercent === "number") {
           showSystemVolumeHud(resp.data.volumePercent, Boolean(resp.data.muted), resp.data.activeAudioSink, resp.data.theme);
         }
@@ -408,18 +408,18 @@
       return;
     }
     if (task === "system:home") {
-      try { chrome.runtime.sendMessage({ type: "RLTV_SWITCH_APP", appId: "launcher" }); } catch {}
+      try { chrome.runtime.sendMessage({ type: "HERBOS_SWITCH_APP", appId: "launcher" }); } catch {}
       return;
     }
     if (task === "system:settings") {
-      try { chrome.runtime.sendMessage({ type: "RLTV_SWITCH_APP", appId: "launcher", query: "/?tab=settings" }); } catch {}
+      try { chrome.runtime.sendMessage({ type: "HERBOS_SWITCH_APP", appId: "launcher", query: "/?tab=settings" }); } catch {}
       return;
     }
     if (task === "system:vol_up") { sendVolumeViaBg({ delta: 5 }); return; }
     if (task === "system:vol_down") { sendVolumeViaBg({ delta: -5 }); return; }
     if (task === "system:mute") { sendVolumeViaBg({ toggleMute: true }); return; }
     try {
-      chrome.runtime.sendMessage({ type: "RLTV_EXEC_TASK", task });
+      chrome.runtime.sendMessage({ type: "HERBOS_EXEC_TASK", task });
     } catch {}
   }
 
@@ -436,7 +436,7 @@
     }
     if (!dimmerEl) {
       dimmerEl = document.createElement("div");
-      dimmerEl.id = "rltv-brightness-dimmer";
+      dimmerEl.id = "herbos-brightness-dimmer";
       Object.assign(dimmerEl.style, {
         position: "fixed",
         inset: "0",
@@ -451,9 +451,9 @@
     dimmerEl.style.opacity = String(dimOpacity.toFixed(3));
   }
 
-    chrome.runtime.sendMessage({ type: "RLTV_GET_INIT" }, (resp) => {
+    chrome.runtime.sendMessage({ type: "HERBOS_GET_INIT" }, (resp) => {
       if (resp) {
-        if (resp.theme === "dark" || resp.theme === "light") rltvTheme = resp.theme;
+        if (resp.theme === "dark" || resp.theme === "light") herbosTheme = resp.theme;
         if (resp.bindings && typeof resp.bindings === "object") customBindings = resp.bindings;
         if (typeof resp.brightnessPercent === "number") {
           applySoftwareBrightness(resp.brightnessPercent, resp.brightnessBackend || "software");
@@ -470,12 +470,12 @@
         (field instanceof HTMLInputElement && /^(text|search|email|tel|url|password|number)$/.test(field.type));
       return editable && navigation.visibleEditor(field) ? field : null;
     }
-    // Leanback has a virtual keyboard. Use RLTV's existing YouTube search
+    // Leanback has a virtual keyboard. Use HerbOS's existing YouTube search
     // route only while the TV is already displaying that search page.
     function youtubeSearch() {
       return location.origin === "https://www.youtube.com" && /^\/tv\/?$/.test(location.pathname) &&
         /^#\/?search(?:[?/]|$)/.test(location.hash) && !document.hidden && document.hasFocus() &&
-        !document.getElementById("rltv-standby") && navigation.activeLayer() === document &&
+        !document.getElementById("herbos-standby") && navigation.activeLayer() === document &&
         !document.activeElement?.matches("input:not([type=search],[role=searchbox]),textarea,[contenteditable]");
     }
     async function preparePhoneSearch(ticket) {
@@ -556,10 +556,10 @@
         for (const type of ["keydown", "keyup"]) (document.activeElement || document.body).dispatchEvent(
           new KeyboardEvent(type,{key,code:key,keyCode,which:keyCode,bubbles:true,cancelable:true}));
       } else if (msg.type === "TV_POWER_STATE") {
-        let shade = document.getElementById("rltv-standby");
+        let shade = document.getElementById("herbos-standby");
         if (msg.isStandby && !shade) {
           shade = document.createElement("div");
-          shade.id = "rltv-standby";
+          shade.id = "herbos-standby";
           shade.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:black";
           (document.fullscreenElement || document.body).appendChild(shade);
         } else if (!msg.isStandby && shade) shade.remove();
@@ -568,7 +568,7 @@
       } else if (msg.type === "BRIGHTNESS_OSD" && typeof msg.brightnessPercent === "number") {
         applySoftwareBrightness(msg.brightnessPercent, msg.activeBackend || "software");
       } else if (msg.type === "THEME_CHANGE" && (msg.theme === "dark" || msg.theme === "light")) {
-        rltvTheme = msg.theme;
+        herbosTheme = msg.theme;
       } else if (msg.type === "BINDINGS_UPDATED" && msg.bindings) {
         customBindings = msg.bindings;
       }
@@ -625,7 +625,7 @@
       }
       try {
         chrome.runtime.sendMessage({
-          type: "RLTV_EXEC_TASK",
+          type: "HERBOS_EXEC_TASK",
           task: "system:home",
           source: "extension_key",
           key: e.key || e.code || "Home"
@@ -633,7 +633,7 @@
       } catch {}
       return;
     }
-    // Voice assistant disabled in RLTV OS
+    // Voice assistant disabled in HerbOS
     // USB Remote TV Power Toggle inside streaming apps (Power / Standby / Sleep / F8)
     if (e.key === "Power" || e.key === "Standby" || e.key === "Sleep" || e.key === "F8") {
       e.preventDefault();
@@ -641,7 +641,7 @@
       if (!e.repeat) {
         try {
           chrome.runtime.sendMessage({
-            type: "RLTV_EXEC_TASK",
+            type: "HERBOS_EXEC_TASK",
             task: "system:tv_power_toggle",
             source: "extension_key",
             key: e.key
@@ -652,7 +652,7 @@
     }
     if (!oskOpen && ["F2","ContextMenu","Menu"].includes(e.key)) {
       e.preventDefault(); e.stopImmediatePropagation();
-      if (!e.repeat) chrome.runtime.sendMessage({type:"RLTV_SWITCH_APP", appId:"launcher", query:"/?controls=1"});
+      if (!e.repeat) chrome.runtime.sendMessage({type:"HERBOS_SWITCH_APP", appId:"launcher", query:"/?controls=1"});
       return;
     }
     if (!oskOpen && handlePointer(e)) {

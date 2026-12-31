@@ -1,4 +1,4 @@
-"""RLTV OS Production OTA Update Server (FastAPI)."""
+"""HerbOS Production OTA Update Server (FastAPI)."""
 
 import os
 import re
@@ -12,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .db import OTADatabase, VALID_CHANNELS
 
-DEFAULT_PUBLIC_BASE_URL = "https://rltvota.rishabhslab.in"
+DEFAULT_PUBLIC_BASE_URL = "http://127.0.0.1:8765"
 
 
 def build_manifest(rec: Dict[str, Any], public_base_url: str) -> Dict[str, Any]:
@@ -41,13 +41,13 @@ def create_app(
     data_dir: Optional[Path] = None,
     public_base_url: Optional[str] = None,
 ) -> FastAPI:
-    base_data = Path(data_dir or os.environ.get("RLTV_OTA_DATA_DIR", "/data"))
+    base_data = Path(data_dir or os.environ.get("HERBOS_OTA_DATA_DIR", "/data"))
     releases_dir = base_data / "releases"
     releases_dir.mkdir(parents=True, exist_ok=True)
     db = OTADatabase(base_data / "ota.db")
-    pub_url = (public_base_url or os.environ.get("RLTV_OTA_PUBLIC_URL", DEFAULT_PUBLIC_BASE_URL)).rstrip("/")
+    pub_url = (public_base_url or os.environ.get("HERBOS_OTA_PUBLIC_URL", DEFAULT_PUBLIC_BASE_URL)).rstrip("/")
 
-    app = FastAPI(title="RLTV OS OTA Update Server", version="1.0.0")
+    app = FastAPI(title="HerbOS OTA Update Server", version="1.0.0")
     app.state.db = db
     app.state.releases_dir = releases_dir
     app.state.public_base_url = pub_url
@@ -64,7 +64,7 @@ def create_app(
         latest = {ch: (db.get_latest(ch) or {}).get("version") for ch in VALID_CHANNELS}
         return {
             "status": "ok",
-            "service": "rltv-ota-server",
+            "service": "herbos-ota-server",
             "publicUrl": pub_url,
             "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "channels": VALID_CHANNELS,
@@ -168,8 +168,8 @@ def create_app(
             "Accept-Ranges": "bytes",
             "Content-Length": str(content_length),
             "Content-Disposition": f"attachment; filename=\"{rec['filename']}\"",
-            "X-RLTV-SHA256": rec["sha256"],
-            "X-RLTV-Version": version,
+            "X-HerbOS-SHA256": rec["sha256"],
+            "X-HerbOS-Version": version,
         }
         if status_code == 206:
             headers["Content-Range"] = f"bytes {start}-{end}/{file_size}"
@@ -230,9 +230,9 @@ def create_app(
                     yield chunk
         return StreamingResponse(_iter(), status_code=status_code, media_type="application/octet-stream", headers=headers)
 
-    website_dir = Path(os.environ.get("RLTV_WEBSITE_DIR", str(Path(__file__).resolve().parents[2] / "website")))
+    website_dir = Path(os.environ.get("HERBOS_WEBSITE_DIR", str(Path(__file__).resolve().parents[2] / "website")))
     if website_dir.is_dir():
-        app.mount("/", StaticFiles(directory=str(website_dir), html=True), name="rltv_website")
+        app.mount("/", StaticFiles(directory=str(website_dir), html=True), name="herbos_website")
 
     return app
 

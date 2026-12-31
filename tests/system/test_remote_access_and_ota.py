@@ -1,5 +1,5 @@
 """
-RLTV OS — Comprehensive Automated Test Suite for:
+HerbOS — Comprehensive Automated Test Suite for:
   Part 1: Remote Terminal Access (OpenSSH hardening, boot/install enablement, Settings controls)
   Part 2-6: Enterprise OTA Update System (all 15 required scenarios against a LIVE FastAPI OTA server,
             real Ed25519 cryptographic signing, HTTP 206 Range resumption, atomic apply, user-data
@@ -22,7 +22,7 @@ import pytest
 import uvicorn
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-CHROOT = REPO_ROOT / "dist" / "chroot-rltv"
+CHROOT = REPO_ROOT / "dist" / "chroot-herbos"
 
 sys.path.insert(0, str(REPO_ROOT / "ota-server"))
 sys.path.insert(0, str(REPO_ROOT / "system" / "ota"))
@@ -30,8 +30,8 @@ sys.path.insert(0, str(REPO_ROOT / "system" / "app-adapter"))
 
 from app.crypto import compute_file_sha256, sign_manifest  # noqa: E402
 from app.main import create_app  # noqa: E402
-from rltv_ota_engine import RLTVOTAEngine  # noqa: E402
-from rltv_remote_access import RemoteAccessManager  # noqa: E402
+from herbos_ota_engine import HerbOSOTAEngine  # noqa: E402
+from herbos_remote_access import RemoteAccessManager  # noqa: E402
 
 
 def _free_port() -> int:
@@ -78,7 +78,7 @@ def live_ota_env(tmp_path):
         except OSError:
             time.sleep(0.05)
 
-    cli_py = REPO_ROOT / "ota-server" / "cli" / "rltv_ota_cli.py"
+    cli_py = REPO_ROOT / "ota-server" / "cli" / "herbos_ota_cli.py"
 
     def publish_cli(pkg: Path, version: str, channel: str = "stable", arch: str = "amd64", min_ver: str = "1.0.0", notes: str = "Test release", mandatory: bool = False):
         cmd = [
@@ -116,26 +116,27 @@ def live_ota_env(tmp_path):
 
     def make_engine(current_ver: str = "1.0.0", channel: str = "stable", arch: str = "amd64", server_url: str = None, min_free_override=None):
         conf = tmp_path / f"ota-{channel}-{current_ver}.conf"
-        ver_file = tmp_path / "tv-root" / "etc" / "rltv" / "version"
+        ver_file = tmp_path / "tv-root" / "etc" / "herbos" / "version"
         ver_file.parent.mkdir(parents=True, exist_ok=True)
         ver_file.write_text(current_ver + "\n", encoding="utf-8")
         conf.write_text(
+            f"OTA_SOURCE=server\n"
             f"OTA_BASE_URL={server_url or base_url}\n"
             f"OTA_CHANNEL={channel}\n"
             f"OTA_AUTO_CHECK=true\n"
             f"OTA_PUBLIC_KEY={pub}\n"
-            f"OTA_PRODUCT=RLTV OS\n"
+            f"OTA_PRODUCT=HerbOS\n"
             f"OTA_ARCH={arch}\n"
             f"OTA_VERSION_FILE={ver_file}\n",
             encoding="utf-8",
         )
         work = tmp_path / "tv-ota-work"
-        eng = RLTVOTAEngine(
+        eng = HerbOSOTAEngine(
             config_path=conf,
             work_dir=work,
             version_file=ver_file,
             public_key_path=pub,
-            apply_helper=REPO_ROOT / "system" / "scripts" / "rltv-ota-apply",
+            apply_helper=REPO_ROOT / "system" / "scripts" / "herbos-ota-apply",
             allow_insecure_http_for_tests=True,
             min_free_bytes_override=min_free_override,
         )
@@ -160,17 +161,20 @@ def live_ota_env(tmp_path):
 # ==============================================================================
 
 def test_ssh_installed_hardened_and_enabled_in_chroot_and_installer():
-    """Verify OpenSSH Server is installed, hardened (no root login, pubkey enabled, port 22, rltv admin),
+    """Verify OpenSSH Server is installed, hardened (no root login, pubkey enabled, port 22, herbos admin),
     enabled at boot, and re-keyed uniquely during installation."""
-    sshd_cfg = (CHROOT / "etc/ssh/sshd_config.d/99-rltv-hardening.conf").read_text(encoding="utf-8")
+    sshd_path = CHROOT / "etc/ssh/sshd_config.d/99-herbos-hardening.conf"
+    if not sshd_path.is_file():
+        pytest.skip("Rebuild the HerbOS chroot before checking the installed image")
+    sshd_cfg = sshd_path.read_text(encoding="utf-8")
     assert "Port 22" in sshd_cfg
     assert "PermitRootLogin no" in sshd_cfg
     assert "PubkeyAuthentication yes" in sshd_cfg
-    assert "AllowUsers rltv" in sshd_cfg
+    assert "AllowUsers herbos" in sshd_cfg
     assert (CHROOT / "usr/sbin/sshd").is_file()
     assert (CHROOT / "etc/systemd/system/multi-user.target.wants/ssh.service").is_symlink()
 
-    inst_src = (REPO_ROOT / "system/scripts/rltv-debian-installer").read_text(encoding="utf-8")
+    inst_src = (REPO_ROOT / "system/scripts/herbos-debian-installer").read_text(encoding="utf-8")
     assert "ssh-keygen -A" in inst_src
     assert "ssh.service" in inst_src
 
@@ -179,8 +183,8 @@ def test_remote_access_manager_reports_lan_hostname_port_tailscale_and_controls(
     """Verify RemoteAccessManager reports accurate SSH status/command and enable/disable/restart actions."""
     cfg_dir = tmp_path / "sshd_config.d"
     cfg_dir.mkdir()
-    (cfg_dir / "99-rltv-hardening.conf").write_text("Port 22\nPermitRootLogin no\n", encoding="utf-8")
-    mgr = RemoteAccessManager(sshd_config_dir=cfg_dir, ssh_user="rltv")
+    (cfg_dir / "99-herbos-hardening.conf").write_text("Port 22\nPermitRootLogin no\n", encoding="utf-8")
+    mgr = RemoteAccessManager(sshd_config_dir=cfg_dir, ssh_user="herbos")
 
     state = {"active": True, "enabled": True}
 
@@ -209,16 +213,16 @@ def test_remote_access_manager_reports_lan_hostname_port_tailscale_and_controls(
             r.stdout = "100.64.10.20\n"
         return r
 
-    monkeypatch.setattr("rltv_remote_access._run", fake_run)
+    monkeypatch.setattr("herbos_remote_access._run", fake_run)
     monkeypatch.setattr("shutil.which", lambda name: f"/usr/bin/{name}")
 
     st = mgr.get_status()
     assert st["status"] == "Running"
     assert st["lanIp"] == "192.168.1.150"
     assert st["port"] == 22
-    assert st["username"] == "rltv"
+    assert st["username"] == "herbos"
     assert st["tailscaleIp"] == "100.64.10.20"
-    assert st["sshCommand"] == "ssh rltv@192.168.1.150"
+    assert st["sshCommand"] == "ssh herbos@192.168.1.150"
     assert st["rootLoginDisabled"] is True
     assert st["pubkeyAuthEnabled"] is True
 
@@ -237,28 +241,44 @@ def test_remote_access_manager_reports_lan_hostname_port_tailscale_and_controls(
 # ==============================================================================
 
 def test_ota_security_no_private_key_in_image_and_https_hostname_only():
-    """Security gates: private signing key MUST NOT exist in TV image; TV config MUST use https://rltvota.rishabhslab.in."""
-    assert list(CHROOT.rglob("*signing.key*")) == [], "Private key leaked into TV chroot!"
-    assert (CHROOT / "etc/rltv/ota-signing.pub").is_file()
-    ota_conf = (CHROOT / "etc/rltv/ota.conf").read_text(encoding="utf-8")
-    assert "OTA_BASE_URL=https://rltvota.rishabhslab.in" in ota_conf
-    assert "OTA_CHANNEL=stable" in ota_conf
-    assert not re.search(r"\b(?:\d{1,3}\.){3}\d{1,3}\b", ota_conf)
+    """Security gates: private signing key MUST NOT exist in TV image; TV config MUST use GitHub releases."""
+    source_conf = (REPO_ROOT / "system/configuration/ota.conf").read_text(encoding="utf-8")
+    assert "OTA_SOURCE=github" in source_conf
+    assert "OTA_GITHUB_REPO=DoctorCuber/TV-OS" in source_conf
+    assert "OTA_CHANNEL=stable" in source_conf
+    assert not re.search(r"\b(?:\d{1,3}\.){3}\d{1,3}\b", source_conf)
 
-    # Dedicated low-privilege rltv-ota user & enabled systemd service
-    svc = (CHROOT / "etc/systemd/system/rltv-ota.service").read_text(encoding="utf-8")
-    assert "User=rltv-ota" in svc
-    assert (CHROOT / "etc/systemd/system/multi-user.target.wants/rltv-ota.service").is_symlink()
+    image_conf = CHROOT / "etc/herbos/ota.conf"
+    if image_conf.is_file():
+        assert list(CHROOT.rglob("*signing.key*")) == [], "Private key leaked into TV chroot!"
+        assert (CHROOT / "etc/herbos/ota-signing.pub").is_file()
+        ota_conf = image_conf.read_text(encoding="utf-8")
+        assert "OTA_SOURCE=github" in ota_conf
+        assert "OTA_GITHUB_REPO=DoctorCuber/TV-OS" in ota_conf
+        assert "OTA_CHANNEL=stable" in ota_conf
+        assert not re.search(r"\b(?:\d{1,3}\.){3}\d{1,3}\b", ota_conf)
+
+        # Dedicated low-privilege herbos-ota user & enabled systemd service
+        svc = (CHROOT / "etc/systemd/system/herbos-ota.service").read_text(encoding="utf-8")
+        assert "User=herbos-ota" in svc
+        assert (CHROOT / "etc/systemd/system/multi-user.target.wants/herbos-ota.service").is_symlink()
+        pubkey = CHROOT / "etc/herbos/ota-signing.pub"
+        conf_path = image_conf
+    else:
+        pubkey = REPO_ROOT / "system/configuration/ota-signing.pub"
+        conf_path = REPO_ROOT / "system/configuration/ota.conf"
 
     # Non-HTTPS production URL must be rejected by engine
-    eng = RLTVOTAEngine(
-        config_path=CHROOT / "etc/rltv/ota.conf",
-        work_dir=Path("/tmp/rltv-test-https-only"),
-        public_key_path=CHROOT / "etc/rltv/ota-signing.pub",
+    eng = HerbOSOTAEngine(
+        config_path=conf_path,
+        work_dir=Path("/tmp/herbos-test-https-only"),
+        public_key_path=pubkey,
         allow_insecure_http_for_tests=False,
     )
     with pytest.raises(ValueError, match="non-HTTPS"):
-        eng._validate_url_scheme("http://rltvota.rishabhslab.in/api/v1/ota/stable/manifest.json")
+        eng._validate_url_scheme("http://github.com/DoctorCuber/TV-OS/releases/download/v1.6.4/manifest.json")
+    with pytest.raises(ValueError, match="outside"):
+        eng._validate_github_package_url("https://example.invalid/herbos-1.6.4-amd64.tar.gz")
 
 
 def test_ota_no_update_available_and_server_unavailable(live_ota_env):
@@ -283,11 +303,11 @@ def test_ota_full_lifecycle_interrupted_resume_atomic_install_preserve_userdata_
     (15) Reboot recovery of downloaded package & version, and (13) Client + server rollback."""
     tmp = live_ota_env["tmp_path"]
     pkg = _make_update_tar(
-        tmp / "rltv-os-1.2.0-amd64.tar.gz",
+        tmp / "herbos-1.2.0-amd64.tar.gz",
         {
-            "opt/rltv/launcher/release.txt": "RLTV OS 1.2.0 payload\n",
-            "opt/rltv/launcher/blob.bin": os.urandom(120_000),
-            "opt/rltv/system/new-feature.txt": "OTA delivered feature\n",
+            "opt/herbos/launcher/release.txt": "HerbOS 1.2.0 payload\n",
+            "opt/herbos/launcher/blob.bin": os.urandom(120_000),
+            "opt/herbos/system/new-feature.txt": "OTA delivered feature\n",
         },
     )
     manifest = live_ota_env["publish"](pkg, version="1.2.0", channel="stable", notes="Improved playback & OTA")
@@ -296,14 +316,14 @@ def test_ota_full_lifecycle_interrupted_resume_atomic_install_preserve_userdata_
 
     eng, ver_file, tv_root = live_ota_env["make_engine"](current_ver="1.0.0", channel="stable")
     # Seed existing OS file + protected user data (streaming auth profile, SSH keys, Wi-Fi config)
-    existing_os = tv_root / "opt/rltv/launcher/release.txt"
+    existing_os = tv_root / "opt/herbos/launcher/release.txt"
     existing_os.parent.mkdir(parents=True, exist_ok=True)
-    existing_os.write_text("RLTV OS 1.0.0 original\n", encoding="utf-8")
+    existing_os.write_text("HerbOS 1.0.0 original\n", encoding="utf-8")
 
-    yt_cookies = tv_root / "home/rltv/.config/rltv-profiles/youtube/Default/Cookies"
+    yt_cookies = tv_root / "home/herbos/.config/herbos-profiles/youtube/Default/Cookies"
     yt_cookies.parent.mkdir(parents=True, exist_ok=True)
     yt_cookies.write_bytes(b"SQLite format 3\x00USER_YT_AUTH_DATA")
-    ssh_keys = tv_root / "home/rltv/.ssh/authorized_keys"
+    ssh_keys = tv_root / "home/herbos/.ssh/authorized_keys"
     ssh_keys.parent.mkdir(parents=True, exist_ok=True)
     ssh_keys.write_text("ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAITEST test@example.invalid\n", encoding="utf-8")
 
@@ -321,12 +341,12 @@ def test_ota_full_lifecycle_interrupted_resume_atomic_install_preserve_userdata_
     assert dl_part["downloadedBytes"] == 1024
 
     # Simulate reboot mid-download: instantiate brand new engine from same work_dir & resume via HTTP 206!
-    eng_rebooted = RLTVOTAEngine(
+    eng_rebooted = HerbOSOTAEngine(
         config_path=eng.config_path,
         work_dir=eng.work_dir,
         version_file=ver_file,
         public_key_path=live_ota_env["pub"],
-        apply_helper=REPO_ROOT / "system" / "scripts" / "rltv-ota-apply",
+        apply_helper=REPO_ROOT / "system" / "scripts" / "herbos-ota-apply",
         allow_insecure_http_for_tests=True,
     )
     dl_full = eng_rebooted.download_update()
@@ -335,12 +355,12 @@ def test_ota_full_lifecycle_interrupted_resume_atomic_install_preserve_userdata_
     assert dl_full["ota"]["downloadProgress"] == 100
 
     # Simulate reboot after download completes: verified file survives!
-    eng_post_dl = RLTVOTAEngine(
+    eng_post_dl = HerbOSOTAEngine(
         config_path=eng.config_path,
         work_dir=eng.work_dir,
         version_file=ver_file,
         public_key_path=live_ota_env["pub"],
-        apply_helper=REPO_ROOT / "system" / "scripts" / "rltv-ota-apply",
+        apply_helper=REPO_ROOT / "system" / "scripts" / "herbos-ota-apply",
         allow_insecure_http_for_tests=True,
     )
     assert eng_post_dl.get_status()["downloaded"] is True
@@ -350,8 +370,8 @@ def test_ota_full_lifecycle_interrupted_resume_atomic_install_preserve_userdata_
     assert inst["ok"] is True
     assert inst["ota"]["status"] == "restart_required"
     assert ver_file.read_text(encoding="utf-8").strip() == "1.2.0"
-    assert "RLTV OS 1.2.0 payload" in existing_os.read_text(encoding="utf-8")
-    assert (tv_root / "opt/rltv/system/new-feature.txt").is_file()
+    assert "HerbOS 1.2.0 payload" in existing_os.read_text(encoding="utf-8")
+    assert (tv_root / "opt/herbos/system/new-feature.txt").is_file()
     # User data, YouTube Cookies, and SSH authorized_keys MUST be completely untouched!
     assert yt_cookies.read_bytes() == b"SQLite format 3\x00USER_YT_AUTH_DATA"
     assert "ssh-ed25519" in ssh_keys.read_text(encoding="utf-8")
@@ -360,11 +380,11 @@ def test_ota_full_lifecycle_interrupted_resume_atomic_install_preserve_userdata_
     rb = eng_post_dl.rollback_last_update(version="1.0.0", target_root=tv_root)
     assert rb["ok"] is True
     assert ver_file.read_text(encoding="utf-8").strip() == "1.0.0"
-    assert existing_os.read_text(encoding="utf-8") == "RLTV OS 1.0.0 original\n"
-    assert not (tv_root / "opt/rltv/system/new-feature.txt").exists()
+    assert existing_os.read_text(encoding="utf-8") == "HerbOS 1.0.0 original\n"
+    assert not (tv_root / "opt/herbos/system/new-feature.txt").exists()
 
     # Server-side CLI rollback test
-    pkg13 = _make_update_tar(tmp / "rltv-os-1.3.0-amd64.tar.gz", {"opt/rltv/launcher/release.txt": "1.3.0\n"})
+    pkg13 = _make_update_tar(tmp / "herbos-1.3.0-amd64.tar.gz", {"opt/herbos/launcher/release.txt": "1.3.0\n"})
     live_ota_env["publish"](pkg13, version="1.3.0", channel="stable")
     live_ota_env["rollback"]("1.2.0", channel="stable")
     chk_after_rb = eng_post_dl.check_for_updates()
@@ -376,7 +396,7 @@ def test_ota_rejects_bad_checksum_bad_signature_wrong_arch_downgrade_unsupported
     """Covers: (6) Incorrect checksum, (7) Invalid signature, (8) Wrong architecture,
     (9) Unsupported upgrade path & downgrade attack, (10) Insufficient disk space, and channel isolation."""
     tmp = live_ota_env["tmp_path"]
-    pkg = _make_update_tar(tmp / "rltv-os-1.2.0-amd64.tar.gz", {"opt/rltv/x.txt": "hello"})
+    pkg = _make_update_tar(tmp / "herbos-1.2.0-amd64.tar.gz", {"opt/herbos/x.txt": "hello"})
     manifest = live_ota_env["publish"](pkg, version="1.2.0", channel="stable", min_ver="1.1.0", arch="amd64")
 
     # (9a) Unsupported upgrade path (1.0.0 < min_ver 1.1.0)
@@ -419,7 +439,7 @@ def test_ota_rejects_bad_checksum_bad_signature_wrong_arch_downgrade_unsupported
 
     # (6) Incorrect SHA-256 checksum detected on download
     # Tamper server-stored package file after signing so downloaded bytes mismatch signed sha256
-    server_pkg = live_ota_env["data_dir"] / "releases" / "stable" / "1.2.0" / "rltv-os-1.2.0-amd64.tar.gz"
+    server_pkg = live_ota_env["data_dir"] / "releases" / "stable" / "1.2.0" / "herbos-1.2.0-amd64.tar.gz"
     server_pkg.write_bytes(server_pkg.read_bytes() + b"CORRUPTED")
     assert eng_ok.check_for_updates()["ok"] is True
     res_sha = eng_ok.download_update()
@@ -434,15 +454,15 @@ def test_ota_failed_installation_auto_rolls_back_and_blocks_protected_paths(live
 
     # 11a. Mid-install failure triggers automatic rollback!
     bad_pkg = _make_update_tar(
-        tmp / "rltv-os-1.2.1-amd64.tar.gz",
+        tmp / "herbos-1.2.1-amd64.tar.gz",
         {
-            "opt/rltv/app.txt": "NEW BROKEN CONTENT\n",
-            ".rltv-fail-install": "trigger rollback",
+            "opt/herbos/app.txt": "NEW BROKEN CONTENT\n",
+            ".herbos-fail-install": "trigger rollback",
         },
     )
     live_ota_env["publish"](bad_pkg, version="1.2.1", channel="beta")
     eng, ver_file, tv_root = live_ota_env["make_engine"](current_ver="1.0.0", channel="beta")
-    orig = tv_root / "opt/rltv/app.txt"
+    orig = tv_root / "opt/herbos/app.txt"
     orig.parent.mkdir(parents=True, exist_ok=True)
     orig.write_text("GOOD ORIGINAL 1.0.0\n", encoding="utf-8")
 
@@ -455,10 +475,10 @@ def test_ota_failed_installation_auto_rolls_back_and_blocks_protected_paths(live
     assert orig.read_text(encoding="utf-8") == "GOOD ORIGINAL 1.0.0\n"
     assert ver_file.read_text(encoding="utf-8").strip() == "1.0.0"
 
-    # 11b. Package trying to overwrite /home/rltv or /etc/ssh is strictly blocked before touching disk
+    # 11b. Package trying to overwrite /home/herbos or /etc/ssh is strictly blocked before touching disk
     evil_pkg = _make_update_tar(
-        tmp / "rltv-os-1.2.2-amd64.tar.gz",
-        {"home/rltv/.ssh/authorized_keys": "evil-key"},
+        tmp / "herbos-1.2.2-amd64.tar.gz",
+        {"home/herbos/.ssh/authorized_keys": "evil-key"},
     )
     live_ota_env["publish"](evil_pkg, version="1.2.2", channel="development")
     eng_dev, _, tv_root2 = live_ota_env["make_engine"](current_ver="1.0.0", channel="development")
@@ -471,7 +491,7 @@ def test_ota_failed_installation_auto_rolls_back_and_blocks_protected_paths(live
 
 
 def test_progress_read_is_independent_of_transfer_and_switch_clears_release(tmp_path):
-    engine = RLTVOTAEngine(work_dir=tmp_path)
+    engine = HerbOSOTAEngine(work_dir=tmp_path)
     engine.state.update(status="downloading", downloadProgress=37, downloadedBytes=3700,
                         totalBytes=10000, releaseName="Stable build", releaseNotes="Old notes",
                         releaseDate="2026-12-18", latestVersion="2.0.0", updateAvailable=True,

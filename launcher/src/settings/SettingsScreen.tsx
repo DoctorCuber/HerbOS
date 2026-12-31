@@ -5,6 +5,8 @@ import { DisplayPreferences } from "../services/displayPreferences";
 import { SLEEP_TIMER_MINUTES } from "../services/useSleepTimer";
 import { DisplayPreferencesPanel } from "./DisplayPreferencesPanel";
 import { PhoneSettingsEntry } from "../components/PhoneRemote";
+import { isHostedPreview } from "../services/backendUrl";
+import { QRCodeSVG } from "qrcode.react";
 import React, { useState, useEffect, useCallback } from "react";
 import {
   Wifi,
@@ -73,6 +75,7 @@ import {
   AuthDiagnosticsReport,
   RemoteAccessStatus,
   OTAStatusReport,
+  TailscaleStatus,
   systemBridge
 } from "../services/systemBridge";
 import { RemoteKeyEventLog } from "../navigation/NavigationEngine";
@@ -241,7 +244,12 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   websites = [],
   onSaveHomeConfig = () => {},
   onLaunchApp = (id) => {
-    void systemBridge.launchApp(id);
+    void systemBridge.launchApp(id, !isHostedPreview()).then((res) => {
+      if (!res.ok) return;
+      if (!isHostedPreview()) return;
+      const url = res.navigateUrl;
+      if (url && url.startsWith("http")) window.location.href = url;
+    });
   },
   onOpenVoice = () => {},
   onRefreshWebsites = () => {},
@@ -253,6 +261,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   const [wifiList, setWifiList] = useState<WifiNetworkItem[]>([]);
   const [scanningWifi, setScanningWifi] = useState(false);
   const [wifiStatusMsg, setWifiStatusMsg] = useState<string>("");
+  const [tailscale, setTailscale] = useState<TailscaleStatus | null>(null);
+  const [tailscaleBusy, setTailscaleBusy] = useState(false);
 
   const [audioSinks, setAudioSinks] = useState<AudioSinkItem[]>(telemetry.audioSinks || []);
   const [loadingSinks, setLoadingSinks] = useState(false);
@@ -370,7 +380,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   const handleOpenAuthLogs = useCallback(async () => {
     const res = await systemBridge.fetchAuthLogs();
     setAuthLogs(res.lines || []);
-    setAuthLogPath(res.logPath || "/var/lib/rltv/auth-diagnostics.log");
+    setAuthLogPath(res.logPath || "/var/lib/herbos/auth-diagnostics.log");
     setAuthLogsOpen(true);
   }, []);
 
@@ -494,12 +504,23 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
     }
   }, [category, runWifiScan, refreshAudioSinks]);
 
+  const refreshTailscale = useCallback(async () => {
+    setTailscale(await systemBridge.fetchTailscaleStatus());
+  }, []);
+
+  useEffect(() => {
+    if (category !== "network") return;
+    void refreshTailscale();
+    const timer = window.setInterval(() => { void refreshTailscale(); }, 3000);
+    return () => window.clearInterval(timer);
+  }, [category, refreshTailscale]);
+
   const handleWifiSelect = (net: WifiNetworkItem) => {
     if (net.connected) {
       setWifiStatusMsg(`Already connected to ${net.ssid}`);
       return;
     }
-    if (net.security === "Open" || net.security === "--") {
+    if (net.saved || net.security === "Open" || net.security === "--") {
       setWifiStatusMsg(`Connecting to ${net.ssid}...`);
       systemBridge.connectWifi(net.ssid).then((res) => {
         setWifiStatusMsg(res.message);
@@ -515,6 +536,14 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         runWifiScan();
         onRefreshTelemetry();
       });
+    });
+  };
+
+  const handleForgetWifi = (ssid: string) => {
+    setWifiStatusMsg(`Forgetting ${ssid}...`);
+    systemBridge.forgetWifi(ssid).then((res) => {
+      setWifiStatusMsg(res.message);
+      runWifiScan();
     });
   };
 
@@ -1436,12 +1465,108 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                       <div className={`text-xs ${subCls}`}>{net.security} • Signal {net.signal}%</div>
                     </div>
                     <span className="text-xs font-semibold text-indigo-500">
-                      {net.connected ? "Connected" : "Connect"}
+                      {net.connected ? "Connected" : net.saved ? "Saved" : "Connect"}
                     </span>
                   </button>
                 ))}
               </div>
             )}
+
+            {wifiList.some((net) => net.saved) && (
+              <div className="space-y-2">
+                <div className={`text-xs font-semibold ${subCls}`}>Saved networks reconnect automatically if the current one drops.</div>
+                {wifiList.filter((net) => net.saved).map((net, idx) => (
+                  <button
+                    key={`forget-${net.ssid}`}
+                    type="button"
+                    data-focus-id={`wifi-forget-${idx}`}
+                    data-focus-scope="root"
+                    data-focus-row={wifiList.length + idx + 3}
+                    data-focus-col={1}
+                    onClick={() => handleForgetWifi(net.ssid)}
+                    className={`w-full px-5 py-3 rounded-2xl border text-left text-xs font-semibold tv-spring ${tileBg}`}
+                  >
+                    Forget {net.ssid}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div data-testid="settings-tailscale-card" className={`p-5 rounded-2xl border space-y-3 ${tileBg}`}>
+              <div className="font-bold text-base">Tailscale</div>
+              <p className={`text-xs ${subCls}`}>
+                Sign in to reach this TV from your other Tailscale devices. Login happens here in Settings.
+              </p>
+              <div className="text-sm">
+                Status: <strong>{tailscale?.loggedIn ? `Connected${tailscale.ip ? ` • ${tailscale.ip}` : ""}` : tailscale?.installed ? "Not signed in" : "Not installed"}</strong>
+              </div>
+              {tailscale?.message && <div className={`text-xs ${subCls}`}>{tailscale.message}</div>}
+              {tailscale?.authUrl && (
+                <div className="flex items-center gap-4">
+                  <QRCodeSVG value={tailscale.authUrl} size={132} />
+                  <div className="font-mono text-xs break-all">{tailscale.authUrl}</div>
+                </div>
+              )}
+              <div className="flex flex-wrap gap-2">
+                {!tailscale?.installed && (
+                  <button
+                    type="button"
+                    data-testid="tailscale-install-btn"
+                    data-focus-id="tailscale-install-btn"
+                    data-focus-scope="root"
+                    data-focus-row={40}
+                    data-focus-col={1}
+                    disabled={tailscaleBusy}
+                    onClick={async () => {
+                      setTailscaleBusy(true);
+                      setTailscale(await systemBridge.installTailscale());
+                      setTailscaleBusy(false);
+                    }}
+                    className={`px-4 py-2 rounded-xl text-xs font-bold ${activePill}`}
+                  >
+                    {tailscaleBusy ? "Installing…" : "Install Tailscale"}
+                  </button>
+                )}
+                {tailscale?.installed && !tailscale.loggedIn && (
+                  <button
+                    type="button"
+                    data-testid="tailscale-login-btn"
+                    data-focus-id="tailscale-login-btn"
+                    data-focus-scope="root"
+                    data-focus-row={40}
+                    data-focus-col={1}
+                    disabled={tailscaleBusy}
+                    onClick={async () => {
+                      setTailscaleBusy(true);
+                      setTailscale(await systemBridge.loginTailscale());
+                      setTailscaleBusy(false);
+                    }}
+                    className={`px-4 py-2 rounded-xl text-xs font-bold ${activePill}`}
+                  >
+                    {tailscaleBusy ? "Starting login…" : "Log in to Tailscale"}
+                  </button>
+                )}
+                {tailscale?.loggedIn && (
+                  <button
+                    type="button"
+                    data-testid="tailscale-logout-btn"
+                    data-focus-id="tailscale-logout-btn"
+                    data-focus-scope="root"
+                    data-focus-row={40}
+                    data-focus-col={1}
+                    disabled={tailscaleBusy}
+                    onClick={async () => {
+                      setTailscaleBusy(true);
+                      setTailscale(await systemBridge.logoutTailscale());
+                      setTailscaleBusy(false);
+                    }}
+                    className={`px-4 py-2 rounded-xl text-xs font-bold ${tileBg} border`}
+                  >
+                    Log out
+                  </button>
+                )}
+              </div>
+            </div>
           </div>
         )}
 
@@ -2105,12 +2230,12 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   </div>
                   <div className={`p-4 rounded-2xl border ${tileBg}`}>
                     <div className={`text-xs ${subCls}`}>Hostname</div>
-                    <div className="font-mono font-semibold mt-1">{remoteAccess?.hostname || "rltv-os"}</div>
+                    <div className="font-mono font-semibold mt-1">{remoteAccess?.hostname || "herbos"}</div>
                   </div>
                   <div className={`p-4 rounded-2xl border ${tileBg}`}>
                     <div className={`text-xs ${subCls}`}>SSH Port & Username</div>
                     <div className="font-mono font-semibold mt-1">
-                      Port {remoteAccess?.port ?? 22} • {remoteAccess?.username || "rltv"}
+                      Port {remoteAccess?.port ?? 22} • {remoteAccess?.username || "herbos"}
                     </div>
                   </div>
                   <div className={`p-4 rounded-2xl border ${tileBg}`}>
@@ -2130,7 +2255,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                 <div className={`p-4 rounded-2xl border ${tileBg}`}>
                   <div className={`text-xs ${subCls}`}>SSH Connection Command</div>
                   <div data-testid="ssh-command-text" className="font-mono text-sm font-bold mt-1.5 select-text">
-                    {remoteAccess?.sshCommand || "ssh rltv@rltv-os.local"}
+                    {remoteAccess?.sshCommand || "ssh herbos@herbos.local"}
                   </div>
                   {remoteAccess?.tailscaleCommand && (
                     <div className={`font-mono text-xs mt-1 ${subCls}`}>

@@ -49,8 +49,8 @@ int main(int argc, char **argv) {
     g_assert_cmpint(socketpair(AF_UNIX,SOCK_SEQPACKET,0,sockets),==,0);
     char fd[16];
     snprintf(fd,sizeof(fd),"%d",sockets[1]);
-    setenv("RLTV_UI_FD",fd,1);
-    setenv("RLTV_PICTURE","size 1920 1080 1",1);
+    setenv("HERBOS_UI_FD",fd,1);
+    setenv("HERBOS_PICTURE","size 1920 1080 1",1);
     GError *error=NULL;
     GstElement *pipe = gst_parse_launch("appsrc name=source format=time ! videoconvert name=tv_convert ! "
         "video/x-raw,format=BGRx ! identity name=tv_scale ! videoscale ! appsink name=sink sync=false",&error);

@@ -32,6 +32,7 @@ import {
   RemoteKeyEventLog
 } from "./navigation/NavigationEngine";
 import { INITIAL_APPS } from "./services/appCatalog";
+import { isHostedPreview } from "./services/backendUrl";
 import { cacheOrder, moveApp, orderedApps, readOrder } from "./services/homeOrder";
 import {
   EMPTY_TELEMETRY,
@@ -46,6 +47,14 @@ import {
   OnScreenKeyboard,
   InputFieldCategory
 } from "./keyboard/OnScreenKeyboard";
+import { HardwareTextEntry } from "./keyboard/HardwareTextEntry";
+import {
+  noteKeyboardTyping,
+  noteMouseInput,
+  noteRemoteInput,
+  setInputDevices,
+  shouldShowOnScreenKeyboard
+} from "./services/inputModality";
 import { SettingsScreen } from "./settings/SettingsScreen";
 import { GlobalNavOverlay } from "./components/GlobalNavOverlay";
 import { VolumeOsd } from "./components/VolumeOsd";
@@ -75,16 +84,16 @@ function getGreetingForHour(h: number): string {
   return "Good evening";
 }
 
-const FAVORITES_STORAGE_KEY = "rltv_favorites_v1";
-const THEME_STORAGE_KEY = "rltv_theme_v1";
-const WALLPAPER_LIGHT_KEY = "rltv_wallpaper_light_v1";
-const WALLPAPER_DARK_KEY = "rltv_wallpaper_dark_v1";
-const SCREENSAVER_TIMEOUT_KEY = "rltv_screensaver_timeout_v1";
-const THEME_MODE_KEY = "rltv_theme_mode_v1";
-const NIGHT_SCHED_TYPE_KEY = "rltv_night_sched_type_v1";
-const NIGHT_START_KEY = "rltv_night_start_v1";
-const NIGHT_END_KEY = "rltv_night_end_v1";
-const BRIGHTNESS_KEY = "rltv_brightness_v1";
+const FAVORITES_STORAGE_KEY = "herbos_favorites_v1";
+const THEME_STORAGE_KEY = "herbos_theme_v1";
+const WALLPAPER_LIGHT_KEY = "herbos_wallpaper_light_v1";
+const WALLPAPER_DARK_KEY = "herbos_wallpaper_dark_v1";
+const SCREENSAVER_TIMEOUT_KEY = "herbos_screensaver_timeout_v1";
+const THEME_MODE_KEY = "herbos_theme_mode_v1";
+const NIGHT_SCHED_TYPE_KEY = "herbos_night_sched_type_v1";
+const NIGHT_START_KEY = "herbos_night_start_v1";
+const NIGHT_END_KEY = "herbos_night_end_v1";
+const BRIGHTNESS_KEY = "herbos_brightness_v1";
 
 function parseHHMM(val: string, fallbackMin: number): number {
   const parts = val.split(":");
@@ -273,6 +282,7 @@ export const App: React.FC = () => {
   const [focusedId, setFocusedId] = useState<string>("home-app-" + firstAppId);
   const [overlayOpen, setOverlayOpen] = useState(false);
 
+  const [hardwareEntryVisible, setHardwareEntryVisible] = useState(false);
   const [oskState, setOskState] = useState<{
     visible: boolean;
     label: string;
@@ -839,6 +849,11 @@ export const App: React.FC = () => {
         initialValue: config.initialValue,
         onCommit: config.onCommit
       });
+      if (!shouldShowOnScreenKeyboard()) {
+        setHardwareEntryVisible(true);
+        return;
+      }
+      setHardwareEntryVisible(false);
       setTimeout(() => {
         navRef.current.pushScope("osk", "osk-char-1-0");
         syncFocus(navRef.current.getCurrentFocusId());
@@ -848,6 +863,7 @@ export const App: React.FC = () => {
   );
 
   const closeOsk = useCallback(() => {
+    setHardwareEntryVisible(false);
     setOskState((prev) => ({ ...prev, visible: false, initialValue: "",
       onCommit: prev.fieldType === "ssh-password" ? () => {} : prev.onCommit }));
     setTimeout(() => {
@@ -903,7 +919,8 @@ export const App: React.FC = () => {
       const app = apps.find((a) => a.id === appId);
       if (!app) return;
       showToast(`Opening ${app.name}...`);
-      systemBridge.launchApp(app.id, true).then((res: any) => {
+      const preview = isHostedPreview();
+      systemBridge.launchApp(app.id, !preview).then((res: any) => {
         if (res && res.supervised) return;
         if (res && res.message && res.ok === false) {
           showToast(String(res.message));
@@ -916,7 +933,9 @@ export const App: React.FC = () => {
               window.location.href = app.url!;
             }, 180);
           }
+          return;
         }
+        if (preview) showToast(`${app.name} needs the TV session.`);
       });
     },
     [apps, showToast]
@@ -1083,7 +1102,7 @@ export const App: React.FC = () => {
         normalizedAction: action,
         deviceName: rawEvent?.deviceName || "Remote / Keyboard",
         focusedElementId: engine.getCurrentFocusId(),
-        activeAppId: "rltv-launcher",
+        activeAppId: "herbos-launcher",
         activeScope: engine.getActiveScope()
       });
 
@@ -1217,6 +1236,12 @@ export const App: React.FC = () => {
       resetIdleTimer();
       if (capturingRemoteKeyRef.current) return;
 
+      if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        noteKeyboardTyping();
+      } else if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Enter", "Escape", "Backspace"].includes(e.key)) {
+        noteRemoteInput();
+      }
+
       const targetTag = (e.target as HTMLElement | null)?.tagName;
       if (targetTag === "INPUT" || targetTag === "TEXTAREA" || targetTag === "SELECT") {
         if (!["ArrowUp", "ArrowDown", "Escape", "F1", "F2", "F10", "F11", "F12"].includes(e.key)) {
@@ -1292,6 +1317,7 @@ export const App: React.FC = () => {
         return;
       }
       resetIdleTimer();
+      noteRemoteInput();
       // The backend already changed PipeWire volume and broadcast the HUD.
       if (!["VOL_UP", "VOL_DOWN", "MUTE"].includes(action)) dispatchAction(action, raw);
     });
@@ -1302,6 +1328,25 @@ export const App: React.FC = () => {
       unsubRemote();
     };
   }, [standby, dispatchAction, handleAdjustVolume, handleToggleMute, customBindings, executeCustomTask, oskState.visible, wakeScreensaver, resetIdleTimer]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const refreshDevices = async () => {
+      const status = await systemBridge.fetchInputDevices();
+      if (!cancelled) setInputDevices(status);
+    };
+    void refreshDevices();
+    const timer = window.setInterval(() => { void refreshDevices(); }, 4000);
+    const onMouseMove = (event: MouseEvent) => {
+      if (event.movementX || event.movementY) noteMouseInput();
+    };
+    window.addEventListener("mousemove", onMouseMove);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+      window.removeEventListener("mousemove", onMouseMove);
+    };
+  }, []);
 
   useEffect(() => {
     const engine = navRef.current;
@@ -1374,7 +1419,7 @@ export const App: React.FC = () => {
   return (
     <PhoneProvider address={telemetry.ipAddress} config={homeConfig} open={setPhoneOpen} save={handleSaveHomeConfig}>
     <div
-      data-testid="rltv-root"
+      data-testid="herbos-root"
       lang={communityPreferences.language}
       data-clock-format={displayPreferences.clockFormat}
       data-text-size={communityPreferences.textSize}
@@ -1738,8 +1783,12 @@ export const App: React.FC = () => {
               })}
               onOpen={item => {
                 if (!item.appId) { showToast("No app is linked to this title"); return; }
-                void systemBridge.launchApp(item.appId, true, item.title).then(result => {
+                void systemBridge.launchApp(item.appId, !isHostedPreview(), item.title).then(result => {
                   if (!result.ok) showToast(result.message || "Unable to open title");
+                  else if (isHostedPreview()) {
+                    const app = apps.find((entry) => entry.id === item.appId);
+                    if (app?.url?.startsWith("http")) window.location.href = app.url;
+                  }
                 });
               }}/>
             ) : <div data-testid="search-screen" className="flex-1 flex flex-col pt-3 w-full mx-auto animate-view-fade min-h-0 overflow-y-auto">
@@ -1849,8 +1898,11 @@ export const App: React.FC = () => {
                         type="button"
                         onClick={() => {
                           showToast(`Searching ${ext.provider}...`);
-                          void systemBridge.launchApp(ext.appId, true, searchQuery.trim()).then(res => {
+                          void systemBridge.launchApp(ext.appId, !isHostedPreview(), searchQuery.trim()).then(res => {
                             if (!res.ok) showToast(res.message || "Search is unavailable");
+                            else if (isHostedPreview() && res.navigateUrl?.startsWith("http")) {
+                              window.location.href = res.navigateUrl;
+                            }
                           });
                         }}
                         className={`px-4 py-2 rounded-full border text-xs font-semibold tv-spring ${
@@ -1922,7 +1974,7 @@ export const App: React.FC = () => {
               onRefreshTelemetry={refreshTelemetry}
               onSshPassword={(needsCurrent, save) => {
                 const next = (label: string, onCommit: (v: string) => void) => {
-                  setOskState({visible:true, fieldType:"ssh-password", initialValue:"", label, onCommit});
+                  openOsk({fieldType:"ssh-password", initialValue:"", label, onCommit});
                 };
                 const start = (current: string) => ({
                   fieldType: "ssh-password" as const, initialValue: "", label: "New SSH password · 10–128 characters, no colons",
@@ -2068,10 +2120,18 @@ export const App: React.FC = () => {
         }}
       />
 
-      {/* Frosted On-Screen Keyboard */}
+      {/* Physical keyboard/mouse use a normal text field. Remotes keep the on-screen keyboard. */}
+      <HardwareTextEntry
+        visible={oskState.visible && hardwareEntryVisible}
+        label={oskState.label}
+        fieldType={oskState.fieldType}
+        initialValue={oskState.initialValue}
+        onCommit={oskState.onCommit}
+        onCancel={closeOsk}
+      />
       <OnScreenKeyboard
         key={oskState.fieldType === "ssh-password" ? String(oskState.visible) + oskState.label : "standard"}
-        visible={oskState.visible}
+        visible={oskState.visible && !hardwareEntryVisible}
         label={oskState.label}
         fieldType={oskState.fieldType}
         initialValue={oskState.initialValue}

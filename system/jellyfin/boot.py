@@ -12,14 +12,14 @@ def has_render_device():
 
 
 def environment(home, environ):
-    profile = home / ".local/share/rltv/jellyfin-desktop"
+    profile = home / ".local/share/herbos/jellyfin-desktop"
     profile.mkdir(mode=0o700, parents=True, exist_ok=True)
     profile.chmod(0o700)
     data = profile / ".local/share/jellyfinmediaplayer"
     scripts = data / "scripts"
     scripts.mkdir(parents=True, exist_ok=True)
     # Let the signed copy in /opt be updated and removed by the OTA helper.
-    link = scripts / "rltv-prepare-video.lua"
+    link = scripts / "herbos-prepare-video.lua"
     if not link.is_symlink() and not link.exists():
         link.symlink_to(PLAYER.parent / "prepare-video.lua")
     settings = data / "jellyfinmediaplayer.conf"
@@ -42,7 +42,7 @@ def environment(home, environ):
     # drivers can use the copies in the player bundle.
     env.setdefault("LIBVA_DRIVERS_PATH", f"/usr/lib/x86_64-linux-gnu/dri:{LIB}/dri")
     software = env.get("LIBGL_ALWAYS_SOFTWARE") == "1" or not has_render_device()
-    env["RLTV_VIDEO_RENDERER"] = "software" if software else "gpu"
+    env["HERBOS_VIDEO_RENDERER"] = "software" if software else "gpu"
     env.setdefault("QSG_RENDER_LOOP", "basic" if software else "threaded")
     return env
 
@@ -51,6 +51,6 @@ if __name__ == "__main__":
     os.umask(0o077)
     env = environment(Path.home(), os.environ)
     args = [str(BINARY), "--fullscreen", "--tv"]
-    if env["RLTV_VIDEO_RENDERER"] == "software":
+    if env["HERBOS_VIDEO_RENDERER"] == "software":
         args.append("--disable-gpu")
     os.execve(BINARY, args, env)

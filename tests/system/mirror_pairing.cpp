@@ -32,7 +32,7 @@ static void enroll(char c) {
 }
 
 int main() {
-    char dir[] = "/tmp/rltv-registration-XXXXXX";
+    char dir[] = "/tmp/herbos-registration-XXXXXX";
     assert(mkdtemp(dir));
     pairing_register = std::string(dir) + "/devices";
     // An unconfirmed key stays in this process only.

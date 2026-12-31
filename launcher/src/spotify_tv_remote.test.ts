@@ -6,7 +6,7 @@ function key(key: string, repeat = false) {
   window.dispatchEvent(event);
   return event.defaultPrevented;
 }
-const focus = () => document.querySelector(".rltv-spatial-focus")?.id;
+const focus = () => document.querySelector(".herbos-spatial-focus")?.id;
 
 function place(el: Element, left: number, top: number, width = 50, height = 40) {
   el.getBoundingClientRect = () => new DOMRect(left,top,width,height);

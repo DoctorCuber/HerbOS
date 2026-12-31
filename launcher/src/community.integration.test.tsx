@@ -31,7 +31,7 @@ it("saves accessibility, weather and Hindi choices", () => {
   expect(screen.queryByText(/Color palette|High contrast|हिन्दी/)).toBeNull();
   fireEvent.click(screen.getByTestId("settings-cat-system"));
   fireEvent.click(screen.getByRole("button", { name: "हिन्दी" }));
-  expect(screen.getByTestId("rltv-root")).toHaveAttribute("data-text-size", "large");
+  expect(screen.getByTestId("herbos-root")).toHaveAttribute("data-text-size", "large");
   expect(screen.getByTestId("nav-tab-home")).toHaveTextContent("होम");
   expect(readCommunityPreferences()).toMatchObject({
     textSize: "large", weatherUnit: "F", language: "hi"

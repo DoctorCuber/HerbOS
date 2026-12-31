@@ -20,7 +20,7 @@ async function run(p) {
     for (const file of ["navigation.js","content_script.js"]) await p.addScriptTag({path:path.join(ext,file)});
     if (target) {
       await p.keyboard.press("ArrowUp");
-      await p.waitForSelector(target + ".rltv-spatial-focus");
+      await p.waitForSelector(target + ".herbos-spatial-focus");
     }
   }
   const ask = (type,op="insert") => p.evaluate(msg =>
@@ -40,11 +40,11 @@ async function run(p) {
     assert.equal(await p.evaluate(()=>document.activeElement.id),"");
     assert(await ready() && await apply(),url);
     assert.deepEqual(await p.evaluate(()=>window.result),[query,query,"insertText"]);
-    assert.equal(await p.locator("#rltv-inline-osk.visible").count(),0);
+    assert.equal(await p.locator("#herbos-inline-osk.visible").count(),0);
     assert(await ready() && await apply("backspace"));
     assert.equal(await p.inputValue("#q"),"Café & 火 ");
     await p.keyboard.press("Enter");
-    assert.equal(await p.locator("#rltv-inline-osk.visible").count(),1);
+    assert.equal(await p.locator("#herbos-inline-osk.visible").count(),1);
   }
   for (const prime of [true,false]) {
     const attrs = prime ? 'data-testid=pv-nav-search-dropdown-trigger' : 'class=searchTab';

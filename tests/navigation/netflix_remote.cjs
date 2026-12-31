@@ -27,12 +27,12 @@ async function fixture(browser,markup,route="browse") {
   p.on("pageerror",e=>errors.push(e.message));
   await install(p,"https://www.netflix.com/"+route,styles+markup);
   const focus = async id => {
-    try { await p.locator("#"+id+".rltv-spatial-focus").waitFor({state:"visible",timeout:1700}); }
+    try { await p.locator("#"+id+".herbos-spatial-focus").waitFor({state:"visible",timeout:1700}); }
     catch {
-      const got = await p.locator(".rltv-spatial-focus").evaluateAll(es=>es.map(e=>e.id));
+      const got = await p.locator(".herbos-spatial-focus").evaluateAll(es=>es.map(e=>e.id));
       assert.fail(`Expected ${id}, focused ${JSON.stringify(got)}. ${errors.join(" ")}`);
     }
-    assert.equal(await p.locator(".rltv-spatial-focus").count(),1);
+    assert.equal(await p.locator(".herbos-spatial-focus").count(),1);
   };
   const press = async (action,id) => {
     await p.evaluate(action=>window.receive({type:"REMOTE_KEY",action}),action);
@@ -49,7 +49,7 @@ async function signIn(browser) {
   await focus("email");
   assert.equal(await p.locator("#frame").evaluate(el=>getComputedStyle(el).outlineStyle),"solid");
   await press("OK");
-  assert.equal(await p.locator("#rltv-inline-osk.visible").count(),1);
+  assert.equal(await p.locator("#herbos-inline-osk.visible").count(),1);
   await press("BACK","email");
   await press("DOWN","continue");
   await press("UP","email");
@@ -113,7 +113,7 @@ async function browse(browser) {
   await press("BACK","profiles");
   await press("LEFT","search");
   await press("OK","query");
-  await p.locator("#rltv-inline-osk.visible").waitFor({timeout:1000});
+  await p.locator("#herbos-inline-osk.visible").waitFor({timeout:1000});
   await press("OK");
   assert.equal(await p.inputValue("#query"),"q");
   await press("BACK","query");
@@ -197,7 +197,7 @@ async function stress(browser) {
   const rails = Array.from({length:60},(_,i)=>row("r"+i+"t",10)).join("");
   const {p,focus,finish} = await fixture(browser,"<main>"+rails+"</main>");
   await p.evaluate(()=>{
-    if (!document.querySelector(".rltv-spatial-focus")) window.receive({type:"REMOTE_KEY",action:"DOWN"});
+    if (!document.querySelector(".herbos-spatial-focus")) window.receive({type:"REMOTE_KEY",action:"DOWN"});
   });
   await focus("r0t0");
   const result = await p.evaluate(async()=>{

@@ -5,8 +5,8 @@ from types import SimpleNamespace
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "system" / "input-manager"))
 
-from rltv_input_daemon import RemoteControlManager, system_keycodes
-from rltv_cec_daemon import CECKeyMapper
+from herbos_input_daemon import RemoteControlManager, system_keycodes
+from herbos_cec_daemon import CECKeyMapper
 
 
 def test_usb_mute_alias_is_processed_once_per_press():

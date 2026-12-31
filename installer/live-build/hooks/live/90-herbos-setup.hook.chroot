@@ -1,0 +1,7 @@
+#!/bin/sh
+set -e
+if ! id -u herbos >/dev/null 2>&1; then
+    useradd -m -s /bin/bash -G audio,video,input,plugdev,netdev,render,cdrom herbos || true
+    passwd -d herbos || true
+fi
+systemctl enable herbos-backend.service herbos-input.service herbos-keyboard.service herbos-xbox360.service herbos-kiosk.service herbos-watchdog.service 2>/dev/null || true

@@ -209,7 +209,7 @@ output_enable(struct cg_output *output)
                         "-Dman-pages=disabled"], cwd=root, check=True)
         subprocess.run(["meson", "compile", "-C", "build"], cwd=root, check=True)
         shutil.copy2(root / "LICENSE", DIST / "cage-LICENSE")
-        shutil.copy2(root / "build/cage", DIST / "rltv-cage")
+        shutil.copy2(root / "build/cage", DIST / "herbos-cage")
 
 
 if __name__ == "__main__":

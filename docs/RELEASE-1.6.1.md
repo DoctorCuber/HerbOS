@@ -1,4 +1,4 @@
-# RLTV OS 1.6.1 Stable
+# HerbOS 1.6.1 Stable
 
 Turn your phone into a TV remote. Connect the phone and TV to the same trusted network and scan the code on Home. The remote opens in your browser, with no app to install.
 

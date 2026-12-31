@@ -1,4 +1,4 @@
-"""Ed25519 release metadata signing and verification for RLTV OS OTA."""
+"""Ed25519 release metadata signing and verification for HerbOS OTA."""
 
 import base64
 import hashlib

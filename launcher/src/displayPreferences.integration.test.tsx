@@ -19,7 +19,7 @@ it("applies and saves display settings from the TV settings panel", async () => 
   fireEvent.click(screen.getByTestId("settings-cat-display"));
   fireEvent.click(screen.getByRole("button", { name: "12 hour" }));
   fireEvent.click(screen.getByRole("button", { name: /reduce motion/i }));
-  expect(screen.getByTestId("rltv-root")).toHaveAttribute("data-reduced-motion", "true");
+  expect(screen.getByTestId("herbos-root")).toHaveAttribute("data-reduced-motion", "true");
   expect(readDisplayPreferences()).toEqual({ clockFormat: "12h", reduceMotion: true });
 });
 

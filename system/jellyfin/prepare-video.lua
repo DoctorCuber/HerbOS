@@ -1,7 +1,7 @@
 -- Initialize libmpv's video surface while the server screen is open. On a
 -- fresh software-rendered profile the first video can otherwise stay black.
 local warmup = "av://lavfi:color=black:size=320x180:rate=24:duration=0.4"
-local renderer = os.getenv("RLTV_VIDEO_RENDERER")
+local renderer = os.getenv("HERBOS_VIDEO_RENDERER")
 mp.add_timeout(1.3, function()
     if mp.get_property("vo") == "libmpv" and mp.get_property_bool("idle-active") then
         mp.commandv("loadfile", warmup, "append-play")
@@ -29,7 +29,7 @@ end)
 -- titles, authentication details or browsing history. Never sample the warmup.
 local runtime = os.getenv("XDG_RUNTIME_DIR")
 if not runtime or runtime == "" then return end
-local output = runtime .. "/rltv-jellyfin-playback.json"
+local output = runtime .. "/herbos-jellyfin-playback.json"
 local utils = require("mp.utils")
 local fields = {
     "video-format", "width", "height", "container-fps", "estimated-vf-fps",

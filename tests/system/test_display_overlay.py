@@ -16,10 +16,10 @@ sys.path.insert(0, str(ROOT / "system/wayland"))
 sys.path.insert(0, str(ROOT / "system/app-adapter"))
 sys.path.insert(0, str(ROOT / "system/input-manager"))
 import overlay
-import rltv_app_manager as backend
-import rltv_v11_routes as routes
-from rltv_database import RLTVDatabase
-from rltv_input_daemon import RemoteControlManager, system_keycodes
+import herbos_app_manager as backend
+import herbos_v11_routes as routes
+from herbos_database import HerbOSDatabase
+from herbos_input_daemon import RemoteControlManager, system_keycodes
 
 
 def listener(path):
@@ -31,7 +31,7 @@ def listener(path):
 
 def test_usb_mute_toggles_the_sink_once_without_dismissing_controls(tmp_path, monkeypatch):
     monkeypatch.setattr(backend, "DISPLAY_RUN", tmp_path)
-    monkeypatch.setattr(routes, "RLTVDatabase", lambda: RLTVDatabase(db_path=tmp_path / "tv.db"))
+    monkeypatch.setattr(routes, "HerbOSDatabase", lambda: HerbOSDatabase(db_path=tmp_path / "tv.db"))
     monkeypatch.setattr(backend.UniversalAppAdapterManager, "_resolve_state_path", lambda _: tmp_path / "state.json")
 
     async def run():
@@ -77,7 +77,7 @@ def test_usb_mute_toggles_the_sink_once_without_dismissing_controls(tmp_path, mo
 
 def test_overlay_events_are_exclusive_and_reversible(tmp_path, monkeypatch):
     monkeypatch.setattr(backend, "DISPLAY_RUN", tmp_path)
-    monkeypatch.setattr(routes, "RLTVDatabase", lambda: RLTVDatabase(db_path=tmp_path / "tv.db"))
+    monkeypatch.setattr(routes, "HerbOSDatabase", lambda: HerbOSDatabase(db_path=tmp_path / "tv.db"))
     monkeypatch.setattr(backend.UniversalAppAdapterManager, "_resolve_state_path", lambda _: tmp_path / "state.json")
 
     async def run():
@@ -108,7 +108,7 @@ def test_overlay_events_are_exclusive_and_reversible(tmp_path, monkeypatch):
                     await client.post("/api/remote/event", json={"deviceName": "HDMI-CEC", "action": "RIGHT"})
                     assert json.loads(inputs.recv(100)) == {"action": "RIGHT"}
                     result = await client.post("/api/companion/action", json={"kind":"remote", "action":"BACK"},
-                                               headers={"X-RLTV-Companion-Pin": "0000"})
+                                               headers={"X-HerbOS-Companion-Pin": "0000"})
                     assert result.status == 200
                     assert json.loads(inputs.recv(100)) == {"action": "BACK"}
                     manager.kodi_remote.send.assert_not_called()

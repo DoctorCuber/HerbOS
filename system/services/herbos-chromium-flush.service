@@ -1,0 +1,13 @@
+[Unit]
+Description=HerbOS Graceful Chromium Profile Flush on Shutdown/Reboot
+After=multi-user.target getty@tty1.service systemd-user-sessions.service herbos-backend.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+TimeoutStopSec=15
+ExecStart=/bin/true
+ExecStop=/usr/local/sbin/herbos-graceful-browser-stop --all
+
+[Install]
+WantedBy=multi-user.target

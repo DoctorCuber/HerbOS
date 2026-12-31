@@ -16,9 +16,9 @@
   scroll-behavior: auto !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-testid="rltv-root"] *,
-  [data-testid="rltv-root"] *::before,
-  [data-testid="rltv-root"] *::after {
+  [data-testid="herbos-root"] *,
+  [data-testid="herbos-root"] *::before,
+  [data-testid="herbos-root"] *::after {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;

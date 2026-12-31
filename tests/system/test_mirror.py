@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT / "system/mirror"))
 sys.path.insert(0, str(ROOT / "system/ota"))
 import receiver
 from screen import frame
-from rltv_ota_engine import compare_versions
+from herbos_ota_engine import compare_versions
 
 
 @pytest.fixture(autouse=True)
@@ -46,7 +46,7 @@ def test_receiver_records_and_cleanup(monkeypatch):
     monkeypatch.setattr(receiver, "advertise", ads)
 
     def start(cmd, env, pass_fds, **kwargs):
-        assert str(pass_fds[0]) == env["RLTV_UI_FD"]
+        assert str(pass_fds[0]) == env["HERBOS_UI_FD"]
         assert cmd == args and kwargs["stdout"] == kwargs["stderr"] == receiver.subprocess.DEVNULL
         with socket.fromfd(pass_fds[0], socket.AF_UNIX, socket.SOCK_SEQPACKET) as server:
             server.send(b"0427")
@@ -74,10 +74,10 @@ def test_receiver_records_and_cleanup(monkeypatch):
 def test_invalid_advertisement_and_pairing_screen():
     with pytest.raises(ValueError):
         receiver.service(b"_bad._tcp\0Wrong\0\x01\x02\x03", *receiver.identity())
-    ready = frame("RLTV TEST", "ready")
+    ready = frame("HerbOS TEST", "ready")
     assert ready.size == (1920, 1080)
-    assert frame("RLTV TEST", "code", "0427").tobytes() != ready.tobytes()
-    assert ready.tobytes() == frame("RLTV TEST", "ready").tobytes()
+    assert frame("HerbOS TEST", "code", "0427").tobytes() != ready.tobytes()
+    assert ready.tobytes() == frame("HerbOS TEST", "ready").tobytes()
 
 
 @pytest.mark.parametrize("mobile", [False, True])
@@ -141,7 +141,7 @@ def test_screen_size_mode_and_password_are_independent():
     picture.choice = "fit"
     picture.phone = False
     assert picture.message() == "size 3840 2160 0"
-    a, b = (frame("RLTV DEMO", "code", "0123", True, mode) for mode in ("fit", "fill"))
+    a, b = (frame("HerbOS DEMO", "code", "0123", True, mode) for mode in ("fit", "fill"))
     assert a.crop((1060,425,1790,680)).tobytes() == b.crop((1060,425,1790,680)).tobytes()
     assert a.tobytes() != b.tobytes()
     assert compare_versions("1.5.1-beta13", "1.5.1-beta12") == 1

@@ -13,7 +13,7 @@ from pathlib import Path
 import aiohttp
 from PIL import Image, ImageDraw, ImageFont
 
-RUN = Path("/run/rltv")
+RUN = Path("/run/herbos")
 API = "http://127.0.0.1:8765/api/"
 ROWS = (
     ("Close", "Home", "Settings"),
@@ -55,7 +55,7 @@ async def play_tone(click):
     try:
         player = await asyncio.create_subprocess_exec(
             "/usr/bin/paplay", "--raw", "--format=s16le", "--rate=48000", "--channels=1",
-            "--latency-msec=25", "--client-name=RLTV", "--stream-name=Menu",
+            "--latency-msec=25", "--client-name=HerbOS", "--stream-name=Menu",
             stdin=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL)
         try:
             await asyncio.wait_for(player.communicate(menu_tone(click)), 1)
@@ -189,7 +189,7 @@ class Controls:
         if image is None:
             self.channel.send(op)
             return
-        fd = os.memfd_create("rltv-display", os.MFD_CLOEXEC)
+        fd = os.memfd_create("herbos-display", os.MFD_CLOEXEC)
         with os.fdopen(fd, "wb", buffering=0) as file:
             file.write(image.convert("RGBa").tobytes("raw", "BGRa"))
             self.channel.sendmsg([op], [(socket.SOL_SOCKET, socket.SCM_RIGHTS, array.array("i", [fd]))])

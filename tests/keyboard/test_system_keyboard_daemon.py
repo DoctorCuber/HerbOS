@@ -4,7 +4,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "system" / "keyboard-service"))
 
-from rltv_keyboard_daemon import SystemOnScreenKeyboardService
+from herbos_keyboard_daemon import SystemOnScreenKeyboardService
 
 def test_osk_auto_positioning_avoids_blocking_input():
     svc = SystemOnScreenKeyboardService()

@@ -103,14 +103,14 @@ function connectWs() {
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (!msg || !msg.type) return false;
 
-  if (msg.type === "RLTV_GET_INIT") {
+  if (msg.type === "HERBOS_GET_INIT") {
     refreshBackendState().finally(() => {
       sendResponse({ theme: cachedTheme, bindings: cachedBindings, brightnessPercent: cachedBrightness, brightnessBackend: cachedBrightnessBackend });
     });
     return true;
   }
 
-  if (msg.type === "RLTV_VOLUME_CMD") {
+  if (msg.type === "HERBOS_VOLUME_CMD") {
     fetch(`${BACKEND}/api/audio/volume`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -122,7 +122,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   }
 
-  if (msg.type === "RLTV_SWITCH_APP") {
+  if (msg.type === "HERBOS_SWITCH_APP") {
     fetch(`${BACKEND}/api/apps/launch`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -143,7 +143,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   }
 
-  if (msg.type === "RLTV_EXEC_TASK") {
+  if (msg.type === "HERBOS_EXEC_TASK") {
     fetch(`${BACKEND}/api/remote/execute`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },

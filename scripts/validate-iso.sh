@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# RL TV OS — ISO Integrity, SquashFS & QEMU Boot Validation Script (validate-iso.sh)
-# Validates dist/RL-TV-OS-${ISO_VERSION}-amd64.iso
+# HerbOS — ISO Integrity, SquashFS & QEMU Boot Validation Script (validate-iso.sh)
+# Validates dist/HerbOS-${ISO_VERSION}-amd64.iso
 # ==============================================================================
 set -euo pipefail
 
@@ -12,7 +12,7 @@ LOG_DIR="${DIST_DIR}/logs"
 mkdir -p "${LOG_DIR}"
 LOG_FILE="${LOG_DIR}/validate-iso.log"
 
-ISO_NAME="RL-TV-OS-${ISO_VERSION}-amd64.iso"
+ISO_NAME="HerbOS-${ISO_VERSION}-amd64.iso"
 ISO_PATH="${DIST_DIR}/${ISO_NAME}"
 SQUASHFS_PATH="${DIST_DIR}/iso-stage/live/filesystem.squashfs"
 
@@ -21,7 +21,7 @@ log() {
 }
 
 main() {
-    log "=== Starting RL TV OS ISO Validation ==="
+    log "=== Starting HerbOS ISO Validation ==="
 
     # 1. File existence & size check
     if [ ! -f "${ISO_PATH}" ]; then
@@ -55,17 +55,17 @@ main() {
         fi
     done
 
-    # 4. Inspect SquashFS payload for RL TV OS components
+    # 4. Inspect SquashFS payload for HerbOS components
     if [ -f "${SQUASHFS_PATH}" ] && command -v unsquashfs >/dev/null 2>&1; then
-        log "4. Auditing SquashFS payload for RL TV OS components..."
+        log "4. Auditing SquashFS payload for HerbOS components..."
         local sq_list_file="${LOG_DIR}/squashfs-contents.txt"
         unsquashfs -l "${SQUASHFS_PATH}" > "${sq_list_file}"
         for sq_item in \
-            "squashfs-root/opt/rltv/launcher/dist/index.html" \
-            "squashfs-root/opt/rltv/system/input-manager/rltv_input_daemon.py" \
-            "squashfs-root/opt/rltv/system/keyboard-service/rltv_keyboard_daemon.py" \
-            "squashfs-root/opt/rltv/system/app-adapter/rltv_app_manager.py" \
-            "squashfs-root/etc/systemd/system/rltv-kiosk.service" \
+            "squashfs-root/opt/herbos/launcher/dist/index.html" \
+            "squashfs-root/opt/herbos/system/input-manager/herbos_input_daemon.py" \
+            "squashfs-root/opt/herbos/system/keyboard-service/herbos_keyboard_daemon.py" \
+            "squashfs-root/opt/herbos/system/app-adapter/herbos_app_manager.py" \
+            "squashfs-root/etc/systemd/system/herbos-kiosk.service" \
             "squashfs-root/etc/calamares/settings.conf"; do
             if grep -qF "${sq_item}" "${sq_list_file}"; then
                 log "  [OK] Verified in SquashFS: ${sq_item#squashfs-root}"
@@ -98,7 +98,7 @@ main() {
         fi
     fi
 
-    log "=== RL TV OS ISO Validation PASSED ==="
+    log "=== HerbOS ISO Validation PASSED ==="
 }
 
 main "$@"

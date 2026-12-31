@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 def inventory(root):
     result = {}
     for path in root.rglob("*"):
-        if path.is_relative_to(root / "var/lib/rltv/ota"):
+        if path.is_relative_to(root / "var/lib/herbos/ota"):
             continue
         if path.is_symlink():
             result[path.relative_to(root)] = ("link", os.readlink(path))
@@ -28,38 +28,38 @@ def inventory(root):
 def run(base: Path, previous: str, tmp: Path):
     version = (ROOT / "system/configuration/version").read_text().strip()
     channel = "beta" if "-beta" in version else "stable"
-    package = ROOT / f"dist/{version}/rltv-os-{version}-amd64.tar.gz"
+    package = ROOT / f"dist/{version}/herbos-{version}-amd64.tar.gz"
     data, tv = tmp / "server", tmp / "tv"
-    state = tv / "var/lib/rltv/ota"
+    state = tv / "var/lib/herbos/ota"
     tv.mkdir()
     # Extract only files. Published bases include absolute systemd links that
     # are unchanged by this payload and must never resolve on the build host.
     with tarfile.open(base) as tar:
         tar.extractall(tv, members=[m for m in tar if m.isfile()], filter="data")
-    version_file = tv / "etc/rltv/version"
+    version_file = tv / "etc/herbos/version"
     version_file.parent.mkdir(exist_ok=True, parents=True)
     version_file.write_text(previous + "\n")
-    for rel in ("etc/shadow", "etc/rltv/ssh-setup-required", "home/rltv/.ssh/authorized_keys",
-                "home/rltv/.config/profile", "etc/rltv/ota.conf", "var/lib/rltv/preferences",
-                "home/rltv/.local/share/rltv/jellyfin/session.json",
-                "home/rltv/.local/share/rltv/jellyfin-desktop/.config/preferences"):
+    for rel in ("etc/shadow", "etc/herbos/ssh-setup-required", "home/herbos/.ssh/authorized_keys",
+                "home/herbos/.config/profile", "etc/herbos/ota.conf", "var/lib/herbos/preferences",
+                "home/herbos/.local/share/herbos/jellyfin/session.json",
+                "home/herbos/.local/share/herbos/jellyfin-desktop/.config/preferences"):
         sentinel = tv / rel
         sentinel.parent.mkdir(exist_ok=True, parents=True)
         sentinel.write_text("preserve locally")
     # Include remnants of a developer image as well as the previous OTA.
-    for name in ("usr/local/bin/rltv-waydroid-session-keeper", "opt/rltv/system/install_waydroid.sh",
-                 "opt/rltv/system/app-adapter/rltv_jellyfin_client.py",
-                 "opt/rltv/system/app-adapter/jellyfin_connect.html"):
+    for name in ("usr/local/bin/herbos-waydroid-session-keeper", "opt/herbos/system/install_waydroid.sh",
+                 "opt/herbos/system/app-adapter/herbos_jellyfin_client.py",
+                 "opt/herbos/system/app-adapter/jellyfin_connect.html"):
         legacy = tv / name
         legacy.parent.mkdir(exist_ok=True, parents=True)
         legacy.write_text("# obsolete helper")
         legacy.chmod(0o755)
     before = inventory(tv)
-    helper = tv / "usr/local/sbin/rltv-ota-apply"
+    helper = tv / "usr/local/sbin/herbos-ota-apply"
     public = tmp / "test.pub"
-    env = dict(os.environ, RLTV_OTA_DATA_DIR=str(data), PYTHONDONTWRITEBYTECODE="1",
+    env = dict(os.environ, HERBOS_OTA_DATA_DIR=str(data), PYTHONDONTWRITEBYTECODE="1",
                PYTHONPATH=str(ROOT / "system/ota"))
-    cli = [sys.executable, str(ROOT / "ota-server/cli/rltv_ota_cli.py"),
+    cli = [sys.executable, str(ROOT / "ota-server/cli/herbos_ota_cli.py"),
            "--private-key", str(tmp / "test.key"), "--public-key", str(public)]
     subprocess.run(cli + ["keygen"], check=True, env=env, stdout=subprocess.DEVNULL)
     subprocess.run(cli + ["publish", str(package), "--version", version, "--channel", channel,
@@ -74,29 +74,29 @@ def run(base: Path, previous: str, tmp: Path):
     assert invalid.returncode == 3 and inventory(tv) == before, invalid.stderr
     subprocess.run(apply + ["--package", str(package)], check=True, env=env)
     assert version_file.read_text().strip() == version
-    assert (tv / "opt/rltv/launcher/dist/index.html").read_bytes() == (ROOT / "launcher/dist/index.html").read_bytes()
-    assert (tv / "etc/chromium/policies/recommended/rltv-browser.json").read_bytes() == (
-        ROOT / "system/configuration/rltv-browser.json").read_bytes()
-    assert (tv / "etc/brave/policies/recommended/rltv-browser.json").read_bytes() == (
-        ROOT / "system/configuration/rltv-browser.json").read_bytes()
-    assert (tv / "etc/brave/policies/managed/rltv-brave.json").read_bytes() == (
-        ROOT / "system/configuration/rltv-brave.json").read_bytes()
-    assert (tv / "etc/chromium/policies/managed/rltv-drm.json").read_bytes() == (
-        ROOT / "system/configuration/rltv-drm.json").read_bytes()
-    player = tv / "opt/rltv/system/jellyfin/player"
-    mirror = tv / "opt/rltv/system/mirror"
+    assert (tv / "opt/herbos/launcher/dist/index.html").read_bytes() == (ROOT / "launcher/dist/index.html").read_bytes()
+    assert (tv / "etc/chromium/policies/recommended/herbos-browser.json").read_bytes() == (
+        ROOT / "system/configuration/herbos-browser.json").read_bytes()
+    assert (tv / "etc/brave/policies/recommended/herbos-browser.json").read_bytes() == (
+        ROOT / "system/configuration/herbos-browser.json").read_bytes()
+    assert (tv / "etc/brave/policies/managed/herbos-brave.json").read_bytes() == (
+        ROOT / "system/configuration/herbos-brave.json").read_bytes()
+    assert (tv / "etc/chromium/policies/managed/herbos-drm.json").read_bytes() == (
+        ROOT / "system/configuration/herbos-drm.json").read_bytes()
+    player = tv / "opt/herbos/system/jellyfin/player"
+    mirror = tv / "opt/herbos/system/mirror"
     assert os.access(mirror / "runtime/uxplay", os.X_OK)
     assert (mirror / "runtime/uxplay").read_bytes() == (ROOT / "dist/mirror-runtime/uxplay").read_bytes()
     assert (mirror / "receiver.py").read_bytes() == (ROOT / "system/mirror/receiver.py").read_bytes()
     assert (mirror / "runtime/source/mirror.lock").read_bytes() == (ROOT / "scripts/mirror.lock").read_bytes()
-    assert (tv / "opt/rltv/launcher/dist/icons-mirror.svg").is_file()
-    display = tv / "opt/rltv/system/wayland"
-    assert os.access(display / "rltv-cage", os.X_OK)
-    assert (display / "rltv-cage").read_bytes() == (ROOT / "dist/rltv-cage").read_bytes()
+    assert (tv / "opt/herbos/launcher/dist/icons-mirror.svg").is_file()
+    display = tv / "opt/herbos/system/wayland"
+    assert os.access(display / "herbos-cage", os.X_OK)
+    assert (display / "herbos-cage").read_bytes() == (ROOT / "dist/herbos-cage").read_bytes()
     assert (display / "overlay.py").read_bytes() == (ROOT / "system/wayland/overlay.py").read_bytes()
     assert (display / "cage-LICENSE").is_file()
-    assert (tv / "opt/rltv/system/wayland/rltv-session.sh").read_bytes() == (
-        ROOT / "system/wayland/rltv-session.sh").read_bytes()
+    assert (tv / "opt/herbos/system/wayland/herbos-session.sh").read_bytes() == (
+        ROOT / "system/wayland/herbos-session.sh").read_bytes()
     for lib in ("dri/iHD_drv_video.so", "dri/i965_drv_video.so", "libigdgmm.so.12"):
         assert (player / "lib/x86_64-linux-gnu" / lib).is_file()
     assert (player.parent / "prepare-video.lua").read_bytes() == (ROOT / "system/jellyfin/prepare-video.lua").read_bytes()
@@ -104,16 +104,16 @@ def run(base: Path, previous: str, tmp: Path):
     assert os.access(player / "lib/x86_64-linux-gnu/qt5/libexec/QtWebEngineProcess", os.X_OK)
     assert (player / "bin/web-client/extension/nativeshell.js").read_bytes().endswith(
         (ROOT / "system/jellyfin/keyboard.js").read_bytes())
-    migration = runpy.run_path(str(tv / "opt/rltv/system/ota/retire_legacy.py"))
+    migration = runpy.run_path(str(tv / "opt/herbos/system/ota/retire_legacy.py"))
     migration["migrate"](tv)
     migration["migrate"](tv)  # repeat boots must be harmless
     assert all(not (tv / rel).exists() for rel in migration["obsolete_files"]())
-    for unit in ("rltv-waydroid.service", "waydroid-container.service"):
+    for unit in ("herbos-waydroid.service", "waydroid-container.service"):
         assert (tv / "etc/systemd/system" / unit).read_bytes() == b""
-    sys.path.insert(0, str(tv / "opt/rltv/system/ota"))
+    sys.path.insert(0, str(tv / "opt/herbos/system/ota"))
     sys.dont_write_bytecode = True
-    from rltv_ota_engine import RLTVOTAEngine
-    engine = RLTVOTAEngine(work_dir=state, version_file=version_file, config_path=tmp / "test.conf",
+    from herbos_ota_engine import HerbOSOTAEngine
+    engine = HerbOSOTAEngine(work_dir=state, version_file=version_file, config_path=tmp / "test.conf",
                            public_key_path=public, apply_helper=helper)
     assert engine.get_status()["rollbackVersions"] == [previous]
     assert not engine.rollback_last_update("9.9.9", target_root=tv)["ok"]
@@ -133,5 +133,5 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if os.geteuid() == 0 or not __debug__:
         raise SystemExit("Run as an ordinary user with assertions enabled.")
-    with TemporaryDirectory(prefix="rltv-beta-qa-") as folder:
+    with TemporaryDirectory(prefix="herbos-beta-qa-") as folder:
         run(args.baseline, args.previous, Path(folder))

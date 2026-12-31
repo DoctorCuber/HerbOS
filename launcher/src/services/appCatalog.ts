@@ -28,7 +28,7 @@ export const INITIAL_APPS: UniversalAppManifest[] = [
     ambientFrom: "rgba(248, 113, 113, 0.15)",
     ambientTo: "rgba(254, 226, 200, 0.26)",
     url: "https://www.youtube.com/tv",
-    launchCommand: "/usr/local/bin/rltv-launch-app youtube",
+    launchCommand: "/usr/local/bin/herbos-launch-app youtube",
     integrationMode: "MODE_2_TV_WEB"
   },
   {
@@ -41,7 +41,7 @@ export const INITIAL_APPS: UniversalAppManifest[] = [
     ambientFrom: "rgba(239, 68, 68, 0.14)",
     ambientTo: "rgba(244, 180, 140, 0.22)",
     url: "https://www.netflix.com/browse",
-    launchCommand: "/usr/local/bin/rltv-launch-app netflix",
+    launchCommand: "/usr/local/bin/herbos-launch-app netflix",
     integrationMode: "MODE_3_COMPATIBILITY"
   },
   {
@@ -54,7 +54,7 @@ export const INITIAL_APPS: UniversalAppManifest[] = [
     ambientFrom: "rgba(14, 165, 233, 0.16)",
     ambientTo: "rgba(191, 219, 254, 0.28)",
     url: "https://www.primevideo.com",
-    launchCommand: "/usr/local/bin/rltv-launch-app primevideo",
+    launchCommand: "/usr/local/bin/herbos-launch-app primevideo",
     integrationMode: "MODE_3_COMPATIBILITY"
   },
   {
@@ -67,7 +67,7 @@ export const INITIAL_APPS: UniversalAppManifest[] = [
     ambientFrom: "rgba(220, 38, 38, 0.16)",
     ambientTo: "rgba(254, 202, 202, 0.24)",
     url: "https://www.espn.com/watch/",
-    launchCommand: "/usr/local/bin/rltv-launch-app espn",
+    launchCommand: "/usr/local/bin/herbos-launch-app espn",
     integrationMode: "MODE_3_COMPATIBILITY"
   },
   {
@@ -80,7 +80,7 @@ export const INITIAL_APPS: UniversalAppManifest[] = [
     ambientFrom: "rgba(37, 99, 235, 0.16)",
     ambientTo: "rgba(191, 219, 254, 0.28)",
     url: "https://www.disneyplus.com/",
-    launchCommand: "/usr/local/bin/rltv-launch-app disneyplus",
+    launchCommand: "/usr/local/bin/herbos-launch-app disneyplus",
     integrationMode: "MODE_3_COMPATIBILITY"
   },
   {
@@ -93,7 +93,7 @@ export const INITIAL_APPS: UniversalAppManifest[] = [
     ambientFrom: "rgba(88, 28, 135, 0.18)",
     ambientTo: "rgba(196, 181, 253, 0.26)",
     url: "https://www.max.com/",
-    launchCommand: "/usr/local/bin/rltv-launch-app hbomax",
+    launchCommand: "/usr/local/bin/herbos-launch-app hbomax",
     integrationMode: "MODE_3_COMPATIBILITY"
   },
   {
@@ -106,7 +106,7 @@ export const INITIAL_APPS: UniversalAppManifest[] = [
     ambientFrom: "rgba(34, 197, 94, 0.16)",
     ambientTo: "rgba(187, 247, 208, 0.26)",
     url: "https://www.hulu.com/",
-    launchCommand: "/usr/local/bin/rltv-launch-app hulu",
+    launchCommand: "/usr/local/bin/herbos-launch-app hulu",
     integrationMode: "MODE_3_COMPATIBILITY"
   },
   {
@@ -119,7 +119,7 @@ export const INITIAL_APPS: UniversalAppManifest[] = [
     ambientFrom: "rgba(15, 23, 42, 0.18)",
     ambientTo: "rgba(251, 191, 36, 0.22)",
     url: "https://www.peacocktv.com/",
-    launchCommand: "/usr/local/bin/rltv-launch-app peacock",
+    launchCommand: "/usr/local/bin/herbos-launch-app peacock",
     integrationMode: "MODE_3_COMPATIBILITY"
   },
   {
@@ -132,7 +132,7 @@ export const INITIAL_APPS: UniversalAppManifest[] = [
     ambientFrom: "rgba(20, 145, 155, 0.17)",
     ambientTo: "rgba(234, 211, 168, 0.30)",
     url: "https://www.hotstar.com/in",
-    launchCommand: "/usr/local/bin/rltv-launch-app jiohotstar",
+    launchCommand: "/usr/local/bin/herbos-launch-app jiohotstar",
     integrationMode: "MODE_3_COMPATIBILITY"
   },
   {
@@ -145,7 +145,7 @@ export const INITIAL_APPS: UniversalAppManifest[] = [
     ambientFrom: "rgba(34, 197, 94, 0.15)",
     ambientTo: "rgba(209, 250, 229, 0.26)",
     url: "https://open.spotify.com",
-    launchCommand: "/usr/local/bin/rltv-launch-app spotify",
+    launchCommand: "/usr/local/bin/herbos-launch-app spotify",
     integrationMode: "MODE_3_COMPATIBILITY"
   },
   {
@@ -158,7 +158,7 @@ export const INITIAL_APPS: UniversalAppManifest[] = [
     ambientFrom: "rgba(136,99,224,.25)",
     ambientTo: "rgba(240,171,68,.18)",
     url: "https://www.sonyliv.com/",
-    launchCommand: "/usr/local/bin/rltv-launch-app sonyliv",
+    launchCommand: "/usr/local/bin/herbos-launch-app sonyliv",
     integrationMode: "MODE_3_COMPATIBILITY"
   },
   {
@@ -170,7 +170,7 @@ export const INITIAL_APPS: UniversalAppManifest[] = [
     icon: "/icons-kodi.svg",
     ambientFrom: "rgba(6, 182, 212, 0.16)",
     ambientTo: "rgba(207, 250, 254, 0.28)",
-    launchCommand: "/usr/local/bin/rltv-launch-app kodi",
+    launchCommand: "/usr/local/bin/herbos-launch-app kodi",
     integrationMode: "MODE_1_NATIVE"
   },
   {
@@ -183,7 +183,7 @@ export const INITIAL_APPS: UniversalAppManifest[] = [
     ambientFrom: "rgba(245, 158, 11, 0.16)",
     ambientTo: "rgba(254, 243, 199, 0.30)",
     url: "https://app.plex.tv/desktop",
-    launchCommand: "/usr/local/bin/rltv-launch-app plex",
+    launchCommand: "/usr/local/bin/herbos-launch-app plex",
     integrationMode: "MODE_2_TV_WEB"
   },
   {
@@ -195,7 +195,7 @@ export const INITIAL_APPS: UniversalAppManifest[] = [
     icon: "/icons-jellyfin.svg",
     ambientFrom: "rgba(168, 85, 247, 0.16)",
     ambientTo: "rgba(233, 213, 255, 0.28)",
-    launchCommand: "/usr/local/bin/rltv-launch-app jellyfin",
+    launchCommand: "/usr/local/bin/herbos-launch-app jellyfin",
     integrationMode: "MODE_1_NATIVE"
   },
   {
@@ -208,7 +208,7 @@ export const INITIAL_APPS: UniversalAppManifest[] = [
     ambientFrom: "rgba(59, 130, 246, 0.15)",
     ambientTo: "rgba(219, 234, 254, 0.28)",
     url: "https://www.google.com/",
-    launchCommand: "/usr/local/bin/rltv-launch-app browser",
+    launchCommand: "/usr/local/bin/herbos-launch-app browser",
     integrationMode: "MODE_3_COMPATIBILITY"
   },
   {
@@ -220,7 +220,7 @@ export const INITIAL_APPS: UniversalAppManifest[] = [
     icon: "/icons-mirror.svg",
     ambientFrom: "rgba(54, 154, 223, 0.18)",
     ambientTo: "rgba(184, 222, 250, 0.32)",
-    launchCommand: "/usr/local/bin/rltv-launch-app mirror",
+    launchCommand: "/usr/local/bin/herbos-launch-app mirror",
     integrationMode: "MODE_1_NATIVE"
   }
 ];

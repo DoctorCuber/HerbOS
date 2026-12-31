@@ -10,7 +10,7 @@ from aiohttp.test_utils import TestClient, TestServer
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "system/app-adapter"))
-import rltv_app_manager as backend
+import herbos_app_manager as backend
 
 
 def test_slow_display_and_telemetry_leave_health_responsive():
@@ -52,14 +52,14 @@ def test_slow_display_and_telemetry_leave_health_responsive():
 
 
 def test_watchdog_restarts_only_after_consecutive_misses():
-    watchdog = (ROOT / "system/scripts/rltv-watchdog.sh").read_text()
+    watchdog = (ROOT / "system/scripts/herbos-watchdog.sh").read_text()
     checks = watchdog.split('if [ "${1:-}" = "--once" ]')[0]
     # Shell functions keep this test isolated from network and host services.
     subprocess.run(["bash", "-c", checks + """
         [[ "$BACKEND_URL" = "http://127.0.0.1:8765/api/health" ]]
         restarts=0
         curl() { return "$result"; }
-        systemctl() { [[ "$*" = "restart rltv-backend.service" ]] && restarts=$((restarts+1)); }
+        systemctl() { [[ "$*" = "restart herbos-backend.service" ]] && restarts=$((restarts+1)); }
         for result in 1 1 0 1 1; do check_backend; done
         [[ "$restarts" = 0 ]]
         check_backend
@@ -70,10 +70,10 @@ def test_watchdog_restarts_only_after_consecutive_misses():
 
 
 def test_home_app_order_survives_restart_and_can_be_reset(tmp_path, monkeypatch):
-    import rltv_v11_routes as routes
-    from rltv_database import RLTVDatabase
+    import herbos_v11_routes as routes
+    from herbos_database import HerbOSDatabase
 
-    monkeypatch.setattr(routes, "RLTVDatabase", lambda: RLTVDatabase(db_path=tmp_path / "tv.db"))
+    monkeypatch.setattr(routes, "HerbOSDatabase", lambda: HerbOSDatabase(db_path=tmp_path / "tv.db"))
     monkeypatch.setattr(backend.UniversalAppAdapterManager, "_resolve_state_path", lambda _: tmp_path / "state.json")
 
     async def scenario():
@@ -101,10 +101,10 @@ def test_home_app_order_survives_restart_and_can_be_reset(tmp_path, monkeypatch)
 
 
 def test_ambient_preferences_survive_backend_restart(tmp_path, monkeypatch):
-    import rltv_v11_routes as routes
-    from rltv_database import RLTVDatabase
+    import herbos_v11_routes as routes
+    from herbos_database import HerbOSDatabase
 
-    monkeypatch.setattr(routes, "RLTVDatabase", lambda: RLTVDatabase(db_path=tmp_path / "tv.db"))
+    monkeypatch.setattr(routes, "HerbOSDatabase", lambda: HerbOSDatabase(db_path=tmp_path / "tv.db"))
     monkeypatch.setattr(backend.UniversalAppAdapterManager, "_resolve_state_path", lambda _: tmp_path / "state.json")
 
     async def scenario():

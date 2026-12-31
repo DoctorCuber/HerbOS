@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# RL TV OS — Clean Build Artifacts Script (clean-build.sh)
+# HerbOS — Clean Build Artifacts Script (clean-build.sh)
 # Safely cleans temporary staging directories without deleting final ISO or source.
 # ==============================================================================
 set -euo pipefail

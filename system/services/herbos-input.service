@@ -1,0 +1,18 @@
+[Unit]
+Description=HerbOS System-Wide USB Remote Control Manager (evdev)
+After=systemd-udevd.service herbos-backend.service
+Wants=herbos-backend.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/herbos
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /opt/herbos/system/input-manager/herbos_input_daemon.py
+Restart=always
+RestartSec=2
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

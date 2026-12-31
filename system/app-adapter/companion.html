@@ -218,7 +218,7 @@ function read(key) {
 function save(key, value) {
   try { if (value) localStorage.setItem(key, value); else localStorage.removeItem(key); } catch {}
 }
-let device = read("rltv_device"), pin = read("rltv_companion_pin"), connected = false;
+let device = read("herbos_device"), pin = read("herbos_companion_pin"), connected = false;
 let keyboardPending = false;
 let noticeTimer, pending = 0, queue = Promise.resolve(), generation = 0;
 function notify(message) {
@@ -249,17 +249,17 @@ function clearPair() {
   announcePair = false;
   generation++;
   device = pin = el("pin").value = el("typing").value = "";
-  save("rltv_device","");
-  save("rltv_companion_pin","");
+  save("herbos_device","");
+  save("herbos_companion_pin","");
   connection(false,"Pair phone");
 }
 async function post(payload, auth = {device, pin}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), payload.kind === "remote" ? 3500 : 9000);
   try {
-    const headers = {"Content-Type":"application/json","X-RLTV-Presence":"socket"};
-    if (auth.device) headers["X-RLTV-Device"] = auth.device;
-    else if (auth.pin) headers["X-RLTV-Companion-Pin"] = auth.pin;
+    const headers = {"Content-Type":"application/json","X-HerbOS-Presence":"socket"};
+    if (auth.device) headers["X-HerbOS-Device"] = auth.device;
+    else if (auth.pin) headers["X-HerbOS-Companion-Pin"] = auth.pin;
     const res = await fetch("/api/companion/action", { method:"POST", headers,
       cache:"no-store", signal:controller.signal, body:JSON.stringify(payload) });
     const data = await res.json();
@@ -332,8 +332,8 @@ async function connect(code, manual) {
       el("typing").value = "";
       device = result.device || "";
       pin = device ? "" : manual || "";
-      save("rltv_device",device);
-      save("rltv_companion_pin",pin);
+      save("herbos_device",device);
+      save("herbos_companion_pin",pin);
     }
     el("pin").value = "";
     tvName = result.name || "HerbOS";
@@ -423,7 +423,7 @@ window.addEventListener("pagehide", pausePresence);
 window.addEventListener("pageshow", e => { if (e.persisted && (device || pin)) connect(); });
 window.addEventListener("online", () => { if (!socket && (device || pin)) connect(); });
 window.addEventListener("storage", e => {
-  if (e.key !== "rltv_device" || device === e.newValue) return;
+  if (e.key !== "herbos_device" || device === e.newValue) return;
   pausePresence();
   generation++;
   el("typing").value = "";
@@ -443,11 +443,11 @@ function setSensitivity(value) {
   const label = sensitivity.toFixed(1) + "×";
   el("speedValue").value = el("speedBadge").textContent = label;
   slider.setAttribute("aria-valuetext", label);
-  save("rltv_sensitivity", String(sensitivity));
+  save("herbos_sensitivity", String(sensitivity));
 }
 slider.oninput = () => setSensitivity(slider.valueAsNumber);
 el("resetSpeed").onclick = () => setSensitivity(1);
-setSensitivity(Number(read("rltv_sensitivity")));
+setSensitivity(Number(read("herbos_sensitivity")));
 
 // Attach the virtual mouse while the user is reaching for the pad.
 function warmPad() {
@@ -564,12 +564,12 @@ function mode(id) {
     el(b).setAttribute("aria-pressed",String(i === id));
   }
   if (id === 2) warmPad();
-  save("rltv_swipe",["","yes","mouse"][id]);
+  save("herbos_swipe",["","yes","mouse"][id]);
 }
 el("buttons").onclick = () => mode(0);
 el("gestures").onclick = () => mode(1);
 el("mouse").onclick = () => mode(2);
-mode(read("rltv_swipe") === "mouse" ? 2 : read("rltv_swipe") === "yes" ? 1 : 0);
+mode(read("herbos_swipe") === "mouse" ? 2 : read("herbos_swipe") === "yes" ? 1 : 0);
 
 function typeOnTV(op) {
   const input = el("typing");

@@ -1,0 +1,15 @@
+[Unit]
+Description=HerbOS Crash Recovery & Network Reconnect Watchdog
+After=herbos-backend.service herbos-kiosk.service
+
+[Service]
+Type=simple
+User=root
+ExecStart=/opt/herbos/system/scripts/herbos-watchdog.sh
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

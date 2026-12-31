@@ -55,16 +55,16 @@ describe("Shared TV navigation on SonyLIV", () => {
     vi.advanceTimersByTime(500);
 
     // Initial focus lands on Hero Watch Now CTA
-    expect(document.getElementById("hero-watch")!.classList.contains("rltv-spatial-focus")).toBe(true);
+    expect(document.getElementById("hero-watch")!.classList.contains("herbos-spatial-focus")).toBe(true);
 
     // ArrowDown moves into first card of carousel tray
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }));
-    expect(document.getElementById("card-1")!.classList.contains("rltv-spatial-focus")).toBe(true);
+    expect(document.getElementById("card-1")!.classList.contains("herbos-spatial-focus")).toBe(true);
     expect(document.activeElement?.id).toBe("card-1");
 
     // ArrowRight moves to card-2
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }));
-    expect(document.getElementById("card-2")!.classList.contains("rltv-spatial-focus")).toBe(true);
+    expect(document.getElementById("card-2")!.classList.contains("herbos-spatial-focus")).toBe(true);
 
     // ArrowRight at edge triggers carousel next button pagination
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }));
@@ -88,7 +88,7 @@ describe("Shared TV navigation on SonyLIV", () => {
     loadNavigation("https://www.sonyliv.com/", oskOpen);
     vi.advanceTimersByTime(500);
 
-    expect(document.getElementById("phone-input")!.classList.contains("rltv-spatial-focus")).toBe(true);
+    expect(document.getElementById("phone-input")!.classList.contains("herbos-spatial-focus")).toBe(true);
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
     expect(oskOpen).toHaveBeenCalledTimes(1);
 
@@ -112,8 +112,8 @@ describe("Shared TV navigation on SonyLIV", () => {
     loadNavigation("https://www.sonyliv.com/watch/india-vs-australia-live");
     vi.advanceTimersByTime(500);
 
-    expect(document.getElementById("rltv-sl-title-bar")).toBeNull();
-    expect(document.querySelector(".rltv-spatial-focus")).toBeNull();
+    expect(document.getElementById("herbos-sl-title-bar")).toBeNull();
+    expect(document.querySelector(".herbos-spatial-focus")).toBeNull();
 
     // Navigation & playback keys MUST NOT be intercepted during playback
     for (const key of ["ArrowRight", "ArrowLeft", "ArrowUp", "ArrowDown", "Enter", " "]) {

@@ -52,7 +52,7 @@ async function run(browser) {
     const requests = [];
     const send = chrome.runtime.sendMessage;
     chrome.runtime.sendMessage = msg => {
-      if (msg.type === "RLTV_VOLUME_CMD") requests.push(msg.payload);
+      if (msg.type === "HERBOS_VOLUME_CMD") requests.push(msg.payload);
     };
     for (const [key, repeat] of [["AudioVolumeMute", false], ["VolumeMute", false],
                                  ["F10", false], ["F10", true]]) {
@@ -62,20 +62,20 @@ async function run(browser) {
     return requests;
   });
   assert.deepEqual(toggles, [{toggleMute:true}]);
-  const focus = () => page.locator(".rltv-spatial-focus").getAttribute("id",{timeout:1000});
-  if (!await page.locator(".rltv-spatial-focus").count()) await remote("DOWN");
+  const focus = () => page.locator(".herbos-spatial-focus").getAttribute("id",{timeout:1000});
+  if (!await page.locator(".herbos-spatial-focus").count()) await remote("DOWN");
   assert.equal(await focus(),"song0");
   await remote("UP");
   assert.equal(await focus(),"search");
-  assert.equal(await page.locator("#rltv-inline-osk.visible").count(),0);
+  assert.equal(await page.locator("#herbos-inline-osk.visible").count(),0);
   await remote("OK");
-  const osk = page.locator("#rltv-inline-osk.visible");
+  const osk = page.locator("#herbos-inline-osk.visible");
   assert.equal(await osk.count(),1);
-  await page.evaluate(() => {window.firstKey = document.querySelector(".rltv-osk-key");});
+  await page.evaluate(() => {window.firstKey = document.querySelector(".herbosk-key");});
   await remote("RIGHT");
   await remote("OK");
   assert.equal(await page.inputValue("#search"),"w");
-  assert(await page.evaluate(() => window.firstKey === document.querySelector(".rltv-osk-key")));
+  assert(await page.evaluate(() => window.firstKey === document.querySelector(".herbosk-key")));
   await remote("BACK");
   assert.equal(await osk.count(),0);
   await remote("DOWN");
@@ -112,9 +112,9 @@ async function run(browser) {
   for (const address of [false, true]) {
     await install(google, "https://www.google.com/", `
       <a href="/about">About</a><form><textarea name="q"></textarea></form>`);
-    await google.locator("textarea.rltv-spatial-focus").waitFor();
+    await google.locator("textarea.herbos-spatial-focus").waitFor();
     await google.keyboard.press("Enter");
-    await google.locator("#rltv-inline-osk.visible").waitFor();
+    await google.locator("#herbos-inline-osk.visible").waitFor();
     if (address) {
       await google.locator("textarea").fill("example.org/guide");
       await google.getByText("ENTER", {exact:true}).click();
@@ -127,7 +127,7 @@ async function run(browser) {
   }
   await install(google, "https://www.google.com/search?q=results",
     '<textarea name="q"></textarea><a href="https://example.org/"><h3>First result</h3></a>');
-  await google.locator("a.rltv-spatial-focus").waitFor();
+  await google.locator("a.herbos-spatial-focus").waitFor();
   await google.keyboard.press("Enter");
   await google.waitForURL("https://example.org/");
   await google.close();
@@ -138,7 +138,7 @@ async function run(browser) {
     const result = await native.evaluate(() => ["ArrowDown","ArrowRight","Enter","MediaPlayPause"]
       .every(key=>window.dispatchEvent(new KeyboardEvent("keydown",{key,bubbles:true,cancelable:true}))));
     assert(result,url);
-    assert.equal(await native.locator(".rltv-spatial-focus").count(),0);
+    assert.equal(await native.locator(".herbos-spatial-focus").count(),0);
     await native.close();
   }
   assert.deepEqual(errors,[]);

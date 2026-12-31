@@ -5,7 +5,7 @@ import subprocess
 
 import pytest
 
-SESSION = Path(__file__).resolve().parents[2] / "system/wayland/rltv-session.sh"
+SESSION = Path(__file__).resolve().parents[2] / "system/wayland/herbos-session.sh"
 
 
 @pytest.mark.parametrize("virtual,driver,connected,access,failure,expected", [
@@ -50,4 +50,4 @@ exit "$FAIL_GPU"
     result = subprocess.run(["bash", "-euc", script], cwd=tmp_path, check=True,
                             env={"PATH": f"{tmp_path}:/usr/bin:/bin", "FAIL_GPU": str(int(failure))},
                             capture_output=True, text=True)
-    assert [line for line in result.stdout.splitlines() if not line.startswith("[RLTV-SESSION]")] == expected
+    assert [line for line in result.stdout.splitlines() if not line.startswith("[HerbOS-SESSION]")] == expected

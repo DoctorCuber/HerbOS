@@ -1,87 +1,130 @@
-# RLTV OS · Turn a spare PC into a smart TV
+# HerbOS · Turn a spare PC into a smart TV
 
-Plug a 64-bit Intel or AMD PC into your TV over HDMI. Boot RLTV from USB, scan the QR code on Home and use your phone as the remote. It runs in your phone’s browser. You can even type a search instead of picking letters with the D-pad.
+Plug a 64-bit Intel or AMD PC into a television over HDMI. Boot HerbOS from USB, scan the QR code on Home, and use a phone as the remote. The remote runs in the phone browser. A USB keyboard, compatible TV remote, wired Xbox 360 controller, or HDMI-CEC remote can drive the same interface.
 
-> **[Join the RLTV 2.0 HORIZON early test →](https://rltv.rishabhslab.in/test/?src=github)**
->
-> Got a spare x86-64 PC or VM? Help test setup, mirroring, audio and the phone remote. Confirm your email to join the list. Private build invitations go out separately. Please keep email addresses out of public issues.
+HerbOS is a remote-first television system. Every Home screen, Settings panel, and supported app is meant to be used from the couch with directional keys, OK, Back, and Home.
 
-**[Try the interactive demo](https://rltv.rishabhslab.in/#demo)** · [Download 1.6.3 Stable](https://github.com/Rishabhbhasintopic/rltv-os/releases/tag/v1.6.3) · [Install from USB or in Proxmox](docs/INSTALL.md)
+**Source:** [github.com/DoctorCuber/TV-OS](https://github.com/DoctorCuber/TV-OS) · **Install:** [USB and Proxmox guide](docs/INSTALL.md) · **Updates:** [VersionControl.md](VersionControl.md)
 
-[![RLTV OS 1.6.3 Stable. A mini PC connected to a television. Open the interactive launcher demo.](docs/rltv-preview.jpg)](https://rltv.rishabhslab.in/#demo)
+[![HerbOS on a television. A mini PC runs the living-room launcher.](docs/herbos-preview.jpg)](docs/INSTALL.md)
 
-**Want to save this build for the weekend?** Click **Star** at the top of this page. If you try it, [share your hardware results](https://github.com/Rishabhbhasintopic/rltv-os/issues/new?template=hardware.yml) so the next person with the same PC knows what to expect.
+## What HerbOS is
 
-## What you can use today
+HerbOS turns a spare x86-64 computer into a living-room TV. It uses Debian 13 and a React launcher. The project code is [MIT licensed](LICENSE). Streaming services may require their own subscriptions.
 
-| On your TV | In 1.6.3 Stable |
+| On the TV | What you can do |
 | --- | --- |
-| Watch | Open Jellyfin and Kodi natively, mirror your screen or launch streaming sites in Chromium. |
-| Control | Use a USB remote or a [phone with a D-pad, keyboard and trackpad](docs/PHONE-REMOTE.md). Adjust sensitivity or swipe faster to cover more distance. |
-| Set up | Arrange apps on Home, choose HDMI audio or built-in speakers, and manage SSH from Settings. |
-| Update | Install signed updates from Settings and restore the previous snapshot if needed. |
+| Watch | Open YouTube, Netflix, Prime Video, Disney+, and other catalog apps. Play local or server media in Jellyfin, Kodi, or Plex. Mirror a Mac, iPhone, or iPad. |
+| Browse | Open the Browser app in Brave and move through pages with the remote. |
+| Control | Use a USB remote, keyboard, phone, wired Xbox 360 pad, or HDMI-CEC TV remote. Type with the on-screen keyboard or a hardware keyboard. |
+| Set up | Join Wi-Fi, arrange Home apps, choose HDMI audio, pair phones, and manage SSH, Tailscale, and software updates from Settings. |
+| Update | Check GitHub Releases from **Settings → Software Updates**, install a signed package, and restore the previous snapshot if needed. |
 
-RLTV uses Debian 13 and a React launcher. The project code is [MIT licensed](LICENSE). Streaming services may require subscriptions. The ISO excludes Widevine. After the TV is online it downloads Google's CDM and turns Chromium protected playback on.
+The ISO excludes Widevine. After the TV is online, HerbOS downloads Google's content decryption module and turns Chromium protected playback on. Settings can reinstall Widevine later.
 
-### Try it without installing
+## Hardware
 
-Use the [browser demo](https://rltv.rishabhslab.in/#demo) to explore the launcher with the arrow keys. The demo uses sample content. To test playback on your hardware, use a spare x86-64 PC with at least 2 GB of RAM.
+Use a 64-bit Intel or AMD PC with at least 2 GB of RAM. Connect the display over HDMI. A USB keyboard is enough for first boot. For a virtual machine, follow the Proxmox steps in the [installation guide](docs/INSTALL.md) and attach a new virtual disk.
 
-1. Download the [1.6.3 amd64 ISO](https://github.com/Rishabhbhasintopic/rltv-os/releases/download/v1.6.3/RL-TV-OS-1.6.3-amd64.iso) and [verify its checksum](docs/INSTALL.md#check-your-download).
-2. Follow the [USB guide](docs/INSTALL.md#make-a-bootable-usb) and boot the live session. **Flashing erases the USB drive. Back up the target disk before installing.**
-3. Connect your phone to the same trusted network as the TV and scan the code on Home. [Watch the phone remote in 30 seconds](https://www.youtube.com/shorts/TavB8YGLOfo) or [read the pairing guide](https://rltv.rishabhslab.in/watch/phone-remote/).
+## Try it or install it
 
-Already on 1.5.0 or later? Open **Settings → Software Updates → Stable** and check for 1.6.3. [Read the upgrade and recovery notes](docs/RELEASE-1.6.3.md) · [Browse all versions](https://rltv.rishabhslab.in/releases/)
+1. Build the installer ISO with the steps below, or download a published ISO from [GitHub Releases](https://github.com/DoctorCuber/TV-OS/releases) when one is attached.
+2. Verify the ISO checksum before writing it to USB.
+3. Follow the [USB guide](docs/INSTALL.md#make-a-bootable-usb) and boot the live session. **Flashing erases the USB drive. Back up the target disk before installing.**
+4. Choose **Try live** to check picture, sound, and navigation. Choose **Install** only after the confirmation screen shows the correct disk.
+5. On Home, scan the QR code with a phone on the same trusted network, or use a keyboard or remote.
 
-## New in 1.6.3
+The current source version is **1.6.4**. After a GitHub-capable image is installed, later versions arrive through Software Updates. Read [VersionControl.md](VersionControl.md) for the release process that reaches every HerbOS TV.
 
-Save titles in **Search → Watchlist**, choose **English** or **हिन्दी** under
-**Settings → System → Overview**, and adjust the Home clock, motion, text size,
-weather and TV sleep timer in **Settings → Display**.
-[See what changed and how to update](docs/RELEASE-1.6.3.md).
+## New in 1.6.4
 
-## Coming soon · RLTV 2.0 HORIZON
+Plug in a second monitor, TV, or projector and HerbOS shows the same picture on every connected display. The image is scaled to fit each screen. Hot-plugging keeps the mirror. Unplugging the extra display leaves the remaining screen on the normal full-screen layout.
 
-[Watch the 32-second teaser](https://youtu.be/WGQEyzuWMa8) for Continue Watching, private listening through your phone, Live TV, USB and network media, and animated Pixel Buddies. [Explore the preview](https://rltv.rishabhslab.in/#horizon). The public source and stable download are still **1.6.3**.
+This tree also includes Brave as the Browser app, wired Xbox 360 controller mapping, Wi-Fi setup, Tailscale login from Settings, and GitHub Release updates.
 
-## Help improve RLTV
+## How HerbOS works
 
-New here? Read the [beginner guide](docs/BEGINNER-GUIDE.md) or use the
-[hardware and remote test sheet](docs/HARDWARE-TESTING.md) to report results.
-See [community display and media controls](docs/COMMUNITY-FEATURES.md) for
-weather, watchlist, display preferences and the TV sleep timer.
+### Boot and session
 
-- **Testers** can [report a working setup or a problem](https://github.com/Rishabhbhasintopic/rltv-os/issues/new?template=hardware.yml). Keep private information and pairing codes out of screenshots.
-- **Developers** can [run the launcher locally](#run-the-launcher-locally), trace a button press below and [open a pull request](CONTRIBUTING.md).
-- **Homelab builders** can [share the browser demo](https://rltv.rishabhslab.in/#demo) with someone who has a spare PC.
+The installer ISO is a live Debian image with **Try live** and **Install** entries. After installation, the computer boots HerbOS as the `herbos` user and starts a Wayland session. The session loads display and input modules, starts the Xbox 360 mapper when that helper is present, and launches the kiosk compositor.
 
-<details>
-<summary>Earlier videos · RLTV OS 1.5 Beta 2</summary>
+The [session script](system/wayland/herbos-session.sh) keeps the TV in the launcher. The [watchdog](system/scripts/herbos-watchdog.sh) restarts the session if the interface exits unexpectedly.
 
-<a href="https://youtu.be/qfGC5WWodf0"><img src="https://rltv.rishabhslab.in/videos/rltv-os-1-5.jpg" alt="Play the RLTV OS 1.5 Beta 2 tour on YouTube" width="72%"></a>
-<a href="https://www.youtube.com/shorts/EuGIS0XrKm8"><img src="https://rltv.rishabhslab.in/videos/rltv-shorts.jpg" alt="Watch the vertical tour on YouTube Shorts" width="22.8%"></a>
+### Home and apps
 
-[**Watch on YouTube**](https://youtu.be/qfGC5WWodf0) · [Watch the Short](https://www.youtube.com/shorts/EuGIS0XrKm8) · [Rishabh’s Lab channel](https://www.youtube.com/@RishabhsLab) · [Try the interactive demo](https://rltv.rishabhslab.in/)
+The [launcher](launcher/src/App.tsx) draws Home, search, the watchlist, and Settings. The [app catalog](launcher/src/services/appCatalog.ts) lists the built-in apps:
 
-</details>
+- TV and web apps: YouTube, Netflix, Prime Video, ESPN, Disney+, HBO Max, Hulu, Peacock, JioHotstar, Spotify, SonyLIV, Plex, Browser
+- Native apps: Jellyfin, Kodi, Screen Mirroring
 
+The [app manager](system/app-adapter/herbos_app_manager.py) and [launch script](system/scripts/herbos-launch-app) start the selected app. Streaming sites open in Chromium with the [TV browser extension](system/app-adapter/chromium-tv-extension), which adapts pages to remote keys. The Browser app opens in Brave. Jellyfin and Kodi run as native players. Screen Mirroring receives AirPlay from Apple devices on the same network.
 
+Search can open a title in a provider. **Search → Watchlist** stores titles to watch later.
+
+### Input
+
+HerbOS is built for a 10-foot interface.
+
+1. A USB keyboard or HID remote sends arrow keys, Enter, Back, and media keys through Wayland to the launcher.
+2. The [navigation engine](launcher/src/navigation/NavigationEngine.ts) moves focus.
+3. The [input manager](system/input-manager) handles volume, mute, Home, and power keys.
+4. HDMI-CEC lets a TV remote send the same actions when the hardware supports it.
+5. A wired Xbox 360 controller is mapped to D-pad, OK, Back, and Home.
+6. The [phone remote](docs/PHONE-REMOTE.md) pairs from the Home QR code and sends D-pad, keyboard, trackpad, and voice-style commands over the local network.
+7. The [on-screen keyboard](launcher/src/keyboard/OnScreenKeyboard.tsx) appears for text fields. A hardware keyboard can type into the same fields.
+
+Home always returns to the launcher. Long-press OK opens the global overlay so an app cannot trap the remote.
+
+### Phone remote
+
+Connect the phone and TV to the same trusted network. Scan the QR code on Home. The TV serves the remote locally. Use it only on a trusted LAN, and keep pairing codes out of screenshots. The [phone remote guide](docs/PHONE-REMOTE.md) covers pairing, trackpad, keyboard, and disconnecting a device.
+
+### Settings
+
+**Settings** is organized for a remote:
+
+| Panel | Purpose |
+| --- | --- |
+| Display | Clock, motion, text size, weather, sleep timer, and extra displays |
+| Audio | HDMI or local speakers, volume behavior |
+| Screensaver | Idle clock and timeout |
+| Network | Ethernet, Wi-Fi scan, and join |
+| Remote & Accessories | Phone remote, CEC, and Xbox 360 controllers |
+| Applications | Home app order and visibility |
+| Streaming | YouTube and other playback options |
+| Connectivity | Phone pairing and TV name |
+| Smart Home | Home Assistant connection |
+| Performance | Resource and network status |
+| System | Language, overview, SSH remote access, Tailscale |
+| Software Updates | Channel, check, download, install, restore |
+| Diagnostics | Hardware and service status |
+
+Language can be English or हिन्दी under **Settings → System → Overview**. Hindi covers the main navigation and display controls.
+
+### Network and remote access
+
+Ethernet works as soon as the cable is connected. Wi-Fi is set up from **Settings → Network**. Tailscale can be installed and signed in from **Settings → System** so the TV is reachable from other Tailscale devices.
+
+SSH starts disabled. Open **Settings → System → Remote Access**, set a password, then enable SSH. An update keeps the existing password.
+
+### Software updates
+
+Installed TVs read signed assets from [DoctorCuber/TV-OS releases](https://github.com/DoctorCuber/TV-OS/releases). The [OTA client](system/ota/herbos_ota_engine.py) downloads `manifest.json`, checks the Ed25519 signature against the [public key](system/configuration/ota-signing.pub) baked into the image, downloads the matching `.tar.gz`, and checks SHA-256. The [apply helper](system/scripts/herbos-ota-apply) installs the package, keeps user data, and can restore the previous snapshot.
+
+Open **Settings → Software Updates**, choose **Stable**, **Beta**, or **Development**, then check, download, install, and restart. Auto-check runs about every six hours while playback is idle.
+
+A complete publishing guide is in [VersionControl.md](VersionControl.md).
 
 ## Follow a button press
 
-1. The [input manager](system/input-manager) handles remote buttons. The [navigation engine](launcher/src/navigation/NavigationEngine.ts) decides where focus moves.
-2. The [launcher](launcher/src/App.tsx) renders Home, app previews and settings. The [on-screen keyboard](launcher/src/keyboard/OnScreenKeyboard.tsx) handles typing with the remote.
-3. The [app manager](system/app-adapter/rltv_app_manager.py) and [launch script](system/scripts/rltv-launch-app) start apps. The [TV browser extension](system/app-adapter/chromium-tv-extension) adapts web interfaces to remote input.
-
-## Inspect an update
-
-The [OTA client](system/ota/rltv_ota_engine.py) checks the release manifest, verifies the signature against a [public key](system/configuration/ota-signing.pub) and checks the downloaded package. The [apply helper](system/scripts/rltv-ota-apply) manages installation and rollback. The [update server](ota-server) and [recovery tests](scripts/verify-beta-ota.py) are included.
-
-The [1.6.3 release](https://github.com/Rishabhbhasintopic/rltv-os/releases/tag/v1.6.3) includes separate SHA-256 files for the installer and OTA archive. Verify the [installer ISO](docs/INSTALL.md#check-your-download) and the [OTA archive](https://github.com/Rishabhbhasintopic/rltv-os/releases/download/v1.6.3/rltv-os-1.6.3-amd64.tar.gz.sha256) against their respective checksums.
+1. The input device produces a key, CEC event, Xbox mapping, or phone command.
+2. The navigation engine decides where focus moves.
+3. The launcher renders Home or Settings, or the app manager starts the selected app.
+4. Inside a web app, the TV browser extension turns the same keys into page navigation.
 
 ## Run the launcher locally
 
-Use a current Node.js installation and npm. From the repository root, run the following commands.
+Use a current Node.js installation and npm. From the repository root:
 
 ```sh
 cd launcher
@@ -91,7 +134,7 @@ npm run dev
 
 Open [localhost on port 5173](http://127.0.0.1:5173). The browser preview uses sample data when the TV services are unavailable. Hardware integration requires the Debian environment.
 
-To build and run the launcher tests from the same directory, use the following commands.
+To build and run the launcher tests:
 
 ```sh
 npm run build
@@ -100,11 +143,17 @@ NODE_OPTIONS=--no-experimental-webstorage npm test
 
 The Web Storage flag lets Vitest use jsdom storage on newer Node versions.
 
-## What the snapshot includes
+System tests:
 
-The [installer](installer), [build scripts](scripts), [system services](system/services) and [tests](tests) accompany the runtime source. The optional uBlock Origin Lite bundle is available separately from [its upstream project](https://github.com/gorhill/uBlock). The development checkout used version `2026.1127.1828`. The launcher checks for its manifest in `system/app-adapter/ublock-origin-lite/` and works without it.
+```sh
+pytest tests/
+```
 
-This snapshot omits private development history, lab configuration, deployment state, signing secrets, old website builds and test screenshots. It replaces machine-specific paths and network addresses with portable defaults. The development QEMU and Compose examples bind to localhost.
+## What the repository includes
+
+The [installer](installer), [build scripts](scripts), [system services](system/services), and [tests](tests) sit beside the runtime source. Signing secrets stay out of git. The public verification key is [`system/configuration/ota-signing.pub`](system/configuration/ota-signing.pub). The matching private key belongs only on the machine that publishes updates.
+
+The optional uBlock Origin Lite bundle comes from [its upstream project](https://github.com/gorhill/uBlock). The launcher looks for its manifest in `system/app-adapter/ublock-origin-lite/` and works without it.
 
 ## Make the ISO image
 
@@ -119,14 +168,13 @@ sudo apt-get install -y meson ninja-build cmake build-essential pkg-config \
   libgstreamer-plugins-base1.0-dev libplist-dev libssl-dev
 ```
 
-2. Download the pinned 1.5.0-r2 base ISO and confirm its checksum:
+2. Use the pinned 1.6.4 base ISO and confirm its checksum:
 
 ```sh
-curl -LO https://github.com/Rishabhbhasintopic/rltv-os/releases/download/v1.5.0/RL-TV-OS-1.5.0-r2-amd64.iso
-echo "871dd120e72e3a8a24e0265e75a1d70cb9bb2a0b5dc39c8107fad874074401d2  RL-TV-OS-1.5.0-r2-amd64.iso" | sha256sum -c
+echo "096286187bce25523e6cb02b3adbcdbf7a3db9bba8a52ffcdd9565b67d8bc13f  dist/base/HerbOS-1.6.4-amd64.iso" | sha256sum -c
 ```
 
-3. Set the same version in [`system/configuration/version`](system/configuration/version) and [`launcher/package.json`](launcher/package.json). Then build the launcher, runtime and installer archive:
+3. Set the same version in [`system/configuration/version`](system/configuration/version) and [`launcher/package.json`](launcher/package.json). Then build the launcher, runtime, and update archive:
 
 ```sh
 ./scripts/build-launcher.sh
@@ -139,27 +187,33 @@ python3 scripts/build-beta-ota.py
 The archive and checksum land in `dist/<version>/`:
 
 ```text
-dist/1.6.4/rltv-os-1.6.4-amd64.tar.gz
-dist/1.6.4/rltv-os-1.6.4-amd64.tar.gz.sha256
+dist/1.6.4/herbos-1.6.4-amd64.tar.gz
+dist/1.6.4/herbos-1.6.4-amd64.tar.gz.sha256
 ```
 
-4. Build the installer. The version must be a stable `X.Y.Z` value, and `dist/<version>/RL-TV-OS-<version>-amd64.iso` must not already exist:
+4. Build the installer. The version must be a stable `X.Y.Z` value, and `dist/<version>/HerbOS-<version>-amd64.iso` must not already exist:
 
 ```sh
-sudo ./scripts/build-stable-iso.sh dist/base/RL-TV-OS-1.5.0-r2-amd64.iso
+sudo ./scripts/build-stable-iso.sh dist/base/HerbOS-1.6.4-amd64.iso
 ```
 
 5. Confirm the output:
 
 ```sh
-ls -lh dist/1.6.4/RL-TV-OS-1.6.4-amd64.iso dist/1.6.4/RL-TV-OS-1.6.4-amd64.iso.sha256
-(cd dist/1.6.4 && sha256sum -c RL-TV-OS-1.6.4-amd64.iso.sha256)
+ls -lh dist/1.6.4/HerbOS-1.6.4-amd64.iso dist/1.6.4/HerbOS-1.6.4-amd64.iso.sha256
+(cd dist/1.6.4 && sha256sum -c HerbOS-1.6.4-amd64.iso.sha256)
 ```
 
 Write that ISO to USB or attach it in Proxmox with the [installation guide](docs/INSTALL.md). **Flashing a USB drive erases it. Installation can erase the target disk.** Try the live session first, then install only after you confirm the disk name and capacity.
 
-The ISO excludes Widevine. On first boot with a network connection, HerbOS downloads the CDM from Google Chrome, enables Chromium protected content, and leaves Chrome itself uninstalled. Settings can reinstall Widevine later.
+To publish that build as an over-the-air update for installed TVs, follow [VersionControl.md](VersionControl.md).
+
+## Help and hardware reports
+
+Read the [beginner guide](docs/BEGINNER-GUIDE.md), [phone remote guide](docs/PHONE-REMOTE.md), and [hardware test sheet](docs/HARDWARE-TESTING.md). Display, language, weather, watchlist, and sleep-timer details are in [community features](docs/COMMUNITY-FEATURES.md).
+
+When you report a problem, include the HerbOS version, PC model, display connection, input device, and steps to reproduce. Keep passwords, pairing codes, and private screenshots out of public issues.
 
 ## License
 
-RLTV OS project code is available under the [MIT License](LICENSE). Third-party software, fonts, services, names and logos retain their respective licenses and ownership. The [Manrope font license](launcher/public/fonts/Manrope-OFL.txt) accompanies the font. Streaming providers control their own services, playback requirements and subscriptions.
+HerbOS project code is available under the [MIT License](LICENSE). Third-party software, fonts, services, names, and logos retain their respective licenses and ownership. The [Manrope font license](launcher/public/fonts/Manrope-OFL.txt) accompanies the font. Streaming providers control their own services, playback requirements, and subscriptions.

@@ -9,23 +9,23 @@ import tarfile
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = {
-    "rltv-app-supervisor": "bin",
-    "rltv-launch-app": "bin",
-    "rltv-graceful-browser-stop": "sbin",
-    "rltv-ota-apply": "sbin",
-    "rltv-watchdog.sh": None,
+    "herbos-app-supervisor": "bin",
+    "herbos-launch-app": "bin",
+    "herbos-graceful-browser-stop": "sbin",
+    "herbos-ota-apply": "sbin",
+    "herbos-watchdog.sh": None,
 }
 
 
 def payload():
-    """Ship the compiled UI, runtime code and RLTV system preferences."""
+    """Ship the compiled UI, runtime code and HerbOS system preferences."""
     ui = ROOT / "launcher/dist"
     if not (ui / "index.html").is_file() or not list(ui.glob("assets/*.js")):
         raise SystemExit("Run ./scripts/build-launcher.sh first")
     for pattern in ("index.html", "*.svg", "assets/*.css", "assets/*.js",
                     "fonts/*.woff2", "fonts/*-OFL.txt", "wallpapers/*.jpg", "scenes/*.webp"):
         for path in ui.glob(pattern):
-            yield path, f"opt/rltv/{path.relative_to(ROOT)}", 0o644
+            yield path, f"opt/herbos/{path.relative_to(ROOT)}", 0o644
     player = ROOT / "dist/jellyfin-player"
     for rel in ("bin/jellyfinmediaplayer", "lib/x86_64-linux-gnu/qt5/libexec/QtWebEngineProcess",
                 "bin/web-client/extension/find-webclient.html", "lib/x86_64-linux-gnu/libmpv.so.2",
@@ -40,13 +40,13 @@ def payload():
         raise SystemExit("Jellyfin keyboard changed. Re-run scripts/prepare-jellyfin.py")
     for path in player.rglob("*"):
         if path.is_file():
-            yield path, f"opt/rltv/system/jellyfin/player/{path.relative_to(player)}", (
+            yield path, f"opt/herbos/system/jellyfin/player/{path.relative_to(player)}", (
                 0o755 if path.stat().st_mode & 0o111 else 0o644)
-    for name, mode in [("rltv-cage", 0o755), ("cage-LICENSE", 0o644)]:
+    for name, mode in [("herbos-cage", 0o755), ("cage-LICENSE", 0o644)]:
         artifact = ROOT / "dist" / name
         if not artifact.is_file():
             raise SystemExit("Run python3 scripts/prepare-overlay.py on Debian first")
-        yield artifact, f"opt/rltv/system/wayland/{name}", mode
+        yield artifact, f"opt/herbos/system/wayland/{name}", mode
     mirror = ROOT / "dist/mirror-runtime"
     for rel in ("uxplay", "plugins/libgstwaylandsink.so", "plugins/libgstlibav.so", "plugins/libgstvideocrop.so",
                 "plugins/libgstpulseaudio.so", "python/zeroconf/__init__.py", "source/LICENSE"):
@@ -58,47 +58,49 @@ def payload():
     for path in mirror.rglob("*"):
         if path.is_file() and "__pycache__" not in path.parts:
             rel = path.relative_to(mirror)
-            yield path, f"opt/rltv/system/mirror/runtime/{rel}", 0o755 if rel.as_posix() == "uxplay" else 0o644
+            yield path, f"opt/herbos/system/mirror/runtime/{rel}", 0o755 if rel.as_posix() == "uxplay" else 0o644
     for name in ("receiver.py", "screen.py"):
-        yield ROOT / "system/mirror" / name, f"opt/rltv/system/mirror/{name}", 0o644
+        yield ROOT / "system/mirror" / name, f"opt/herbos/system/mirror/{name}", 0o644
     for pattern in ("jellyfin/boot.py", "jellyfin/prepare-video.lua", "wayland/overlay.py",
-                    "app-adapter/rltv_*.py", "app-adapter/companion.html",
+                    "app-adapter/herbos_*.py", "app-adapter/companion.html",
                     "input-manager/*.py", "keyboard-service/*.py", "ota/*.py",
                     "app-adapter/chromium-tv-extension/*.js", "app-adapter/chromium-tv-extension/*.css",
                     "app-adapter/chromium-tv-extension/*.json"):
         for path in (ROOT / "system").glob(pattern):
-            yield path, f"opt/rltv/{path.relative_to(ROOT)}", 0o755 if path.suffix == ".py" else 0o644
+            yield path, f"opt/herbos/{path.relative_to(ROOT)}", 0o755 if path.suffix == ".py" else 0o644
     for name, location in SCRIPTS.items():
         src = ROOT / "system/scripts" / name
-        yield src, f"opt/rltv/system/scripts/{name}", 0o755
+        yield src, f"opt/herbos/system/scripts/{name}", 0o755
         if location:
             yield src, f"usr/local/{location}/{name}", 0o755
-    power = ROOT / "system/configuration/90-rltv-power-key.conf"
+    power = ROOT / "system/configuration/90-herbos-power-key.conf"
     yield power, f"etc/systemd/logind.conf.d/{power.name}", 0o644
     # Use Chromium's recommended defaults to respect explicit user choices.
-    browser = ROOT / "system/configuration/rltv-browser.json"
+    browser = ROOT / "system/configuration/herbos-browser.json"
     yield browser, f"etc/chromium/policies/recommended/{browser.name}", 0o644
     yield browser, f"etc/brave/policies/recommended/{browser.name}", 0o644
-    drm = ROOT / "system/configuration/rltv-drm.json"
+    drm = ROOT / "system/configuration/herbos-drm.json"
     yield drm, f"etc/chromium/policies/managed/{drm.name}", 0o644
     master = ROOT / "system/configuration/chromium-master-preferences.json"
     yield master, "etc/chromium/master_preferences", 0o644
-    brave = ROOT / "system/configuration/rltv-brave.json"
+    brave = ROOT / "system/configuration/herbos-brave.json"
     yield brave, f"etc/brave/policies/managed/{brave.name}", 0o644
-    widevine_unit = ROOT / "system/services/rltv-widevine.service"
-    yield widevine_unit, "etc/systemd/system/rltv-widevine.service", 0o644
+    for unit in sorted((ROOT / "system/services").glob("herbos-*.service")):
+        yield unit, f"etc/systemd/system/{unit.name}", 0o644
+    yield ROOT / "scripts/install-tailscale.sh", "opt/herbos/scripts/install-tailscale.sh", 0o755
     yield ROOT / "installer/archives/brave-browser-archive-keyring.gpg", "usr/share/keyrings/brave-browser-archive-keyring.gpg", 0o644
     yield ROOT / "installer/archives/brave-browser.sources", "etc/apt/sources.list.d/brave-browser-release.sources", 0o644
     labwc = ROOT / "system/wayland/labwc-rc.xml"
     yield labwc, "etc/skel/.config/labwc/rc.xml", 0o644
-    yield ROOT / "system/wayland/rltv-session.sh", "opt/rltv/system/wayland/rltv-session.sh", 0o755
-    xbox_unit = ROOT / "system/services/rltv-xbox360.service"
-    yield xbox_unit, "etc/systemd/system/rltv-xbox360.service", 0o644
-    xbox_rules = ROOT / "system/udev/99-rltv-xbox360.rules"
-    yield xbox_rules, "etc/udev/rules.d/99-rltv-xbox360.rules", 0o644
+    yield ROOT / "system/wayland/herbos-session.sh", "opt/herbos/system/wayland/herbos-session.sh", 0o755
+    xbox_rules = ROOT / "system/udev/99-herbos-xbox360.rules"
+    yield xbox_rules, "etc/udev/rules.d/99-herbos-xbox360.rules", 0o644
     migration = ROOT / "scripts/ota-migrations"
+    yield migration / "retire_legacy.py", "opt/herbos/system/ota/retire_legacy.py", 0o644
     yield migration / "retire_legacy.py", "opt/rltv/system/ota/retire_legacy.py", 0o644
     yield (migration / "retire-legacy.conf",
+           "etc/systemd/system/herbos-backend.service.d/15-retire-legacy.conf", 0o644)
+    yield (migration / "retire-legacy-previous.conf",
            "etc/systemd/system/rltv-backend.service.d/15-retire-legacy.conf", 0o644)
 
 
@@ -110,7 +112,7 @@ def main():
         raise SystemExit("Launcher and OS versions differ")
     out = ROOT / "dist" / version
     out.mkdir(exist_ok=True, parents=True)
-    archive = out / f"rltv-os-{version}-amd64.tar.gz"
+    archive = out / f"herbos-{version}-amd64.tar.gz"
     with archive.open("wb") as raw, gzip.GzipFile(filename="", fileobj=raw, mode="wb", mtime=0) as gz:
         with tarfile.open(fileobj=gz, mode="w", format=tarfile.USTAR_FORMAT) as tar:
             for src, dest, mode in sorted(payload(), key=lambda item: item[1]):
@@ -125,7 +127,7 @@ def main():
             # Empty unit files mask legacy services before the first boot.
             # The old OTA applier snapshots the prior unit or records the new
             # mask as an addition, so rollback can undo either case.
-            for unit in ("rltv-waydroid.service", "waydroid-container.service"):
+            for unit in ("herbos-waydroid.service", "waydroid-container.service"):
                 tar.addfile(tarfile.TarInfo("etc/systemd/system/" + unit))
     digest = hashlib.sha256(archive.read_bytes()).hexdigest()
     checksum = f"{digest}  {archive.name}\n"

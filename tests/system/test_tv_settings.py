@@ -7,9 +7,9 @@ from types import SimpleNamespace
 from aiohttp.test_utils import TestClient, TestServer
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "system/app-adapter"))
-import rltv_audio_profiles as profiles
-import rltv_remote_access as remote
-import rltv_app_manager as app
+import herbos_audio_profiles as profiles
+import herbos_remote_access as remote
+import herbos_app_manager as app
 
 
 def modes():
@@ -78,12 +78,12 @@ def test_ssh_setup_and_change(monkeypatch, tmp_path):
     monkeypatch.setattr(mgr, "password_mode", lambda: "change")
     assert not mgr.change_password("", secret, secret)["ok"]
     assert mgr.change_password(secrets.token_hex(8), secret, secret)["ok"]
-    assert calls[-1] == ["runuser", "-u", "rltv", "--", "passwd"]
+    assert calls[-1] == ["runuser", "-u", "herbos", "--", "passwd"]
 
 
 def test_only_local_launcher_can_post_ssh_request(monkeypatch, tmp_path):
     async def run():
-        monkeypatch.setenv("RLTV_STATE_DIR",str(tmp_path))
+        monkeypatch.setenv("HERBOS_STATE_DIR",str(tmp_path))
         server = app.create_app()
         calls = []
         monkeypatch.setattr(server["manager"].remote_access, "change_password",

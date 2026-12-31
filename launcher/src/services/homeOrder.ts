@@ -1,6 +1,6 @@
 import { INITIAL_APPS } from "./appCatalog";
 
-const CACHE = "rltv_app_order_v1";
+const CACHE = "herbos_app_order_v1";
 
 // Keep old profiles usable across app additions, removals and rollbacks.
 export function knownOrder(value: unknown): string[] {

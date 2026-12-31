@@ -1,4 +1,6 @@
-const BASE = "http://127.0.0.1:8765";
+import { herbosBackendBase } from "./backendUrl";
+
+const BASE = herbosBackendBase();
 
 function isJsdom(): boolean {
   return typeof navigator !== "undefined" && /jsdom/i.test(navigator.userAgent);

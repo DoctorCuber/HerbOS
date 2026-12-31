@@ -19,7 +19,7 @@
   "declarative_net_request": {
     "rule_resources": [
       {
-        "id": "rltv_tv_ua_rules",
+        "id": "herbos_tv_ua_rules",
         "enabled": true,
         "path": "rules.json"
       }

@@ -5,7 +5,7 @@ tested. Mark unavailable checks as **Not tested**.
 
 ## Environment
 
-- RLTV version:
+- HerbOS version:
 - PC model and CPU:
 - RAM:
 - Graphics and display connection:

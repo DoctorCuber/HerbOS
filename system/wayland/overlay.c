@@ -1,4 +1,4 @@
-/* RLTV display layers for Cage 0.2.0. No window activation or client focus changes.
+/* HerbOS display layers for Cage 0.2.0. No window activation or client focus changes.
  * A private socketpair carries fixed-size premultiplied frames from overlay.py.
  * The compositor never waits for HTTP, fonts, network or audio operations. */
 #define _GNU_SOURCE
@@ -248,7 +248,7 @@ void tv_start(struct cg_server *server) {
         sigset_t empty;
         sigemptyset(&empty);
         sigprocmask(SIG_SETMASK, &empty, NULL);
-        execl("/usr/bin/python3", "python3", "-I", "-B", "/opt/rltv/system/wayland/overlay.py", (char *)NULL);
+        execl("/usr/bin/python3", "python3", "-I", "-B", "/opt/herbos/system/wayland/overlay.py", (char *)NULL);
         _exit(1);
     }
     close(pair[1]);

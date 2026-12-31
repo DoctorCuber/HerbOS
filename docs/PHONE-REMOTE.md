@@ -1,4 +1,4 @@
-# RLTV OS phone remote
+# HerbOS phone remote
 
 The Dynamic Remote Capsule is available in **1.6.3 Stable**. In **Settings → Software Updates**, select **Stable**, check for updates, install 1.6.3 and restart. Refresh the remote page on your phone. To undo the update, select **Restore** for the previous snapshot and restart.
 
@@ -20,7 +20,7 @@ In **Settings → Remote & Accessories → Phone Remote**, use Up and Down to mo
 - **Connection Notifications** controls the brief confirmation. A mint dot marks one live phone, and a badge counts multiple phones. Numbered labels represent active credentials. Tabs sharing the same saved key count once.
 - Choose **Disconnect** twice to revoke one phone. On the phone, choose **Disconnect this phone**. Leaving the tab temporarily allows a six-second reconnection window after loss is detected. After a longer absence, reopening the saved remote can reconnect without scanning.
 
-The service accepts an optional `RLTV_PHONE_GRACE_SECONDS` value from 5 to 8. Only saved pairing keys (hashed) and preferences persist. Presence and numbered device labels reset on service restart.
+The service accepts an optional `HERBOS_PHONE_GRACE_SECONDS` value from 5 to 8. Only saved pairing keys (hashed) and preferences persist. Presence and numbered device labels reset on service restart.
 
 ## Controls
 

@@ -7,14 +7,14 @@ from urllib.parse import urlsplit
 from aiohttp.test_utils import TestClient, TestServer
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "system/app-adapter"))
-import rltv_app_manager
-import rltv_v11_routes
-from rltv_database import RLTVDatabase
-from rltv_phone import PhonePairing
+import herbos_app_manager
+import herbos_v11_routes
+from herbos_database import HerbOSDatabase
+from herbos_phone import PhonePairing
 
 
 def test_single_use_and_saved_phones(tmp_path):
-    db = RLTVDatabase(db_path=tmp_path / "test.db")
+    db = HerbOSDatabase(db_path=tmp_path / "test.db")
     pairing = PhonePairing(db)
     old, ttl = pairing.invite()
     assert 0 < ttl <= 120 and pairing.invite()[0] == old
@@ -38,11 +38,11 @@ def test_single_use_and_saved_phones(tmp_path):
 
 
 def test_phone_controls_launcher_and_revocation(monkeypatch, tmp_path):
-    monkeypatch.setattr(rltv_v11_routes, "RLTVDatabase", lambda: RLTVDatabase(db_path=tmp_path / "test.db"))
-    monkeypatch.setenv("RLTV_STATE_DIR", str(tmp_path))
+    monkeypatch.setattr(herbos_v11_routes, "HerbOSDatabase", lambda: HerbOSDatabase(db_path=tmp_path / "test.db"))
+    monkeypatch.setenv("HERBOS_STATE_DIR", str(tmp_path))
 
     async def check():
-        app = rltv_app_manager.create_app()
+        app = herbos_app_manager.create_app()
         manager = app["manager"]
         monkeypatch.setattr(manager, "get_active_supervised_app", lambda: "launcher")
         monkeypatch.setattr(manager, "get_telemetry", lambda: {"ipAddress": "192.0.2.4"})
@@ -58,7 +58,7 @@ def test_phone_controls_launcher_and_revocation(monkeypatch, tmp_path):
             result = await (await client.post(action, json=kind)).json()
             assert result["ok"]
             assert (await client.post(action, json=kind)).status == 403
-            auth = {"X-RLTV-Device": result["device"]}
+            auth = {"X-HerbOS-Device": result["device"]}
             assert (await client.post(action, headers=auth, json={"kind":"status"})).status == 200
             events = []
             async def record(msg):
@@ -79,14 +79,14 @@ def test_phone_controls_launcher_and_revocation(monkeypatch, tmp_path):
 
 def test_phone_edit_is_bound_to_current_tv_and_never_broadcast_as_text(monkeypatch, tmp_path):
     import json
-    from rltv_phone_input import TVInput
-    monkeypatch.setattr(rltv_v11_routes, "RLTVDatabase", lambda: RLTVDatabase(db_path=tmp_path / "test.db"))
-    monkeypatch.setenv("RLTV_STATE_DIR", str(tmp_path))
+    from herbos_phone_input import TVInput
+    monkeypatch.setattr(herbos_v11_routes, "HerbOSDatabase", lambda: HerbOSDatabase(db_path=tmp_path / "test.db"))
+    monkeypatch.setenv("HERBOS_STATE_DIR", str(tmp_path))
     moves = []
     monkeypatch.setattr(TVInput, "_mouse_event", lambda self, *args: moves.append(args))
 
     async def run():
-        app = rltv_app_manager.create_app()
+        app = herbos_app_manager.create_app()
         manager = app["manager"]
         monkeypatch.setattr(manager, "get_active_supervised_app", lambda: "launcher")
         monkeypatch.setattr(manager, "get_telemetry", lambda: {"ipAddress": "192.0.2.8"})
@@ -95,7 +95,7 @@ def test_phone_edit_is_bound_to_current_tv_and_never_broadcast_as_text(monkeypat
             path = "/api/companion/action"
             link = await (await client.get("/api/connectivity/phone")).json()
             result = await (await client.post(path, json={"kind":"pair","ticket":urlsplit(link["url"]).fragment})).json()
-            headers = {"X-RLTV-Device": result["device"]}
+            headers = {"X-HerbOS-Device": result["device"]}
             text = {"kind":"keyboard", "op":"insert", "text":"Test नमस्ते 🚀"}
             mouse = {"kind":"pointer", "op":"move", "dx":27, "dy":-20}
             for request in (mouse, text):
@@ -152,7 +152,7 @@ def test_phone_edit_is_bound_to_current_tv_and_never_broadcast_as_text(monkeypat
 
 
 def test_native_phone_input_restricts_keys():
-    from rltv_phone_input import TVInput
+    from herbos_phone_input import TVInput
     assert TVInput.native_keys("insert","A@z ") == [
         ("A", True), ("2", True), ("Z", False), ("SPACE", False)]
     assert TVInput.native_keys("backspace","") == [("BACKSPACE", False)]
@@ -160,14 +160,14 @@ def test_native_phone_input_restricts_keys():
 
 
 def test_phone_in_app_dpad_no_duplicates_and_overlay_priority(tmp_path, monkeypatch):
-    from rltv_phone_input import TVInput
-    monkeypatch.setattr(rltv_v11_routes, "RLTVDatabase", lambda: RLTVDatabase(db_path=tmp_path / "test.db"))
-    monkeypatch.setenv("RLTV_STATE_DIR", str(tmp_path))
+    from herbos_phone_input import TVInput
+    monkeypatch.setattr(herbos_v11_routes, "HerbOSDatabase", lambda: HerbOSDatabase(db_path=tmp_path / "test.db"))
+    monkeypatch.setenv("HERBOS_STATE_DIR", str(tmp_path))
     keys, events = [], []
     monkeypatch.setattr(TVInput, "_type", lambda self, seq, app: keys.append((app, seq)))
 
     async def run():
-        server = rltv_app_manager.create_app()
+        server = herbos_app_manager.create_app()
         manager = server["manager"]
         active = "launcher"
         monkeypatch.setattr(manager, "get_active_supervised_app", lambda: active)
@@ -183,7 +183,7 @@ def test_phone_in_app_dpad_no_duplicates_and_overlay_priority(tmp_path, monkeypa
             path = "/api/companion/action"
             link = await (await client.get("/api/connectivity/phone")).json()
             pair = await client.post(path, json={"kind":"pair", "ticket":urlsplit(link["url"]).fragment})
-            headers = {"X-RLTV-Device": (await pair.json())["device"]}
+            headers = {"X-HerbOS-Device": (await pair.json())["device"]}
             events.clear()
 
             async def press(action):
@@ -223,14 +223,14 @@ def test_phone_in_app_dpad_no_duplicates_and_overlay_priority(tmp_path, monkeypa
 
 
 def test_capsule_presence_and_settings(monkeypatch, tmp_path):
-    monkeypatch.setattr(rltv_v11_routes, "RLTVDatabase", lambda: RLTVDatabase(db_path=tmp_path / "test.db"))
-    monkeypatch.setenv("RLTV_STATE_DIR", str(tmp_path))
+    monkeypatch.setattr(herbos_v11_routes, "HerbOSDatabase", lambda: HerbOSDatabase(db_path=tmp_path / "test.db"))
+    monkeypatch.setenv("HERBOS_STATE_DIR", str(tmp_path))
     address = {"ipAddress": "192.0.2.4", "internet": False}
     route = "/api/connectivity/phone"
     action = "/api/companion/action"
 
     async def run():
-        app = rltv_app_manager.create_app()
+        app = herbos_app_manager.create_app()
         monkeypatch.setattr(app["manager"], "get_telemetry", lambda: address)
         async with TestClient(TestServer(app)) as c:
             async def snapshot():
@@ -246,9 +246,9 @@ def test_capsule_presence_and_settings(monkeypatch, tmp_path):
                 assert await socket.receive_str(timeout=1) == "ready"
                 return socket
 
-            monkeypatch.setenv("RLTV_BIND_HOST", "127.0.0.1")
+            monkeypatch.setenv("HERBOS_BIND_HOST", "127.0.0.1")
             assert await snapshot() == {"ok": False, "reason": "service"}
-            monkeypatch.setenv("RLTV_BIND_HOST", "0.0.0.0")
+            monkeypatch.setenv("HERBOS_BIND_HOST", "0.0.0.0")
             fresh = await snapshot()
             await c.get("/companion")
             assert not (await snapshot())["presence"]["devices"]
@@ -280,8 +280,8 @@ def test_capsule_presence_and_settings(monkeypatch, tmp_path):
             assert (await c.post(route + "/disconnect", json={"id": row["id"]})).status == 200
             await restored.receive(timeout=1)
             assert len((await snapshot())["presence"]["devices"]) == 1
-            assert (await c.post(action, headers={"X-RLTV-Device": first}, json={"kind":"status"})).status == 403
-            await c.post(action, headers={"X-RLTV-Device": second}, json={"kind":"forget"})
+            assert (await c.post(action, headers={"X-HerbOS-Device": first}, json={"kind":"status"})).status == 403
+            await c.post(action, headers={"X-HerbOS-Device": second}, json={"kind":"forget"})
             await two.receive(timeout=1)
             state = (await snapshot())["presence"]
             assert not state["devices"] and not state["lost"]
@@ -291,12 +291,12 @@ def test_capsule_presence_and_settings(monkeypatch, tmp_path):
                      "phoneNotifications":False}
             assert (await c.post(config, json=prefs)).status == 200
             pin = app["manager"].v11["streaming"].get_companion_pin()
-            response = await c.post(action, json={"kind":"enroll"}, headers={"X-RLTV-Companion-Pin":pin})
+            response = await c.post(action, json={"kind":"enroll"}, headers={"X-HerbOS-Companion-Pin":pin})
             enrolled = (await response.json())["device"]
             live = await connect(enrolled)
             await live.close()
 
-        restarted = rltv_app_manager.create_app()
+        restarted = herbos_app_manager.create_app()
         monkeypatch.setattr(restarted["manager"], "get_telemetry", lambda: address)
         async with TestClient(TestServer(restarted)) as c:
             config = (await (await c.get("/api/home/config")).json())["config"]
@@ -308,10 +308,10 @@ def test_capsule_presence_and_settings(monkeypatch, tmp_path):
 
 
 def test_presence_expiry_without_polling(tmp_path):
-    from rltv_phone import PhonePresence
+    from herbos_phone import PhonePresence
 
     async def run():
-        pairing = PhonePairing(RLTVDatabase(db_path=tmp_path / "test.db"))
+        pairing = PhonePairing(HerbOSDatabase(db_path=tmp_path / "test.db"))
         device = pairing.enroll()
         key = pairing._digest(device)
         changes = []

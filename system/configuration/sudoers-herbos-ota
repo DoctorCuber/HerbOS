@@ -1,0 +1,2 @@
+# Allow low-privilege herbos-ota account to invoke ONLY the verified atomic OTA applier
+herbos-ota ALL=(root) NOPASSWD: /usr/local/sbin/herbos-ota-apply *

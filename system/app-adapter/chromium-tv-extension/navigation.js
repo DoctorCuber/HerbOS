@@ -2,7 +2,7 @@
  * One remote focus manager for Chromium. Each app may describe its markup,
  * but only the companion owns a keyboard listener. There is no idle scan.
  */
-globalThis.createRLTVNavigation = function ({ keyboard, home }) {
+globalThis.createHerbOSNavigation = function ({ keyboard, home }) {
   const host = location.hostname;
   const youtube = /(^|\.)youtube\.com$/i.test(host);
   const netflix = /(^|\.)netflix\.com$/i.test(host);
@@ -32,7 +32,7 @@ globalThis.createRLTVNavigation = function ({ keyboard, home }) {
   const dropdown = '.account-drop-down,.notifications-container,.sub-menu,[role=listbox],.dropdown-menu,' + primeMenu;
   const play = '[data-uia=play-button],[data-uia=play],[data-uia=resume-button],a[href*="/watch/"]';
   const text = 'textarea,input:not([type=checkbox],[type=radio],[type=button],[type=submit],[type=range],[type=file],[type=reset],[type=image],[type=hidden])';
-  const excluded = '#rltv-inline-osk,#rltv-sys-vol-hud,[hidden],[inert],[aria-hidden=true],[aria-disabled=true],:disabled';
+  const excluded = '#herbos-inline-osk,#herbos-sys-vol-hud,[hidden],[inert],[aria-hidden=true],[aria-disabled=true],:disabled';
   const layers = [
     'dialog[open],[role=dialog],[role=alertdialog],[aria-modal=true],[role=menu]',
     netflix && '.previewModal--wrapper:not(.mini-modal),.nf-modal-body,[data-uia="modal-content-wrapper"],' + dropdown,
@@ -68,7 +68,7 @@ globalThis.createRLTVNavigation = function ({ keyboard, home }) {
   };
   const directions = { ArrowUp:[0,-1], ArrowDown:[0,1], ArrowLeft:[-1,0], ArrowRight:[1,0] };
   const backKeys = new Set(["Escape","GoBack","BrowserBack","Backspace"]);
-  const focusClass = "rltv-spatial-focus";
+  const focusClass = "herbos-spatial-focus";
   let current = null, last = null, scope = document, index = null;
   let page = location.href, pending = null, pageTimer = 0;
   let sideOrigin = null, restoring = 0, headerOrigin = null;
@@ -111,7 +111,7 @@ globalThis.createRLTVNavigation = function ({ keyboard, home }) {
   }
 
   function visibleEditor(el) {
-    if (document.getElementById("rltv-standby") || !usable(el) || !onScreen(el) || fieldClipped(el) || el.readOnly ||
+    if (document.getElementById("herbos-standby") || !usable(el) || !onScreen(el) || fieldClipped(el) || el.readOnly ||
         el.checkVisibility?.({opacityProperty:true}) === false) return false;
     const layer = activeLayer();
     // A combobox can own its suggestions without being inside the listbox.
@@ -123,7 +123,7 @@ globalThis.createRLTVNavigation = function ({ keyboard, home }) {
   // but only the selected search box may acquire focus on the phone's behalf.
   let interaction = 0;
   async function focusPhoneSearch() {
-    if (nativePage() || document.hidden || !document.hasFocus() || document.getElementById("rltv-standby")) return null;
+    if (nativePage() || document.hidden || !document.hasFocus() || document.getElementById("herbos-standby")) return null;
     const start = location.href;
     const generation = interaction;
     const trigger = current;
@@ -193,7 +193,7 @@ globalThis.createRLTVNavigation = function ({ keyboard, home }) {
         !nativePage() && !document.fullscreenElement) current.classList.add(focusClass);
     for (const m of records) {
       const el = m.target;
-      if (el.closest?.("#rltv-inline-osk,#rltv-sys-vol-hud,#rltv-software-dimmer")) continue;
+      if (el.closest?.("#herbos-inline-osk,#herbos-sys-vol-hud,#herbos-software-dimmer")) continue;
       if (m.type === "childList" && ![...m.addedNodes, ...m.removedNodes].some(n => n.nodeType === 1)) continue;
       if (m.attributeName === "class") {
         const clean = s => (s || "").split(/\s+/).filter(c => c && c !== focusClass).join(" ");
@@ -234,7 +234,7 @@ globalThis.createRLTVNavigation = function ({ keyboard, home }) {
     const item = last;
     if (railFrame || !catalog || !item?.rail || !item.tile || paging ||
         (event.type === "scroll" && (!(event.target instanceof Element) || !item.rail.contains(event.target))) ||
-        !document.documentElement.classList.contains("rltv-remote")) return;
+        !document.documentElement.classList.contains("herbos-remote")) return;
     railFrame = requestAnimationFrame(() => {
       railFrame = 0;
       if (item !== last || !current?.isConnected || document.hidden || nativePage() || paging) return;
@@ -252,7 +252,7 @@ globalThis.createRLTVNavigation = function ({ keyboard, home }) {
   document.addEventListener("fullscreenchange", () => { clear(); invalidate(); }, {signal});
   window.addEventListener("popstate", () => { invalidate(); clearTimeout(pageTimer); pageTimer = setTimeout(restore, 90); }, {signal});
   window.addEventListener("mousemove", e => {
-    if (e.isTrusted && (e.movementX || e.movementY)) document.documentElement.classList.remove("rltv-remote");
+    if (e.isTrusted && (e.movementX || e.movementY)) document.documentElement.classList.remove("herbos-remote");
   }, {passive:true,signal});
 
   function primaryControl(tile) {
@@ -359,7 +359,7 @@ globalThis.createRLTVNavigation = function ({ keyboard, home }) {
     current = el;
     last = item;
     page = location.href;
-    if (catalog) document.documentElement.classList.add("rltv-remote");
+    if (catalog) document.documentElement.classList.add("herbos-remote");
     el.classList.add(focusClass);
     // Focusing a text field opens the keyboard. Only OK may do that.
     if (!el.matches(text)) el.focus({preventScroll:true});
@@ -468,7 +468,7 @@ globalThis.createRLTVNavigation = function ({ keyboard, home }) {
 
   function restore() {
     if (nativePage() || document.hidden || document.fullscreenElement) { suspend(); return; }
-    if (!openingSearch && document.querySelector("#rltv-inline-osk.visible")) return;
+    if (!openingSearch && document.querySelector("#herbos-inline-osk.visible")) return;
     invalidate();
     const data = collect();
     if (waitingForStart && !ready(data)) return;
@@ -972,7 +972,7 @@ globalThis.createRLTVNavigation = function ({ keyboard, home }) {
       pending = null;
     }
     if (backKeys.has(key)) return e.repeat || back();
-    if (!document.documentElement.classList.contains("rltv-remote")) document.documentElement.classList.add("rltv-remote");
+    if (!document.documentElement.classList.contains("herbos-remote")) document.documentElement.classList.add("herbos-remote");
     if (key === "Enter") {
       if (!e.repeat) activate();
     } else if (e.repeat) {
@@ -993,7 +993,7 @@ globalThis.createRLTVNavigation = function ({ keyboard, home }) {
   }
 
   if (catalog || music || google) pageTimer = setTimeout(() => {
-    if (!current && !nativePage() && !document.hidden && !document.querySelector("#rltv-inline-osk.visible")) {
+    if (!current && !nativePage() && !document.hidden && !document.querySelector("#herbos-inline-osk.visible")) {
       const data = collect();
       if (ready(data) || google) {
         scope = data.root;
@@ -1021,7 +1021,7 @@ globalThis.createRLTVNavigation = function ({ keyboard, home }) {
     if (pending) cancelAnimationFrame(pending.id);
     pending = null;
     clear();
-    document.documentElement.classList.remove("rltv-remote");
+    document.documentElement.classList.remove("herbos-remote");
   }
 
   function destroy() {

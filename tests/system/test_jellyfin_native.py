@@ -36,14 +36,14 @@ def test_native_startup(tmp_path, monkeypatch, forced, device):
     assert env["QT_QPA_PLATFORM"] == "wayland"
     assert env["WAYLAND_DISPLAY"] == "wayland-test"
     assert env["QSG_RENDER_LOOP"] == ("basic" if software else "threaded")
-    assert env["RLTV_VIDEO_RENDERER"] == ("software" if software else "gpu")
+    assert env["HERBOS_VIDEO_RENDERER"] == ("software" if software else "gpu")
     assert env["LIBVA_DRIVERS_PATH"].split(":") == [
         "/usr/lib/x86_64-linux-gnu/dri", str(APP / "player/lib/x86_64-linux-gnu/dri")]
     assert Path(env["QTWEBENGINEPROCESS_PATH"]).is_relative_to(APP / "player")
-    assert Path(env["HOME"]) == tmp_path / ".local/share/rltv/jellyfin-desktop"
+    assert Path(env["HOME"]) == tmp_path / ".local/share/herbos/jellyfin-desktop"
     assert Path(env["HOME"]).stat().st_mode & 0o777 == 0o700
     data = Path(env["XDG_DATA_HOME"]) / "jellyfinmediaplayer"
-    assert (data / "scripts/rltv-prepare-video.lua").resolve() == APP / "prepare-video.lua"
+    assert (data / "scripts/herbos-prepare-video.lua").resolve() == APP / "prepare-video.lua"
     settings = data / "jellyfinmediaplayer.conf"
     settings.write_text("local preferences")
     monkeypatch.setenv("LIBVA_DRIVERS_PATH", "/opt/custom")
@@ -52,13 +52,13 @@ def test_native_startup(tmp_path, monkeypatch, forced, device):
     assert calls[-1][2]["LIBVA_DRIVERS_PATH"] == "/opt/custom"
     assert calls[-1][2]["QSG_RENDER_LOOP"] == "basic"
     assert settings.read_text() == "local preferences"
-    assert not (tmp_path / ".local/share/rltv/jellyfin").exists()
+    assert not (tmp_path / ".local/share/herbos/jellyfin").exists()
     assert not (tmp_path / ".kodi").exists()
 
 
 def test_launcher_uses_native_route():
-    launch = (ROOT / "system/scripts/rltv-launch-app").read_text()
-    assert 'jellyfin) exec python3 "${RLTV_ROOT}/system/jellyfin/boot.py"' in launch
+    launch = (ROOT / "system/scripts/herbos-launch-app").read_text()
+    assert 'jellyfin) exec python3 "${HERBOS_ROOT}/system/jellyfin/boot.py"' in launch
     assert "127.0.0.1:8096" not in launch
 
 

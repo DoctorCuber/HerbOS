@@ -22,7 +22,7 @@ coverage/
 # Deployment state and local secrets. The public OTA verification keys are tracked.
 /ota-server/data/
 /ota-server/keys/*
-!/ota-server/keys/rltv-ota-signing.pub
+!/ota-server/keys/herbos-ota-signing.pub
 *.key
 *.pem
 *.p12

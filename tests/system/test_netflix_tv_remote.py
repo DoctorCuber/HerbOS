@@ -20,11 +20,11 @@ def test_netflix_tv_extension_manifest_assets_and_native_watch_player():
 
     cs_js = (EXT_DIR / "content_script.js").read_text(encoding="utf-8")
     assert cs_js.count('window.addEventListener("keydown"') == 1
-    assert "__RLTV_OSK__" in cs_js and "OSK_LAYOUTS" in cs_js
+    assert "__HERBOS_OSK__" in cs_js and "OSK_LAYOUTS" in cs_js
 
-    launch_sh = (REPO_ROOT / "system" / "scripts" / "rltv-launch-app").read_text(encoding="utf-8")
+    launch_sh = (REPO_ROOT / "system" / "scripts" / "herbos-launch-app").read_text(encoding="utf-8")
     assert "https://www.netflix.com/browse" in launch_sh
     assert "VaapiIgnoreDriverChecks" not in launch_sh
 
-    input_py = (REPO_ROOT / "system" / "input-manager" / "rltv_input_daemon.py").read_text(encoding="utf-8")
+    input_py = (REPO_ROOT / "system" / "input-manager" / "herbos_input_daemon.py").read_text(encoding="utf-8")
     assert "KEY_SUBTITLE" in input_py and "KEY_AUDIO" in input_py

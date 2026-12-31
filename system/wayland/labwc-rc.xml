@@ -8,13 +8,13 @@
   <keyboard>
     <default />
     <keybind key="F1">
-      <action name="Execute" command="/usr/local/bin/rltv-input-daemon --simulate KEY_HOME" />
+      <action name="Execute" command="/usr/local/bin/herbos-input-daemon --simulate KEY_HOME" />
     </keybind>
     <keybind key="XF86HomePage">
-      <action name="Execute" command="/usr/local/bin/rltv-input-daemon --simulate KEY_HOME" />
+      <action name="Execute" command="/usr/local/bin/herbos-input-daemon --simulate KEY_HOME" />
     </keybind>
     <keybind key="F2">
-      <action name="Execute" command="/usr/local/bin/rltv-input-daemon --simulate KEY_MENU" />
+      <action name="Execute" command="/usr/local/bin/herbos-input-daemon --simulate KEY_MENU" />
     </keybind>
     <keybind key="XF86AudioRaiseVolume">
       <action name="Execute" command="wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+" />
@@ -36,7 +36,7 @@
     <windowRule identifier="kodi*" serverDecoration="no">
       <action name="Fullscreen" />
     </windowRule>
-    <windowRule title="*RL TV System On-Screen Keyboard*" serverDecoration="no">
+    <windowRule title="*HerbOS On-Screen Keyboard*" serverDecoration="no">
       <action name="ToggleAlwaysOnTop" />
     </windowRule>
   </windowRules>

@@ -771,7 +771,7 @@ export const V11SettingsPanels: React.FC<V11PanelSharedProps & { panel: string }
       </div>
       <div className={`p-4 rounded-2xl border text-xs flex items-center gap-2 ${tileBg}`}>
         <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-        <span>All streaming profiles use isolated directories under <span className="font-mono">/home/rltv/.config/rltv-profiles/</span> with clean SIGINT shutdown flushing.</span>
+        <span>All streaming profiles use isolated directories under <span className="font-mono">/home/herbos/.config/herbos-profiles/</span> with clean SIGINT shutdown flushing.</span>
       </div>
     </div>
   );

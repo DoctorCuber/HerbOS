@@ -1,0 +1,18 @@
+[Unit]
+Description=HerbOS Universal Application Adapter & Unified Backend Service
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/herbos
+Environment=HERBOS_PORT=8765
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /opt/herbos/system/app-adapter/herbos_app_manager.py
+Restart=always
+RestartSec=1
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

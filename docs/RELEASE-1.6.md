@@ -1,4 +1,4 @@
-# RLTV OS 1.6 Stable
+# HerbOS 1.6 Stable
 
 ## What’s new since 1.5
 
@@ -26,4 +26,4 @@ Mirroring requires devices on the same network. Protected video may be restricte
 - ISO (1,163,765,760 bytes) `72947ce5b025337c2e4a0bd046be0fb98a68050547c356dc6cd9f88c944e0caa`
 - OTA (109,529,797 bytes) `d55382dafb19d752124861f0c4bf8fa025c019028eba96d33eb2e3becb8041a9`
 
-[RLTV OS](https://rltv.rishabhslab.in/) · [Source](https://github.com/Rishabhbhasintopic/rltv-os/tree/v1.6.0) · [Rishabh’s Lab on YouTube](https://www.youtube.com/@RishabhsLab)
+[HerbOS](https://rltv.rishabhslab.in/) · [Source](https://github.com/Rishabhbhasintopic/rltv-os/tree/v1.6.0) · [Rishabh’s Lab on YouTube](https://www.youtube.com/@RishabhsLab)

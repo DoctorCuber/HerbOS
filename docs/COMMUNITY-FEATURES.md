@@ -25,7 +25,7 @@ data is unavailable. Choose the city in Home Screen Sections & Weather.
 Open **Search → Watchlist**. Use the on-screen keyboard to enter a title and
 optional notes, choose a provider, and add it. Filter by Up next, Watched or
 All. Opening a title launches its linked provider with the title as a search
-term where the provider supports it. Watchlist storage requires the RLTV
+term where the provider supports it. Watchlist storage requires the HerbOS
 backend.
 
 ## TV sleep timer

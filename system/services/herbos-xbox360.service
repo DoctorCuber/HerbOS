@@ -1,0 +1,21 @@
+[Unit]
+Description=HerbOS Xbox 360 Controller Mapper
+After=systemd-udevd.service herbos-backend.service
+Wants=herbos-backend.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/herbos
+Environment=PYTHONUNBUFFERED=1
+ExecStartPre=-/sbin/modprobe xpad
+ExecStartPre=-/sbin/modprobe joydev
+ExecStartPre=-/sbin/modprobe uinput
+ExecStart=/usr/bin/python3 /opt/herbos/system/input-manager/herbos_xbox360_mapper.py
+Restart=always
+RestartSec=2
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
