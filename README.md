@@ -65,15 +65,7 @@ weather, watchlist, display preferences and the TV sleep timer.
 
 </details>
 
-## Support RLTV
 
-I build and maintain RLTV on my own. It’s free and open source, with no subscription or license key. If RLTV gave an old PC a second life, you can chip in with any amount via UPI.
-
-<p align="center">
-  <a href="https://rltv.rishabhslab.in/#support"><img src="docs/rltv-upi.png" width="196" height="196" alt="Scan to support RLTV via UPI"></a><br>
-  <strong>UPI ID</strong> &nbsp;<code>rishabhbhasin7777@okicici</code><br>
-  <a href="https://rltv.rishabhslab.in/#support">Open on your phone or copy the UPI ID →</a>
-</p>
 
 ## Follow a button press
 
