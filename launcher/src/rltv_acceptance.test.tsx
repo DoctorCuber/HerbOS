@@ -3,6 +3,7 @@ import { render, screen, fireEvent, act } from "@testing-library/react";
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { App } from "./App";
 import { SpatialNavigationEngine } from "./navigation/NavigationEngine";
+import { INITIAL_APPS } from "./services/appCatalog";
 import { systemBridge } from "./services/systemBridge";
 
 function pressRemoteKey(code: string, key?: string) {
@@ -550,11 +551,11 @@ describe("RL TV OS — Minimal UI, Dark Mode, System Volume HUD (0-100%), Audio 
     expect(screen.getByTestId("home-app-youtube")).toBeInTheDocument();
   });
 
-  it("16. Offers eleven TV apps directly and keeps diagnostics free of runtime controls", () => {
+  it("16. Offers every catalog TV app directly and keeps diagnostics free of runtime controls", () => {
     render(<App />);
     fireEvent.click(screen.getByTestId("nav-tab-settings"));
     fireEvent.click(screen.getByTestId("settings-cat-applications"));
-    expect(screen.getAllByTestId(/^manage-open-/)).toHaveLength(11);
+    expect(screen.getAllByTestId(/^manage-open-/)).toHaveLength(INITIAL_APPS.length);
     expect(screen.getByTestId("manage-open-mirror")).toHaveAccessibleName("Open Screen Mirroring");
     expect(screen.getByTestId("manage-open-youtube")).toHaveAccessibleName("Open YouTube");
     expect(screen.getByTestId("manage-open-kodi")).toBeInTheDocument();

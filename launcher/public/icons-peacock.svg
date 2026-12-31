@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <rect width="240" height="240" rx="54" fill="#050508"/>
+  <circle cx="120" cy="92" r="10" fill="#fbbf24"/>
+  <circle cx="96" cy="104" r="9" fill="#f97316"/>
+  <circle cx="144" cy="104" r="9" fill="#22c55e"/>
+  <circle cx="80" cy="124" r="8" fill="#ef4444"/>
+  <circle cx="160" cy="124" r="8" fill="#3b82f6"/>
+  <circle cx="100" cy="128" r="8" fill="#a855f7"/>
+  <circle cx="140" cy="128" r="8" fill="#06b6d4"/>
+  <text x="120" y="176" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="28" font-weight="800" fill="#ffffff" letter-spacing="1">peacock</text>
+</svg>

@@ -54,6 +54,11 @@ SEARCH_TARGETS = {
     "youtube": "https://www.youtube.com/tv#/search?q=",
     "primevideo": "https://www.primevideo.com/search?phrase=",
     "netflix": "https://www.netflix.com/search?q=",
+    "disneyplus": "https://www.disneyplus.com/search?q=",
+    "hulu": "https://www.hulu.com/search?q=",
+    "peacock": "https://www.peacocktv.com/search?q=",
+    "hbomax": "https://play.max.com/search?q=",
+    "espn": "https://www.espn.com/search/_/q/",
     "browser": "https://www.google.com/search?q=",
 }
 
@@ -106,6 +111,31 @@ APP_REGISTRY: Dict[str, Dict[str, str]] = {
         "name": "Prime Video",
         "mode": "MODE_3_COMPATIBILITY",
         "url": "https://www.primevideo.com"
+    },
+    "espn": {
+        "name": "ESPN",
+        "mode": "MODE_3_COMPATIBILITY",
+        "url": "https://www.espn.com/watch/"
+    },
+    "disneyplus": {
+        "name": "Disney+",
+        "mode": "MODE_3_COMPATIBILITY",
+        "url": "https://www.disneyplus.com/"
+    },
+    "hbomax": {
+        "name": "HBO Max",
+        "mode": "MODE_3_COMPATIBILITY",
+        "url": "https://www.max.com/"
+    },
+    "hulu": {
+        "name": "Hulu",
+        "mode": "MODE_3_COMPATIBILITY",
+        "url": "https://www.hulu.com/"
+    },
+    "peacock": {
+        "name": "Peacock",
+        "mode": "MODE_3_COMPATIBILITY",
+        "url": "https://www.peacocktv.com/"
     },
     "spotify": {
         "name": "Spotify",

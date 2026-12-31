@@ -28,8 +28,8 @@ class TVInput:
         "PLAY_PAUSE": "PLAYPAUSE", "NEXT_TRACK": "NEXTSONG", "PREV_TRACK": "PREVIOUSSONG",
         "REWIND": "REWIND", "FAST_FORWARD": "FASTFORWARD",
     }
-    WEB_APPS = frozenset({"youtube", "netflix", "prime-video", "primevideo", "jiohotstar",
-                          "spotify", "plex", "sonyliv", "browser"})
+    WEB_APPS = frozenset({"youtube", "netflix", "prime-video", "primevideo", "espn", "disneyplus",
+                          "hbomax", "hulu", "peacock", "jiohotstar", "spotify", "plex", "sonyliv", "browser"})
     PLAYERS = frozenset({"kodi", "native:kodi", "jellyfin"})
 
     def __init__(self, manager):
