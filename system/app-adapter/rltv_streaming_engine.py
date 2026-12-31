@@ -481,6 +481,20 @@ class StreamingEngine:
             "message": f"Cleared temporary cache for {meta['name']} ({freed // 1024} KB freed; account login preserved)",
         }
 
+    def get_widevine_status(self) -> Dict[str, Any]:
+        return detect_widevine_cdm()
+
+    def install_widevine(self) -> Dict[str, Any]:
+        from rltv_widevine import install_widevine_from_chrome
+
+        result = install_widevine_from_chrome()
+        status = detect_widevine_cdm()
+        result["widevine"] = status
+        if result.get("ok") and not status.get("available"):
+            result["ok"] = False
+            result["message"] = "Widevine files were copied but the CDM library was not detected."
+        return result
+
     def run_service_diagnostics(self, service: str, lan_ip: str = "", port: int = 8765) -> Dict[str, Any]:
         slug = "prime-video" if service == "primevideo" else service
         app_id = "primevideo" if slug == "prime-video" else slug

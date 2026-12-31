@@ -294,6 +294,29 @@ export const v11Bridge = {
     ),
   getStreamingDiagnostics: (service: string) =>
     reqJson<Record<string, any> | null>(`/api/streaming/diagnostics/${encodeURIComponent(service)}`, undefined, null),
+  getWidevineStatus: () =>
+    reqJson<Record<string, any> | null>("/api/streaming/widevine", undefined, null),
+  installWidevine: async (): Promise<{ ok: boolean; message: string; widevine?: Record<string, any> }> => {
+    if (typeof fetch === "undefined" || isJsdom()) {
+      return { ok: false, message: "Widevine install is available on the TV." };
+    }
+    try {
+      const res = await fetch(`${BASE}/api/streaming/widevine/install`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: "{}",
+        signal: AbortSignal.timeout(180000)
+      });
+      const body = (await res.json()) as { ok?: boolean; message?: string; widevine?: Record<string, any> };
+      return {
+        ok: Boolean(body?.ok),
+        message: body?.message || (res.ok ? "Widevine installed." : "Could not install Widevine."),
+        widevine: body?.widevine
+      };
+    } catch {
+      return { ok: false, message: "Could not install Widevine. Check the TV network and try again." };
+    }
+  },
   updateConnectivityConfig: (patch: { tvDisplayName?: string; rotatePin?: boolean }) =>
     reqJson<Record<string, any>>(
       "/api/connectivity/config",

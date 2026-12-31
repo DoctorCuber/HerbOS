@@ -551,6 +551,17 @@ describe("RL TV OS — Minimal UI, Dark Mode, System Volume HUD (0-100%), Audio 
     expect(screen.getByTestId("home-app-youtube")).toBeInTheDocument();
   });
 
+  it("shows Widevine status and the Chrome install action in Settings -> Streaming", async () => {
+    render(<App />);
+    await act(async () => { await new Promise((r) => setTimeout(r, 60)); });
+    fireEvent.click(screen.getByTestId("nav-tab-settings"));
+    fireEvent.click(screen.getByTestId("settings-cat-streaming"));
+    expect(screen.getByTestId("settings-panel-streaming")).toBeInTheDocument();
+    expect(screen.getByTestId("widevine-setup-card")).toBeInTheDocument();
+    expect(screen.getByTestId("widevine-status")).toHaveTextContent("Not detected");
+    expect(screen.getByTestId("widevine-install-btn")).toHaveTextContent("Install Widevine");
+  });
+
   it("16. Offers every catalog TV app directly and keeps diagnostics free of runtime controls", () => {
     render(<App />);
     fireEvent.click(screen.getByTestId("nav-tab-settings"));

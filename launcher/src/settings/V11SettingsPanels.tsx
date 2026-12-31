@@ -79,6 +79,7 @@ export const V11SettingsPanels: React.FC<V11PanelSharedProps & { panel: string }
   const [haEntities, setHaEntities] = useState<SmartHomeEntity[]>([]);
   const [haFeedback, setHaFeedback] = useState("");
 
+  const [widevineBusy, setWidevineBusy] = useState(false);
   const [resetPending, setResetPending] = useState(false);
   useEffect(() => {
     if (!resetPending) return;
@@ -250,6 +251,39 @@ export const V11SettingsPanels: React.FC<V11PanelSharedProps & { panel: string }
               </button>
             ))}
           </div>
+        </div>
+
+        <div data-testid="widevine-setup-card" className={`p-5 rounded-2xl border space-y-3 ${tileBg}`}>
+          <div className="font-bold text-base">Widevine for protected playback</div>
+          <p className={`text-xs ${subCls}`}>
+            This ISO does not include Google's Widevine module. Install it from the official Chrome package.
+            Only WidevineCdm is copied into Chromium; Chrome itself is not installed.
+          </p>
+          <div className="text-xs">
+            Widevine CDM: <strong data-testid="widevine-status">{streamDiag?.widevine?.available ? "Installed" : "Not detected"}</strong>
+            {streamDiag?.widevine?.path ? <span className={`ml-2 font-mono ${subCls}`}>{streamDiag.widevine.path}</span> : null}
+          </div>
+          <p className={`text-xs ${subCls}`}>
+            {streamDiag?.widevine?.securityLevelNote || "Linux Chromium typically operates at Widevine L3. Some services may limit browser quality."}
+          </p>
+          <button
+            type="button"
+            data-testid="widevine-install-btn"
+            data-focus-id="widevine-install-btn"
+            disabled={widevineBusy}
+            onClick={async () => {
+              setWidevineBusy(true);
+              onToast(streamDiag?.widevine?.available ? "Updating Widevine from Google Chrome…" : "Downloading Widevine from Google Chrome…");
+              const res = await v11Bridge.installWidevine();
+              onToast(res.message);
+              const diag = await v11Bridge.getStreamingDiagnostics(streamSvc);
+              if (diag) setStreamDiag(diag);
+              setWidevineBusy(false);
+            }}
+            className={`px-4 py-2 rounded-xl text-xs font-bold ${activePill}`}
+          >
+            {widevineBusy ? "Installing Widevine…" : streamDiag?.widevine?.available ? "Reinstall Widevine" : "Install Widevine"}
+          </button>
         </div>
 
         <div className={`p-5 rounded-2xl border space-y-4 ${tileBg}`}>

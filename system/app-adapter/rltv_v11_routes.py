@@ -336,6 +336,13 @@ def register_v11_subsystems(app: web.Application, manager: Any, app_registry: Di
         port = int(os.environ.get("RLTV_PORT", "8765"))
         return web.json_response(await asyncio.to_thread(streaming.run_service_diagnostics, svc, lan_ip=str(tel.get("ipAddress", "")), port=port))
 
+    async def handle_widevine_status(request: web.Request) -> web.Response:
+        return web.json_response(await asyncio.to_thread(streaming.get_widevine_status))
+
+    async def handle_widevine_install(request: web.Request) -> web.Response:
+        result = await asyncio.to_thread(streaming.install_widevine)
+        return web.json_response(result, status=200 if result.get("ok") else 500)
+
     async def handle_connectivity_config(request: web.Request) -> web.Response:
         body = await request.json()
         if "tvDisplayName" in body:
@@ -714,6 +721,8 @@ def register_v11_subsystems(app: web.Application, manager: Any, app_registry: Di
     app.router.add_post("/api/apps/{appId}/config", handle_app_config)
     app.router.add_post("/api/apps/{appId}/clear-cache", handle_app_clear_cache)
     app.router.add_get("/api/streaming/diagnostics/{service}", handle_streaming_diag)
+    app.router.add_get("/api/streaming/widevine", handle_widevine_status)
+    app.router.add_post("/api/streaming/widevine/install", handle_widevine_install)
     app.router.add_post("/api/connectivity/config", handle_connectivity_config)
 
     app.router.add_get("/api/websites", handle_websites_list)
