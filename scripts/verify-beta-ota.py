@@ -77,6 +77,10 @@ def run(base: Path, previous: str, tmp: Path):
     assert (tv / "opt/rltv/launcher/dist/index.html").read_bytes() == (ROOT / "launcher/dist/index.html").read_bytes()
     assert (tv / "etc/chromium/policies/recommended/rltv-browser.json").read_bytes() == (
         ROOT / "system/configuration/rltv-browser.json").read_bytes()
+    assert (tv / "etc/brave/policies/recommended/rltv-browser.json").read_bytes() == (
+        ROOT / "system/configuration/rltv-browser.json").read_bytes()
+    assert (tv / "etc/brave/policies/managed/rltv-brave.json").read_bytes() == (
+        ROOT / "system/configuration/rltv-brave.json").read_bytes()
     player = tv / "opt/rltv/system/jellyfin/player"
     mirror = tv / "opt/rltv/system/mirror"
     assert os.access(mirror / "runtime/uxplay", os.X_OK)

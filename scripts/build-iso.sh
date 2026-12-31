@@ -64,6 +64,20 @@ prepare_debian13_chroot() {
         run_root "/usr/sbin/debootstrap --arch=amd64 trixie ${CHROOT_DIR} http://deb.debian.org/debian"
     fi
 
+    log "Installing Debian packages from installer/package-lists/rltv.list.chroot..."
+    mapfile -t ISO_PACKAGES < <(grep -vE '^(#|$)' "${ROOT_DIR}/installer/package-lists/rltv.list.chroot" | grep -v '^brave-browser$')
+    run_root "mkdir -p ${CHROOT_DIR}/proc ${CHROOT_DIR}/sys ${CHROOT_DIR}/dev ${CHROOT_DIR}/dev/pts"
+    run_root "mountpoint -q ${CHROOT_DIR}/proc || mount --bind /proc ${CHROOT_DIR}/proc"
+    run_root "mountpoint -q ${CHROOT_DIR}/sys || mount --bind /sys ${CHROOT_DIR}/sys"
+    run_root "mountpoint -q ${CHROOT_DIR}/dev || mount --bind /dev ${CHROOT_DIR}/dev"
+    run_root "mountpoint -q ${CHROOT_DIR}/dev/pts || mount --bind /dev/pts ${CHROOT_DIR}/dev/pts"
+    run_root "cp -L /etc/resolv.conf ${CHROOT_DIR}/etc/resolv.conf"
+    run_root "chroot ${CHROOT_DIR} /usr/bin/env DEBIAN_FRONTEND=noninteractive apt-get update -y"
+    run_root "chroot ${CHROOT_DIR} /usr/bin/env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates curl ${ISO_PACKAGES[*]}"
+    log "Installing Brave Browser into the ISO chroot..."
+    run_root "${ROOT_DIR}/scripts/install-brave.sh --root ${CHROOT_DIR}"
+    run_root "umount ${CHROOT_DIR}/dev/pts ${CHROOT_DIR}/dev ${CHROOT_DIR}/sys ${CHROOT_DIR}/proc || true"
+
     log "Step 3/5: Injecting RL TV OS system services, launcher, Calamares installer, and branding into chroot..."
     "${ROOT_DIR}/scripts/configure-system.sh" "${DIST_DIR}/staging-rootfs"
 

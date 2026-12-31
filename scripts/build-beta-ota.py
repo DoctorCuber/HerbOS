@@ -78,6 +78,13 @@ def payload():
     # Use Chromium's recommended defaults to respect explicit user choices.
     browser = ROOT / "system/configuration/rltv-browser.json"
     yield browser, f"etc/chromium/policies/recommended/{browser.name}", 0o644
+    yield browser, f"etc/brave/policies/recommended/{browser.name}", 0o644
+    brave = ROOT / "system/configuration/rltv-brave.json"
+    yield brave, f"etc/brave/policies/managed/{brave.name}", 0o644
+    yield ROOT / "installer/archives/brave-browser-archive-keyring.gpg", "usr/share/keyrings/brave-browser-archive-keyring.gpg", 0o644
+    yield ROOT / "installer/archives/brave-browser.sources", "etc/apt/sources.list.d/brave-browser-release.sources", 0o644
+    labwc = ROOT / "system/wayland/labwc-rc.xml"
+    yield labwc, "etc/skel/.config/labwc/rc.xml", 0o644
     yield ROOT / "system/wayland/rltv-session.sh", "opt/rltv/system/wayland/rltv-session.sh", 0o755
     xbox_unit = ROOT / "system/services/rltv-xbox360.service"
     yield xbox_unit, "etc/systemd/system/rltv-xbox360.service", 0o644

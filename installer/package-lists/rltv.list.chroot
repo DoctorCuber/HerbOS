@@ -16,6 +16,7 @@ wvkbd
 wlr-randr
 wl-clipboard
 chromium
+brave-browser
 kodi
 ffmpeg
 gstreamer1.0-plugins-base
@@ -37,4 +38,5 @@ grub-efi-amd64-bin
 plymouth
 plymouth-themes
 curl
+ca-certificates
 jq

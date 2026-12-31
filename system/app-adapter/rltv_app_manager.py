@@ -1138,6 +1138,8 @@ class UniversalAppAdapterManager:
                 subprocess.run([str(flusher), "--all"], check=False, timeout=14)
             else:
                 subprocess.run(["pkill", "-TERM", "chromium"], check=False, timeout=2)
+                subprocess.run(["pkill", "-TERM", "-x", "brave"], check=False, timeout=2)
+                subprocess.run(["pkill", "-TERM", "-f", "brave-browser"], check=False, timeout=2)
                 time.sleep(2.0)
                 subprocess.run(["sync"], check=False, timeout=3)
         except Exception:

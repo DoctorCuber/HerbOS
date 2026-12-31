@@ -1,0 +1,17 @@
+{
+  "ForceEphemeralProfiles": false,
+  "ClearBrowsingDataOnExitList": [],
+  "DefaultCookiesSetting": 1,
+  "IncognitoModeAvailability": 1,
+  "BrowserGuestModeEnabled": false,
+  "DefaultProtectedMediaIdentifierSetting": 1,
+  "DefaultSearchProviderEnabled": true,
+  "DefaultSearchProviderName": "Google",
+  "DefaultSearchProviderKeyword": "google.com",
+  "DefaultSearchProviderSearchURL": "https://www.google.com/search?q={searchTerms}",
+  "HomepageLocation": "https://www.google.com/",
+  "BraveRewardsDisabled": true,
+  "BraveWalletDisabled": true,
+  "BraveVPNDisabled": true,
+  "TorDisabled": true
+}

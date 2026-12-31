@@ -36,7 +36,7 @@ check_runaway_chromium() {
                 kill -INT "${pid}" 2>/dev/null || true
             fi
         fi
-    done < <(ps -eo pid=,rss=,comm= | awk '$3 ~ /chromium/ {print $1, $2, $3}')
+    done < <(ps -eo pid=,rss=,comm= | awk '$3 ~ /chromium|brave/ {print $1, $2, $3}')
 }
 
 check_network() {

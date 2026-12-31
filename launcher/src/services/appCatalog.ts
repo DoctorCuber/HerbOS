@@ -203,7 +203,7 @@ export const INITIAL_APPS: UniversalAppManifest[] = [
     name: "Browser",
     categoryKicker: "WEB",
     typeLabel: "Web app",
-    description: "Search Google, open tabs and browse the web with your remote.",
+    description: "Search Google, open tabs and browse the web in Brave with your remote.",
     icon: "/icons-browser.svg",
     ambientFrom: "rgba(59, 130, 246, 0.15)",
     ambientTo: "rgba(219, 234, 254, 0.28)",

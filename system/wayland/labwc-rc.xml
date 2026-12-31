@@ -30,6 +30,9 @@
     <windowRule identifier="chromium*" serverDecoration="no">
       <action name="Maximize" />
     </windowRule>
+    <windowRule identifier="brave*" serverDecoration="no">
+      <action name="Maximize" />
+    </windowRule>
     <windowRule identifier="kodi*" serverDecoration="no">
       <action name="Fullscreen" />
     </windowRule>
