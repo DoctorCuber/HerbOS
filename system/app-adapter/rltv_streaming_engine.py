@@ -165,7 +165,7 @@ STREAMING_APPS: Dict[str, Dict[str, Any]] = {
         "fallbackUrl": "https://www.google.com/",
         "compatibilityProfiles": ["desktop_linux", "auto"],
         "requiresWidevine": False,
-        "notes": "General TV web browser with D-pad & pointer emulation.",
+        "notes": "General TV web browser in Brave with D-pad and pointer emulation.",
     },
 }
 
@@ -255,7 +255,7 @@ def inspect_chromium_processes(profiles_root: Path) -> Dict[str, Dict[str, Any]]
             if not raw:
                 continue
             text = raw.replace(b"\x00", b" ").decode("utf-8", errors="ignore")
-            if "chromium" not in text and "chrome" not in text:
+            if "chromium" not in text and "chrome" not in text and "brave" not in text:
                 continue
             if f"--user-data-dir={root_str}/" not in text:
                 continue

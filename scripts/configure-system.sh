@@ -75,6 +75,23 @@ OSEOF
     mkdir -p "${TARGET_ROOT}/etc/systemd/logind.conf.d"
     cp -f "${ROOT_DIR}/system/configuration/90-rltv-power-key.conf" "${TARGET_ROOT}/etc/systemd/logind.conf.d/"
 
+    # Chromium keeps the streaming/launcher profiles. Brave is the general Browser app.
+    mkdir -p "${TARGET_ROOT}/etc/chromium/policies/recommended" \
+             "${TARGET_ROOT}/etc/brave/policies/managed" \
+             "${TARGET_ROOT}/etc/brave/policies/recommended" \
+             "${TARGET_ROOT}/usr/share/keyrings" \
+             "${TARGET_ROOT}/etc/apt/sources.list.d"
+    cp -f "${ROOT_DIR}/system/configuration/rltv-browser.json" \
+          "${TARGET_ROOT}/etc/chromium/policies/recommended/rltv-browser.json"
+    cp -f "${ROOT_DIR}/system/configuration/rltv-browser.json" \
+          "${TARGET_ROOT}/etc/brave/policies/recommended/rltv-browser.json"
+    cp -f "${ROOT_DIR}/system/configuration/rltv-brave.json" \
+          "${TARGET_ROOT}/etc/brave/policies/managed/rltv-brave.json"
+    cp -f "${ROOT_DIR}/installer/archives/brave-browser-archive-keyring.gpg" \
+          "${TARGET_ROOT}/usr/share/keyrings/brave-browser-archive-keyring.gpg"
+    cp -f "${ROOT_DIR}/installer/archives/brave-browser.sources" \
+          "${TARGET_ROOT}/etc/apt/sources.list.d/brave-browser-release.sources"
+
     # 3. Install CLI utilities into /usr/local/bin
     cp -f "${ROOT_DIR}/system/scripts/rltv-launch-app" "${TARGET_ROOT}/usr/local/bin/rltv-launch-app"
     cp -f "${ROOT_DIR}/system/scripts/rltv-watchdog.sh" "${TARGET_ROOT}/usr/local/bin/rltv-watchdog"

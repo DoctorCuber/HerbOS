@@ -87,7 +87,7 @@ for entry in os.listdir("/proc"):
         continue
     tokens = text.split()
     exe = os.path.basename(tokens[0])
-    if "chromium" not in exe and "chrome" not in exe:
+    if "chromium" not in exe and "chrome" not in exe and "brave" not in exe:
         continue
     matched = False
     for tok in tokens:

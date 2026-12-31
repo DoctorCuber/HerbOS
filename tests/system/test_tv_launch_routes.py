@@ -138,6 +138,15 @@ def test_tv_boot_and_app_switcher_have_no_package_runtime():
         assert url in launch
         assert app_id in stop
     assert not (REPO_ROOT / "system/services/rltv-waydroid.service").exists()
+    assert 'BROWSER_BIN="/usr/bin/chromium"' in launch
+    assert "/opt/brave.com/brave/brave" in launch
+    assert 'if [ "${PROFILE_SLUG}" = browser ]; then' in launch
+    assert "    browser)" in launch
+    assert "/usr/bin/chromium" in launch
+    assert "brave" in stop
+    packages = (REPO_ROOT / "installer/package-lists/rltv.list.chroot").read_text(encoding="utf-8")
+    assert "chromium" in packages.splitlines()
+    assert "brave-browser" in packages.splitlines()
 
 
 def test_upgrade_cleanup_requires_a_matching_snapshot_and_preserves_user_data(tmp_path):

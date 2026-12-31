@@ -51,6 +51,8 @@ if [[ $r2 = no ]]; then
     rm -f "$root"/{home/rltv,root}/.local/lib/libwidevinecdm.so
 fi
 "$repo/scripts/configure-system.sh" "$build/overlay"
+# The pinned base image ships Chromium. Add Brave for the general Browser app.
+"$repo/scripts/install-brave.sh" --root "$root"
 chown -R root:root "$build/overlay"
 chmod -R a+rX,go-w "$build/overlay"
 chmod 440 "$build/overlay/etc/sudoers.d/rltv-ota"

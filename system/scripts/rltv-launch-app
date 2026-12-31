@@ -150,6 +150,28 @@ fi
 TV_USER_AGENT="Mozilla/5.0 (SMART-TV; Linux; Tizen 6.5) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/5.0 TV Safari/537.36"
 DESKTOP_LINUX_UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36"
 
+# Streaming, launcher and custom web apps stay on Chromium. The general Browser
+# app uses Brave, which accepts the same Chromium flags, extension, and profile.
+BROWSER_BIN="/usr/bin/chromium"
+BROWSER_NAME="Chromium"
+if [ "${PROFILE_SLUG}" = browser ]; then
+    BROWSER_BIN=""
+    # Prefer the Brave ELF binary. /usr/bin/brave-browser is a bash wrapper, and this
+    # launcher execs the binary directly so SIGINT still reaches the browser process.
+    for candidate in /opt/brave.com/brave/brave /usr/lib/brave-browser/brave; do
+        if [ -x "${candidate}" ] && [ ! -d "${candidate}" ]; then
+            BROWSER_BIN="${candidate}"
+            break
+        fi
+    done
+    if [ -z "${BROWSER_BIN}" ]; then
+        log_auth "ERROR: Brave Browser is required for the Browser app"
+        echo "Brave Browser is not installed." >&2
+        exit 1
+    fi
+    BROWSER_NAME="Brave"
+fi
+
 COMMON_CHROMIUM_FLAGS=(
     "--ozone-platform=wayland"
     "--disable-dev-shm-usage"
@@ -181,12 +203,12 @@ if systemd-detect-virt -q 2>/dev/null; then
     COMMON_CHROMIUM_FLAGS+=("--disable-gpu" "--disable-software-rasterizer")
 fi
 
-# Reset SIGINT to SIG_DFL before exec'ing Chromium so background job SIG_IGN never masks clean AttemptUserExit
+# Reset SIGINT to SIG_DFL before exec'ing the browser so background job SIG_IGN never masks clean AttemptUserExit
 exec_chromium_sigdfl() {
-    exec /usr/bin/python3 -c 'import os, signal, sys; signal.signal(signal.SIGINT, signal.SIG_DFL); os.execv(sys.argv[1], sys.argv[1:])' /usr/bin/chromium "$@"
+    exec /usr/bin/python3 -c 'import os, signal, sys; signal.signal(signal.SIGINT, signal.SIG_DFL); os.execv(sys.argv[1], sys.argv[1:])' "${BROWSER_BIN}" "$@"
 }
 
-log_auth "Launching Chromium service=${PROFILE_SLUG} pid=$$ profile=${USER_DATA_DIR}"
+log_auth "Launching ${BROWSER_NAME} service=${PROFILE_SLUG} pid=$$ profile=${USER_DATA_DIR}"
 
 case "${PROFILE_SLUG}" in
     youtube)

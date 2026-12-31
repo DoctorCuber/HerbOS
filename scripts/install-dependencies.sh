@@ -119,8 +119,11 @@ main() {
         log "Package installation completed successfully."
     fi
 
+    log "Installing Brave Browser from the official Brave apt repository..."
+    "${ROOT_DIR}/scripts/install-brave.sh" 2>&1 | tee -a "${LOG_FILE}"
+
     log "Verifying essential commands..."
-    for cmd in node npm python3 mksquashfs xorriso grub-mkrescue chromium kodi labwc cage calamares; do
+    for cmd in node npm python3 mksquashfs xorriso grub-mkrescue chromium brave-browser kodi labwc cage calamares; do
         if command -v "${cmd}" >/dev/null 2>&1; then
             log "  [OK] ${cmd} -> $(command -v "${cmd}")"
         else
