@@ -80,6 +80,7 @@ prepare_debian13_chroot() {
 
     ln -sf /etc/systemd/system/rltv-backend.service "${DIST_DIR}/staging-rootfs/etc/systemd/system/multi-user.target.wants/rltv-backend.service"
     ln -sf /etc/systemd/system/rltv-input.service "${DIST_DIR}/staging-rootfs/etc/systemd/system/multi-user.target.wants/rltv-input.service"
+    ln -sf /etc/systemd/system/rltv-xbox360.service "${DIST_DIR}/staging-rootfs/etc/systemd/system/multi-user.target.wants/rltv-xbox360.service"
     ln -sf /etc/systemd/system/rltv-keyboard.service "${DIST_DIR}/staging-rootfs/etc/systemd/system/multi-user.target.wants/rltv-keyboard.service"
     ln -sf /etc/systemd/system/rltv-watchdog.service "${DIST_DIR}/staging-rootfs/etc/systemd/system/multi-user.target.wants/rltv-watchdog.service"
     ln -sf /etc/systemd/system/rltv-kiosk.service "${DIST_DIR}/staging-rootfs/etc/systemd/system/graphical.target.wants/rltv-kiosk.service"

@@ -479,9 +479,10 @@ export const v11Bridge = {
   getNetworkDiagnostics: () => reqJson<Record<string, any> | null>("/api/network/diagnostics", undefined, null),
   getAvDiagnostics: () => reqJson<Record<string, any> | null>("/api/av/diagnostics", undefined, null),
   getRemoteDevices: () =>
-    reqJson<{ devices: any[]; batteries: any[]; cec?: any }>("/api/remote/devices", undefined, {
+    reqJson<{ devices: any[]; batteries: any[]; pads?: any[]; cec?: any }>("/api/remote/devices", undefined, {
       devices: [],
-      batteries: []
+      batteries: [],
+      pads: []
     }),
   backupDatabase: () =>
     reqJson<{ ok: boolean; backupPath?: string }>("/api/db/backup", { method: "POST", body: "{}" }, { ok: true })

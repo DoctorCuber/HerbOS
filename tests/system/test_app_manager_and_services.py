@@ -36,7 +36,7 @@ def test_universal_app_adapter_lifecycle_and_runaway_prevention():
     assert close_res["ok"] is True
 
 def test_systemd_services_kodi_xml_and_chromium_extension():
-    for svc in ["rltv-backend.service", "rltv-input.service", "rltv-keyboard.service", "rltv-kiosk.service", "rltv-watchdog.service"]:
+    for svc in ["rltv-backend.service", "rltv-input.service", "rltv-keyboard.service", "rltv-xbox360.service", "rltv-kiosk.service", "rltv-watchdog.service"]:
         p = ROOT / "system" / "services" / svc
         assert p.exists(), f"Missing systemd unit {svc}"
         content = p.read_text()

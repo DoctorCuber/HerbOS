@@ -79,6 +79,10 @@ def payload():
     browser = ROOT / "system/configuration/rltv-browser.json"
     yield browser, f"etc/chromium/policies/recommended/{browser.name}", 0o644
     yield ROOT / "system/wayland/rltv-session.sh", "opt/rltv/system/wayland/rltv-session.sh", 0o755
+    xbox_unit = ROOT / "system/services/rltv-xbox360.service"
+    yield xbox_unit, "etc/systemd/system/rltv-xbox360.service", 0o644
+    xbox_rules = ROOT / "system/udev/99-rltv-xbox360.rules"
+    yield xbox_rules, "etc/udev/rules.d/99-rltv-xbox360.rules", 0o644
     migration = ROOT / "scripts/ota-migrations"
     yield migration / "retire_legacy.py", "opt/rltv/system/ota/retire_legacy.py", 0o644
     yield (migration / "retire-legacy.conf",

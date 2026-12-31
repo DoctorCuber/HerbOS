@@ -79,6 +79,7 @@ OSEOF
     cp -f "${ROOT_DIR}/system/scripts/rltv-launch-app" "${TARGET_ROOT}/usr/local/bin/rltv-launch-app"
     cp -f "${ROOT_DIR}/system/scripts/rltv-watchdog.sh" "${TARGET_ROOT}/usr/local/bin/rltv-watchdog"
     ln -sf "/opt/rltv/system/input-manager/rltv_input_daemon.py" "${TARGET_ROOT}/usr/local/bin/rltv-input-daemon"
+    ln -sf "/opt/rltv/system/input-manager/rltv_xbox360_mapper.py" "${TARGET_ROOT}/usr/local/bin/rltv-xbox360-mapper"
     ln -sf "/opt/rltv/system/keyboard-service/rltv_keyboard_daemon.py" "${TARGET_ROOT}/usr/local/bin/rltv-keyboard-daemon"
     ln -sf "/opt/rltv/system/app-adapter/rltv_app_manager.py" "${TARGET_ROOT}/usr/local/bin/rltv-app-manager"
     chmod +x "${TARGET_ROOT}/usr/local/bin/rltv-launch-app" "${TARGET_ROOT}/usr/local/bin/rltv-watchdog"
@@ -91,6 +92,8 @@ OSEOF
     # 5. Install udev rules
     cp -f "${ROOT_DIR}/system/udev/99-rltv-remotes.rules" \
           "${TARGET_ROOT}/etc/udev/rules.d/99-rltv-remotes.rules"
+    cp -f "${ROOT_DIR}/system/udev/99-rltv-xbox360.rules" \
+          "${TARGET_ROOT}/etc/udev/rules.d/99-rltv-xbox360.rules"
 
     # 6. Install Kodi remote keymaps & media sources into /etc/skel
     cp -rf "${ROOT_DIR}/system/configuration/kodi/userdata/"* \

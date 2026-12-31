@@ -99,3 +99,40 @@ def test_live_key_events(monkeypatch):
     monkeypatch.setattr(Path, "read_text", lambda _: "tty2\n")
     assert next(buttons) == curses.KEY_HOME
     buttons.close()
+
+
+def test_live_xbox360_hat_and_face_buttons(monkeypatch):
+    """Xbox 360 pads report D-pad as hat axes and A/B as BTN_SOUTH/EAST."""
+    import curses
+    import runpy
+    from types import SimpleNamespace
+
+    evdev = pytest.importorskip("evdev")
+    ec = evdev.ecodes
+    prompt = runpy.run_path(str(PROMPT))
+    events = [
+        (ec.EV_ABS, ec.ABS_HAT0X, -1),
+        (ec.EV_ABS, ec.ABS_HAT0X, 0),
+        (ec.EV_ABS, ec.ABS_HAT0Y, 1),
+        (ec.EV_ABS, ec.ABS_HAT0Y, 0),
+        (ec.EV_KEY, getattr(ec, "BTN_A", ec.BTN_SOUTH), 1),
+        (ec.EV_KEY, getattr(ec, "BTN_B", ec.BTN_EAST), 1),
+        (ec.EV_KEY, getattr(ec, "BTN_A", ec.BTN_SOUTH), 0),
+    ]
+    device = SimpleNamespace(
+        capabilities=lambda: {
+            ec.EV_KEY: [getattr(ec, "BTN_A", ec.BTN_SOUTH), getattr(ec, "BTN_B", ec.BTN_EAST)],
+            ec.EV_ABS: [(ec.ABS_HAT0X, None), (ec.ABS_HAT0Y, None)],
+        },
+        read=lambda: iter(SimpleNamespace(type=t, code=c, value=v) for t, c, v in events),
+        close=lambda: None,
+    )
+    monkeypatch.setattr(evdev, "list_devices", lambda: ["/dev/mock-pad"])
+    monkeypatch.setattr(evdev, "InputDevice", lambda _: device)
+    monkeypatch.setattr(select, "select", lambda *args: ([device], [], []))
+    monkeypatch.setattr(Path, "read_text", lambda _: "tty1\n")
+    buttons = prompt["console_keys"]()
+    assert [next(buttons) for _ in range(4)] == [
+        curses.KEY_LEFT, curses.KEY_DOWN, 10, 27,
+    ]
+    buttons.close()

@@ -176,6 +176,7 @@ describe("RL TV OS — Minimal UI, Dark Mode, System Volume HUD (0-100%), Audio 
       screen.getByTestId("settings-cat-remote").click();
     });
     expect(screen.getByTestId("settings-panel-remote")).toBeInTheDocument();
+    expect(screen.getByTestId("remote-xbox-pads")).toBeInTheDocument();
 
     // Start capture -> press F4 -> bind to Toggle Dark / Light Mode
     act(() => {

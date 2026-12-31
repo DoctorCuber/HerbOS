@@ -82,7 +82,18 @@ def _discover_remotes_and_batteries() -> Dict[str, Any]:
         except Exception:
             continue
 
-    return {"devices": devices, "batteries": batteries}
+    pads: List[Dict[str, Any]] = []
+    try:
+        import sys
+        mapper_dir = Path(__file__).resolve().parent.parent / "input-manager"
+        if str(mapper_dir) not in sys.path:
+            sys.path.insert(0, str(mapper_dir))
+        from rltv_xbox360_mapper import discover_xbox360_pads
+        pads = discover_xbox360_pads()
+    except Exception:
+        pads = []
+
+    return {"devices": devices, "batteries": batteries, "pads": pads}
 
 
 def register_v11_subsystems(app: web.Application, manager: Any, app_registry: Dict[str, Dict[str, str]]) -> Dict[str, Any]:
