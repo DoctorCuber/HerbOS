@@ -63,7 +63,7 @@ export const V11SettingsPanels: React.FC<V11PanelSharedProps & { panel: string }
   const titleCls = isDark ? "text-white" : "text-zinc-950";
 
   const [managedApps, setManagedApps] = useState<ManagedAppInfo[]>([]);
-  const [streamSvc, setStreamSvc] = useState<"youtube" | "netflix" | "jiohotstar">("youtube");
+  const [streamSvc, setStreamSvc] = useState<"youtube" | "netflix" | "espn" | "disneyplus" | "hbomax" | "hulu" | "peacock" | "jiohotstar">("youtube");
   const [streamDiag, setStreamDiag] = useState<Record<string, any> | null>(null);
   const [voiceStatus, setVoiceStatus] = useState<VoiceStatusReport | null>(null);
   const [perf, setPerf] = useState<PerformanceSnapshot | null>(null);
@@ -154,7 +154,7 @@ export const V11SettingsPanels: React.FC<V11PanelSharedProps & { panel: string }
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <span className={`text-xs ${subCls}`}>Default Startup:</span>
-            {["launcher", "youtube", "netflix", "primevideo", "jiohotstar", "kodi"].map((aid) => (
+            {["launcher", "youtube", "netflix", "primevideo", "espn", "disneyplus", "hbomax", "hulu", "peacock", "jiohotstar", "kodi"].map((aid) => (
               <button
                 key={aid}
                 type="button"
@@ -228,26 +228,26 @@ export const V11SettingsPanels: React.FC<V11PanelSharedProps & { panel: string }
   if (panel === "streaming") {
     return (
       <div data-testid="settings-panel-streaming" className="space-y-5 animate-view-fade">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className={`text-2xl font-bold ${titleCls}`}>Streaming</h2>
             <p className={`text-sm mt-1 ${subCls}`}>
               Check playback, copy protection and video decoding for each service.
             </p>
           </div>
-          <div className="flex gap-2">
-            {(["youtube", "netflix", "jiohotstar"] as const).map((svc) => (
+          <div className="flex flex-wrap gap-2">
+            {(["youtube", "netflix", "espn", "disneyplus", "hbomax", "hulu", "peacock", "jiohotstar"] as const).map((svc) => (
               <button
                 key={svc}
                 type="button"
                 data-testid={`streaming-tab-${svc}`}
                 aria-pressed={streamSvc === svc}
                 onClick={() => setStreamSvc(svc)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold border capitalize ${
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold border ${
                   streamSvc === svc ? activePill : tileBg
                 }`}
               >
-                {svc === "youtube" ? "YouTube" : svc === "netflix" ? "Netflix" : "JioHotstar"}
+                {INITIAL_APPS.find((app) => app.id === svc)?.name || svc}
               </button>
             ))}
           </div>

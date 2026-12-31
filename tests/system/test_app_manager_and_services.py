@@ -9,8 +9,18 @@ sys.path.insert(0, str(ROOT / "system" / "app-adapter"))
 from rltv_app_manager import UniversalAppAdapterManager, APP_REGISTRY
 
 def test_all_streaming_and_media_apps_registered():
-    required = {"youtube", "netflix", "primevideo", "jiohotstar", "spotify", "kodi", "plex", "jellyfin", "browser"}
+    required = {
+        "youtube", "netflix", "primevideo", "espn", "disneyplus", "hbomax", "hulu", "peacock",
+        "jiohotstar", "spotify", "kodi", "plex", "jellyfin", "browser",
+    }
     assert required.issubset(set(APP_REGISTRY.keys()))
+    assert APP_REGISTRY["espn"]["url"] == "https://www.espn.com/watch/"
+    assert APP_REGISTRY["disneyplus"]["url"] == "https://www.disneyplus.com/"
+    assert APP_REGISTRY["hbomax"]["url"] == "https://www.max.com/"
+    assert APP_REGISTRY["hulu"]["url"] == "https://www.hulu.com/"
+    assert APP_REGISTRY["peacock"]["url"] == "https://www.peacocktv.com/"
+    for app_id in ("espn", "disneyplus", "hbomax", "hulu", "peacock"):
+        assert APP_REGISTRY[app_id]["mode"] == "MODE_3_COMPATIBILITY"
 
 def test_universal_app_adapter_lifecycle_and_runaway_prevention():
     mgr = UniversalAppAdapterManager()
