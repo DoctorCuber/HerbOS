@@ -25,7 +25,7 @@ fi
 # Give dialog the physical display and keyboard in both launch paths.
 if grep -qw "rltv.mode=live" /proc/cmdline; then exit 0; fi
 exec </dev/tty1 >/dev/tty1 2>&1
-for mod in usbhid hid_generic hid uhci_hcd ehci_hcd ehci_pci xhci_hcd xhci_pci atkbd i8042 virtio_input virtio_blk ahci nvme sd_mod evdev; do
+for mod in usbhid hid_generic hid uhci_hcd ehci_hcd ehci_pci xhci_hcd xhci_pci atkbd i8042 virtio_input virtio_blk ahci nvme sd_mod evdev xpad joydev; do
     /sbin/modprobe "$mod" 2>/dev/null || true
 done
 
@@ -407,7 +407,7 @@ GETTYEOF
             # Generate unique OpenSSH host keys for this installed TV device
             rm -f /etc/ssh/ssh_host_*
             ssh-keygen -A 2>/dev/null || true
-            for svc in NetworkManager.service systemd-timesyncd.service seatd.service rltv-ota.service rltv-backend.service rltv-input.service rltv-keyboard.service rltv-watchdog.service rltv-chromium-flush.service; do
+            for svc in NetworkManager.service systemd-timesyncd.service seatd.service rltv-ota.service rltv-backend.service rltv-input.service rltv-keyboard.service rltv-xbox360.service rltv-watchdog.service rltv-chromium-flush.service; do
                 systemctl enable \"\${svc}\" 2>/dev/null || true
             done
         " >>"${INSTALL_LOG}" 2>&1 || true
