@@ -29,7 +29,7 @@ normalize_slug() {
     local app="$1"
     case "$app" in
         primevideo|prime-video) echo "prime-video" ;;
-        youtube|netflix|jiohotstar|sonyliv|spotify|plex|jellyfin|browser|launcher) echo "${app}" ;;
+        youtube|netflix|espn|disneyplus|hbomax|hulu|peacock|jiohotstar|sonyliv|spotify|plex|jellyfin|browser|launcher) echo "${app}" ;;
         *) echo "" ;;
     esac
 }
@@ -137,7 +137,7 @@ if scope == "--all":
     data["lastGlobalShutdown"] = ts
     data["lastGlobalShutdownClean"] = clean
     data["lastGlobalShutdownReason"] = reason
-    for k in ["launcher", "youtube", "netflix", "prime-video", "jiohotstar", "sonyliv", "spotify", "plex", "jellyfin", "browser"]:
+    for k in ["launcher", "youtube", "netflix", "prime-video", "espn", "disneyplus", "hbomax", "hulu", "peacock", "jiohotstar", "sonyliv", "spotify", "plex", "jellyfin", "browser"]:
         entry = apps.setdefault(k, {})
         entry["lastShutdown"] = ts
         entry["lastShutdownClean"] = clean
@@ -294,7 +294,7 @@ update_meta "$CLEAN" "$TARGET" "$REASON" "$NOTE"
 
 if [ "$TARGET" = "--all" ]; then
     log_auth "PROFILE_FLUSH_COMPLETED service=all profile=${PROFILES_ROOT} reason=${REASON}"
-    for s in launcher youtube netflix prime-video jiohotstar sonyliv spotify plex jellyfin browser; do
+    for s in launcher youtube netflix prime-video espn disneyplus hbomax hulu peacock jiohotstar sonyliv spotify plex jellyfin browser; do
         if [ -d "${PROFILES_ROOT}/${s}" ]; then
             rm -f "${PROFILES_ROOT}/${s}/SingletonLock" "${PROFILES_ROOT}/${s}/SingletonSocket" "${PROFILES_ROOT}/${s}/SingletonCookie" 2>/dev/null || true
         fi

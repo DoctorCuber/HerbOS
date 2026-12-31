@@ -1829,6 +1829,11 @@ export const App: React.FC = () => {
                       { provider: "YouTube TV", appId: "youtube", url: `https://www.youtube.com/tv#/results?search_query=${encodeURIComponent(searchQuery)}` },
                       { provider: "Netflix", appId: "netflix", url: `https://www.netflix.com/search?q=${encodeURIComponent(searchQuery)}` },
                       { provider: "Prime Video", appId: "primevideo", url: `https://www.primevideo.com/search/ref=atv_nb_sr?phrase=${encodeURIComponent(searchQuery)}` },
+                      { provider: "Disney+", appId: "disneyplus", url: `https://www.disneyplus.com/search?q=${encodeURIComponent(searchQuery)}` },
+                      { provider: "Hulu", appId: "hulu", url: `https://www.hulu.com/search?q=${encodeURIComponent(searchQuery)}` },
+                      { provider: "Peacock", appId: "peacock", url: `https://www.peacocktv.com/search?q=${encodeURIComponent(searchQuery)}` },
+                      { provider: "HBO Max", appId: "hbomax", url: `https://play.max.com/search?q=${encodeURIComponent(searchQuery)}` },
+                      { provider: "ESPN", appId: "espn", url: `https://www.espn.com/search/_/q/${encodeURIComponent(searchQuery)}` },
                       { provider: "Spotify", appId: "spotify", url: `https://open.spotify.com/search/${encodeURIComponent(searchQuery)}` },
                       { provider: "Google Search", appId: "browser", url: `https://www.google.com/search?q=${encodeURIComponent(searchQuery)}` }
                     ]).map((ext: any, idx: number) => (

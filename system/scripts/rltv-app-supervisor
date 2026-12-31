@@ -33,7 +33,7 @@ log_sup() {
 normalize_slug() {
     case "$1" in
         primevideo|prime-video) echo "prime-video" ;;
-        youtube|netflix|jiohotstar|sonyliv|spotify|plex|jellyfin|mirror|browser|launcher) echo "$1" ;;
+        youtube|netflix|espn|disneyplus|hbomax|hulu|peacock|jiohotstar|sonyliv|spotify|plex|jellyfin|mirror|browser|launcher) echo "$1" ;;
         web:*) echo "$1" ;;
         native:*) echo "$1" ;;
         kodi) echo "kodi" ;;
