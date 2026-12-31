@@ -485,9 +485,9 @@ class StreamingEngine:
         return detect_widevine_cdm()
 
     def install_widevine(self) -> Dict[str, Any]:
-        from rltv_widevine import install_widevine_from_chrome
+        from rltv_widevine import ensure_widevine_for_protected_playback
 
-        result = install_widevine_from_chrome()
+        result = ensure_widevine_for_protected_playback()
         status = detect_widevine_cdm()
         result["widevine"] = status
         if result.get("ok") and not status.get("available"):

@@ -407,7 +407,7 @@ GETTYEOF
             # Generate unique OpenSSH host keys for this installed TV device
             rm -f /etc/ssh/ssh_host_*
             ssh-keygen -A 2>/dev/null || true
-            for svc in NetworkManager.service systemd-timesyncd.service seatd.service rltv-ota.service rltv-backend.service rltv-input.service rltv-keyboard.service rltv-xbox360.service rltv-watchdog.service rltv-chromium-flush.service; do
+            for svc in NetworkManager.service systemd-timesyncd.service seatd.service rltv-ota.service rltv-backend.service rltv-input.service rltv-keyboard.service rltv-xbox360.service rltv-watchdog.service rltv-chromium-flush.service rltv-widevine.service; do
                 systemctl enable \"\${svc}\" 2>/dev/null || true
             done
         " >>"${INSTALL_LOG}" 2>&1 || true

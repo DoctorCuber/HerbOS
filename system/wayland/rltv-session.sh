@@ -63,6 +63,12 @@ if command -v nmcli >/dev/null 2>&1; then
         sudo -n nmcli dev connect "$dev" >/dev/null 2>&1 || true
     done
 fi
+# ISO images stay Widevine-free. Download the CDM after the TV is online and
+# turn Chromium protected playback on before streaming apps start.
+if [ -f /opt/rltv/system/app-adapter/rltv_widevine.py ]; then
+    sudo -n /usr/bin/python3 /opt/rltv/system/app-adapter/rltv_widevine.py --ensure \
+        >/tmp/rltv-widevine.log 2>&1 &
+fi
 echo "[RLTV-NET] user: $(id -un) HOME=${HOME} XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR}"
 echo "[RLTV-NET] ip: $(ip -br a 2>/dev/null | tr '\n' ';')"
 echo "[RLTV-NET] nmcli: $(nmcli -t -f DEVICE,TYPE,STATE,CONNECTION dev 2>/dev/null | tr '\n' ';')"

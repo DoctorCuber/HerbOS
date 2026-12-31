@@ -100,7 +100,51 @@ if ! pgrep -f "user-data-dir=${USER_DATA_DIR}([[:space:]]|$)" >/dev/null 2>&1; t
     rm -f "${USER_DATA_DIR}/SingletonLock" "${USER_DATA_DIR}/SingletonSocket" "${USER_DATA_DIR}/SingletonCookie" 2>/dev/null || true
 fi
 
-# Wire bundled Google Widevine CDM into this service profile & ~/.local/lib (never modifies Cookies/Preferences)
+# Turn on Chromium "Sites can play protected content" and attach Widevine when present.
+# Netflix reports the Chrome setting as off when this preference is blocked or the CDM is missing.
+python3 - "${USER_DATA_DIR}" "${HOME}" <<'PYWIDEVINE' 2>/dev/null || true
+import sys
+from pathlib import Path
+
+profile_dir = Path(sys.argv[1])
+home = Path(sys.argv[2])
+adapter = Path("/opt/rltv/system/app-adapter")
+if adapter.is_dir():
+    sys.path.insert(0, str(adapter))
+try:
+    from rltv_widevine import enable_profile_protected_content, wire_widevine_into_profile, widevine_installed
+except Exception:
+    enable_profile_protected_content = None
+
+if enable_profile_protected_content is not None:
+    enable_profile_protected_content(profile_dir)
+    wire_widevine_into_profile(profile_dir)
+    if widevine_installed():
+        local_lib = home / ".local" / "lib"
+        local_lib.mkdir(parents=True, exist_ok=True)
+        link = local_lib / "libwidevinecdm.so"
+        target = Path("/usr/lib/chromium/WidevineCdm/_platform_specific/linux_x64/libwidevinecdm.so")
+        if link.exists() or link.is_symlink():
+            link.unlink()
+        link.symlink_to(target)
+else:
+    import json
+    default_dir = profile_dir / "Default"
+    default_dir.mkdir(parents=True, exist_ok=True)
+    prefs_path = default_dir / "Preferences"
+    data = {}
+    if prefs_path.exists():
+        try:
+            loaded = json.loads(prefs_path.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                data = loaded
+        except Exception:
+            data = {}
+    profile = data.setdefault("profile", {})
+    defaults = profile.setdefault("default_content_setting_values", {})
+    defaults["protected_media_identifier"] = 1
+    prefs_path.write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
+PYWIDEVINE
 if [ -d /usr/lib/chromium/WidevineCdm ]; then
     mkdir -p "${USER_DATA_DIR}/WidevineCdm"
     printf "{\"Path\":\"/usr/lib/chromium/WidevineCdm\"}" > "${USER_DATA_DIR}/WidevineCdm/latest-component-updated-widevine-cdm"

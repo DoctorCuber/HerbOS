@@ -1,0 +1,21 @@
+{
+  "distribution": {
+    "import_bookmarks": false,
+    "make_chrome_default_for_user": false,
+    "create_all_shortcuts": false,
+    "verbose_logging": false
+  },
+  "browser": {
+    "show_home_button": false,
+    "has_seen_welcome_page": true,
+    "check_default_browser": false
+  },
+  "signin": {
+    "allowed": true,
+    "allowed_on_next_startup": true
+  },
+  "credentials_enable_service": true,
+  "credentials_enable_autosignin": true,
+  "default_apps": "noinstall",
+  "hide_web_store_icon": true
+}

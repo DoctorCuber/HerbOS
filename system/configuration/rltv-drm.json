@@ -1,0 +1,32 @@
+{
+  "DefaultProtectedMediaIdentifierSetting": 1,
+  "ProtectedMediaIdentifierAllowedForUrls": [
+    "https://*.netflix.com",
+    "https://*.primevideo.com",
+    "https://*.amazon.com",
+    "https://*.disneyplus.com",
+    "https://*.hulu.com",
+    "https://*.max.com",
+    "https://*.hbomax.com",
+    "https://*.peacocktv.com",
+    "https://*.espn.com",
+    "https://*.hotstar.com",
+    "https://*.spotify.com",
+    "https://*.youtube.com",
+    "https://*.plex.tv",
+    "*"
+  ],
+  "LocalNetworkAccessAllowedForUrls": ["*"],
+  "LocalNetworkAccessRestrictionsEnabled": false,
+  "PrivateNetworkAccessRestrictionsEnabled": false,
+  "AutoplayAllowed": true,
+  "DefaultCookiesSetting": 1,
+  "ForceEphemeralProfiles": false,
+  "ClearBrowsingDataOnExitList": [],
+  "BrowsingDataLifetime": [],
+  "IncognitoModeAvailability": 1,
+  "BrowserGuestModeEnabled": false,
+  "BrowserSignin": 1,
+  "SyncDisabled": false,
+  "PasswordManagerEnabled": true
+}

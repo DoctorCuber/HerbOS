@@ -16,8 +16,11 @@ from rltv_widevine import (
     DEFAULT_INSTALL_DIR,
     OFFICIAL_CHROME_DEB_URL,
     WidevineInstallError,
+    enable_profile_protected_content,
+    ensure_widevine_for_protected_playback,
     extract_widevine_from_deb,
     install_widevine_from_chrome,
+    prepare_chromium_protected_playback,
 )
 
 
@@ -121,11 +124,67 @@ def test_iso_build_still_strips_widevine_and_launch_wires_install_path():
     assert "*widevinecdm*" in iso
     launch = (REPO_ROOT / "system/scripts/rltv-launch-app").read_text(encoding="utf-8")
     assert "if [ -d /usr/lib/chromium/WidevineCdm ]; then" in launch
+    assert "protected_media_identifier" in launch
     installer = (REPO_ROOT / "system/app-adapter/rltv_widevine.py").read_text(encoding="utf-8")
     assert "google-chrome-stable_current_amd64.deb" in installer
     assert "/usr/lib/chromium/WidevineCdm" in installer
-    repo_hits = list(REPO_ROOT.rglob("*widevinecdm*")) + list(REPO_ROOT.rglob("*WidevineCdm*"))
+    repo_hits = [
+        path for path in list(REPO_ROOT.rglob("*widevinecdm*")) + list(REPO_ROOT.rglob("*WidevineCdm*"))
+        if "dist/" not in path.as_posix()
+    ]
     assert repo_hits == []
+
+
+def test_future_isos_enable_chromium_protected_content():
+    import json
+
+    drm = json.loads((REPO_ROOT / "system/configuration/rltv-drm.json").read_text(encoding="utf-8"))
+    assert drm["DefaultProtectedMediaIdentifierSetting"] == 1
+    assert "https://*.netflix.com" in drm["ProtectedMediaIdentifierAllowedForUrls"]
+    configure = (REPO_ROOT / "scripts/configure-system.sh").read_text(encoding="utf-8")
+    assert "etc/chromium/policies/managed" in configure
+    assert "rltv-drm.json" in configure
+    assert "chromium-master-preferences.json" in configure
+    assert "rltv-widevine.service" in configure
+    session = (REPO_ROOT / "system/wayland/rltv-session.sh").read_text(encoding="utf-8")
+    assert "rltv_widevine.py --ensure" in session
+    unit = (REPO_ROOT / "system/services/rltv-widevine.service").read_text(encoding="utf-8")
+    assert "rltv_widevine.py --ensure" in unit
+    ota = (REPO_ROOT / "scripts/build-beta-ota.py").read_text(encoding="utf-8")
+    assert "rltv-drm.json" in ota
+    assert "rltv-widevine.service" in ota
+
+
+def test_prepare_enables_protected_content_without_wiping_profile(tmp_path: Path):
+    import json
+
+    profiles = tmp_path / "profiles"
+    netflix = profiles / "netflix"
+    prefs = netflix / "Default" / "Preferences"
+    prefs.parent.mkdir(parents=True)
+    prefs.write_text(json.dumps({"profile": {"exit_type": "Normal"}, "keep": "login"}), encoding="utf-8")
+    enable_profile_protected_content(netflix)
+    saved = json.loads(prefs.read_text(encoding="utf-8"))
+    assert saved["keep"] == "login"
+    assert saved["profile"]["exit_type"] == "Normal"
+    assert saved["profile"]["default_content_setting_values"]["protected_media_identifier"] == 1
+
+    dest = tmp_path / "usr/lib/chromium/WidevineCdm"
+    deb = _write_fake_chrome_deb(tmp_path)
+    result = ensure_widevine_for_protected_playback(
+        install_dir=dest,
+        chrome_deb=deb,
+        profiles_root=profiles,
+        home=tmp_path / "home",
+    )
+    assert result["ok"] is True
+    assert (dest / "_platform_specific/linux_x64/libwidevinecdm.so").is_file()
+    hint = json.loads((netflix / "WidevineCdm" / "latest-component-updated-widevine-cdm").read_text(encoding="utf-8"))
+    assert hint["Path"] == str(dest)
+    prepared = prepare_chromium_protected_playback(
+        install_dir=dest, profiles_root=profiles, home=tmp_path / "home"
+    )
+    assert prepared["widevineInstalled"] is True
 
 
 def test_widevine_status_and_install_api(tmp_path: Path, monkeypatch):

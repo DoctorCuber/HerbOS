@@ -21,7 +21,7 @@ Plug a 64-bit Intel or AMD PC into your TV over HDMI. Boot RLTV from USB, scan t
 | Set up | Arrange apps on Home, choose HDMI audio or built-in speakers, and manage SSH from Settings. |
 | Update | Install signed updates from Settings and restore the previous snapshot if needed. |
 
-RLTV uses Debian 13 and a React launcher. The project code is [MIT licensed](LICENSE). Streaming services may require subscriptions. The ISO excludes Widevine, so some protected content may be unavailable.
+RLTV uses Debian 13 and a React launcher. The project code is [MIT licensed](LICENSE). Streaming services may require subscriptions. The ISO excludes Widevine. After the TV is online it downloads Google's CDM and turns Chromium protected playback on.
 
 ### Try it without installing
 
@@ -158,7 +158,7 @@ ls -lh dist/1.6.4/RL-TV-OS-1.6.4-amd64.iso dist/1.6.4/RL-TV-OS-1.6.4-amd64.iso.s
 
 Write that ISO to USB or attach it in Proxmox with the [installation guide](docs/INSTALL.md). **Flashing a USB drive erases it. Installation can erase the target disk.** Try the live session first, then install only after you confirm the disk name and capacity.
 
-The ISO excludes Widevine. Some protected streams stay unavailable until Widevine is installed from Settings on the TV.
+The ISO excludes Widevine. On first boot with a network connection, HerbOS downloads the CDM from Google Chrome, enables Chromium protected content, and leaves Chrome itself uninstalled. Settings can reinstall Widevine later.
 
 ## License
 

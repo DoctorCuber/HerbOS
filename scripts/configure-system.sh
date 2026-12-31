@@ -77,6 +77,7 @@ OSEOF
 
     # Chromium keeps the streaming/launcher profiles. Brave is the general Browser app.
     mkdir -p "${TARGET_ROOT}/etc/chromium/policies/recommended" \
+             "${TARGET_ROOT}/etc/chromium/policies/managed" \
              "${TARGET_ROOT}/etc/brave/policies/managed" \
              "${TARGET_ROOT}/etc/brave/policies/recommended" \
              "${TARGET_ROOT}/usr/share/keyrings" \
@@ -85,6 +86,10 @@ OSEOF
           "${TARGET_ROOT}/etc/chromium/policies/recommended/rltv-browser.json"
     cp -f "${ROOT_DIR}/system/configuration/rltv-browser.json" \
           "${TARGET_ROOT}/etc/brave/policies/recommended/rltv-browser.json"
+    cp -f "${ROOT_DIR}/system/configuration/rltv-drm.json" \
+          "${TARGET_ROOT}/etc/chromium/policies/managed/rltv-drm.json"
+    cp -f "${ROOT_DIR}/system/configuration/chromium-master-preferences.json" \
+          "${TARGET_ROOT}/etc/chromium/master_preferences"
     cp -f "${ROOT_DIR}/system/configuration/rltv-brave.json" \
           "${TARGET_ROOT}/etc/brave/policies/managed/rltv-brave.json"
     cp -f "${ROOT_DIR}/installer/archives/brave-browser-archive-keyring.gpg" \
@@ -103,6 +108,9 @@ OSEOF
 
     # 4. Install systemd service units & autologin
     cp -f "${ROOT_DIR}/system/services/"*.service "${TARGET_ROOT}/etc/systemd/system/"
+    mkdir -p "${TARGET_ROOT}/etc/systemd/system/multi-user.target.wants"
+    ln -sfn /etc/systemd/system/rltv-widevine.service \
+            "${TARGET_ROOT}/etc/systemd/system/multi-user.target.wants/rltv-widevine.service"
     cp -f "${ROOT_DIR}/system/configuration/getty-tty1-autologin.conf" \
           "${TARGET_ROOT}/etc/systemd/system/getty@tty1.service.d/override.conf"
 

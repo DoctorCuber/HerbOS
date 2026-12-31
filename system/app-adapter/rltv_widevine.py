@@ -3,15 +3,19 @@
 
 The RLTV ISO does not ship the CDM. This helper downloads Chrome, extracts only
 WidevineCdm, and copies that directory to /usr/lib/chromium/WidevineCdm. Chrome
-itself is never installed.
+itself is never installed. After install it also turns Chromium's protected
+content setting on so Netflix and the other streaming apps can play DRM video.
 """
 
 from __future__ import annotations
 
+import json
 import logging
 import os
+import pwd
 import shutil
 import subprocess
+import sys
 import tarfile
 import tempfile
 import threading
@@ -19,7 +23,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Iterable, Optional
 
 logger = logging.getLogger("rltv-widevine")
 
@@ -28,6 +32,9 @@ ALLOWED_DOWNLOAD_HOSTS = frozenset({"dl.google.com"})
 CHROME_CDM_PREFIX = "opt/google/chrome/WidevineCdm"
 DEFAULT_INSTALL_DIR = Path("/usr/lib/chromium/WidevineCdm")
 CDM_LIBRARY_REL = Path("_platform_specific/linux_x64/libwidevinecdm.so")
+DEFAULT_TV_HOME = Path("/home/rltv")
+DEFAULT_PROFILES_ROOT = DEFAULT_TV_HOME / ".config" / "rltv-profiles"
+PROTECTED_MEDIA_ALLOW = 1
 MIN_DEB_BYTES = 1_000_000
 MAX_DEB_BYTES = 250_000_000
 DOWNLOAD_TIMEOUT_SECONDS = 180
@@ -236,6 +243,8 @@ def install_widevine_from_chrome(
             installed = install_cdm_tree(cdm_dir, dest)
             library = validate_widevine_tree(installed)
             logger.info("Installed Widevine CDM at %s", installed)
+            if dest == DEFAULT_INSTALL_DIR:
+                prepare_chromium_protected_playback(install_dir=installed)
             return {
                 "ok": True,
                 "message": "Widevine installed. Reopen streaming apps to play protected video.",
@@ -251,3 +260,176 @@ def install_widevine_from_chrome(
         return {"ok": False, "message": f"Could not install Widevine: {exc}"}
     finally:
         _install_lock.release()
+
+
+def cdm_library_path(install_dir: Path = DEFAULT_INSTALL_DIR) -> Path:
+    return Path(install_dir) / CDM_LIBRARY_REL
+
+
+def widevine_installed(install_dir: Path = DEFAULT_INSTALL_DIR) -> bool:
+    library = cdm_library_path(install_dir)
+    try:
+        return library.is_file() and library.stat().st_size > 0
+    except OSError:
+        return False
+
+
+def _tv_owner() -> Optional[pwd.struct_passwd]:
+    try:
+        return pwd.getpwnam("rltv")
+    except KeyError:
+        return None
+
+
+def _chown_tv_path(path: Path) -> None:
+    owner = _tv_owner()
+    if owner is None or os.geteuid() != 0:
+        return
+    try:
+        os.chown(path, owner.pw_uid, owner.pw_gid)
+    except OSError:
+        logger.debug("Could not change owner of %s", path)
+
+
+def enable_profile_protected_content(profile_dir: Path) -> None:
+    """Turn on Chromium's play-protected-content setting for one profile."""
+    profile_dir = Path(profile_dir)
+    default_dir = profile_dir / "Default"
+    default_dir.mkdir(parents=True, exist_ok=True)
+    prefs_path = default_dir / "Preferences"
+    data: Dict[str, Any] = {}
+    if prefs_path.exists():
+        try:
+            loaded = json.loads(prefs_path.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                data = loaded
+        except (OSError, json.JSONDecodeError):
+            data = {}
+    profile = data.setdefault("profile", {})
+    if not isinstance(profile, dict):
+        profile = {}
+        data["profile"] = profile
+    defaults = profile.setdefault("default_content_setting_values", {})
+    if not isinstance(defaults, dict):
+        defaults = {}
+        profile["default_content_setting_values"] = defaults
+    defaults["protected_media_identifier"] = PROTECTED_MEDIA_ALLOW
+    tmp_path = prefs_path.with_suffix(".rltv-tmp")
+    tmp_path.write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
+    tmp_path.replace(prefs_path)
+    _chown_tv_path(default_dir)
+    _chown_tv_path(prefs_path)
+
+
+def wire_widevine_into_profile(profile_dir: Path, install_dir: Path = DEFAULT_INSTALL_DIR) -> None:
+    """Point a Chromium profile at the installed Widevine CDM."""
+    if not widevine_installed(install_dir):
+        return
+    profile_dir = Path(profile_dir)
+    cdm_dir = profile_dir / "WidevineCdm"
+    cdm_dir.mkdir(parents=True, exist_ok=True)
+    hint = cdm_dir / "latest-component-updated-widevine-cdm"
+    hint.write_text(json.dumps({"Path": str(install_dir)}), encoding="utf-8")
+    _chown_tv_path(profile_dir)
+    _chown_tv_path(cdm_dir)
+    _chown_tv_path(hint)
+
+
+def _iter_profile_dirs(profiles_root: Path) -> Iterable[Path]:
+    if not profiles_root.is_dir():
+        return []
+    return [path for path in sorted(profiles_root.iterdir()) if path.is_dir()]
+
+
+def prepare_chromium_protected_playback(
+    *,
+    install_dir: Path = DEFAULT_INSTALL_DIR,
+    profiles_root: Optional[Path] = None,
+    home: Optional[Path] = None,
+) -> Dict[str, Any]:
+    """Enable protected content and attach Widevine to every TV browser profile."""
+    home_dir = Path(home) if home is not None else DEFAULT_TV_HOME
+    root = Path(profiles_root) if profiles_root is not None else home_dir / ".config" / "rltv-profiles"
+    library = cdm_library_path(install_dir)
+    if widevine_installed(install_dir):
+        local_lib = home_dir / ".local" / "lib"
+        try:
+            local_lib.mkdir(parents=True, exist_ok=True)
+            link = local_lib / "libwidevinecdm.so"
+            if link.exists() or link.is_symlink():
+                link.unlink()
+            link.symlink_to(library)
+            _chown_tv_path(local_lib)
+            _chown_tv_path(link)
+        except OSError as exc:
+            logger.warning("Could not link Widevine into %s: %s", local_lib, exc)
+    prepared = 0
+    for profile_dir in _iter_profile_dirs(root):
+        enable_profile_protected_content(profile_dir)
+        wire_widevine_into_profile(profile_dir, install_dir)
+        prepared += 1
+    netflix_dir = root / "netflix"
+    if not netflix_dir.exists():
+        enable_profile_protected_content(netflix_dir)
+        wire_widevine_into_profile(netflix_dir, install_dir)
+        prepared += 1
+        _chown_tv_path(root)
+        _chown_tv_path(netflix_dir)
+    return {
+        "ok": True,
+        "profilesPrepared": prepared,
+        "widevineInstalled": widevine_installed(install_dir),
+        "path": str(library) if widevine_installed(install_dir) else "",
+    }
+
+
+def ensure_widevine_for_protected_playback(
+    *,
+    install_dir: Optional[Path] = None,
+    chrome_deb: Optional[Path] = None,
+    download_url: str = OFFICIAL_CHROME_DEB_URL,
+    profiles_root: Optional[Path] = None,
+    home: Optional[Path] = None,
+) -> Dict[str, Any]:
+    """Install Widevine when missing, then enable Chromium protected playback."""
+    dest = Path(install_dir) if install_dir is not None else DEFAULT_INSTALL_DIR
+    if widevine_installed(dest):
+        prepared = prepare_chromium_protected_playback(
+            install_dir=dest, profiles_root=profiles_root, home=home
+        )
+        prepared["message"] = "Widevine is installed and protected content is enabled."
+        prepared["ok"] = True
+        return prepared
+    result = install_widevine_from_chrome(
+        install_dir=dest, chrome_deb=chrome_deb, download_url=download_url
+    )
+    if not result.get("ok"):
+        prepare_chromium_protected_playback(
+            install_dir=dest, profiles_root=profiles_root, home=home
+        )
+        return result
+    prepared = prepare_chromium_protected_playback(
+        install_dir=dest, profiles_root=profiles_root, home=home
+    )
+    result.update(prepared)
+    result["ok"] = True
+    result["message"] = "Widevine installed and protected content enabled. Reopen streaming apps."
+    return result
+
+
+def main(argv: Optional[list[str]] = None) -> int:
+    args = list(sys.argv[1:] if argv is None else argv)
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    if args == ["--ensure"] or args == []:
+        result = ensure_widevine_for_protected_playback()
+    elif args == ["--prepare"]:
+        result = prepare_chromium_protected_playback()
+    else:
+        print("Usage: rltv_widevine.py [--ensure|--prepare]", file=sys.stderr)
+        return 2
+    print(json.dumps(result))
+    return 0 if result.get("ok") else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
