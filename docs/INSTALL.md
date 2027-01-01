@@ -1,6 +1,6 @@
-# Install HerbOS 1.7.2
+# Install HerbOS 1.7.3
 
-Build the installer with the [README](../README.md), or download `HerbOS-1.7.2-amd64.iso` from [GitHub Releases](https://github.com/DoctorCuber/HerbOS/releases) when that asset is published. Compare the ISO with the matching `.sha256` file from the same release or build folder.
+Build the installer with the [README](../README.md), or download `HerbOS-1.7.3-amd64.iso` from [GitHub Releases](https://github.com/DoctorCuber/HerbOS/releases) when that asset is published. Compare the ISO with the matching `.sha256` file from the same release or build folder.
 
 Already on HerbOS 1.5.0 or later? Open **Settings → Software Updates** to keep your profiles and settings.
 
@@ -8,13 +8,13 @@ You can prepare the USB on Windows, Linux or macOS. The target needs a 64-bit In
 
 ## Check your download
 
-The filename should be `HerbOS-1.7.2-amd64.iso`. Run the command for your platform from the folder containing the ISO, then compare the result with the published SHA-256. If it differs, download or rebuild the ISO before writing anything.
+The filename should be `HerbOS-1.7.3-amd64.iso`. Run the command for your platform from the folder containing the ISO, then compare the result with the published SHA-256. If it differs, download or rebuild the ISO before writing anything.
 
 | Platform | Command |
 | --- | --- |
-| Windows PowerShell | `(Get-FileHash .\HerbOS-1.7.2-amd64.iso -Algorithm SHA256).Hash` |
-| Linux | `sha256sum HerbOS-1.7.2-amd64.iso` |
-| macOS | `shasum -a 256 HerbOS-1.7.2-amd64.iso` |
+| Windows PowerShell | `(Get-FileHash .\HerbOS-1.7.3-amd64.iso -Algorithm SHA256).Hash` |
+| Linux | `sha256sum HerbOS-1.7.3-amd64.iso` |
+| macOS | `shasum -a 256 HerbOS-1.7.3-amd64.iso` |
 
 ## Make a bootable USB
 
@@ -23,7 +23,7 @@ The filename should be `HerbOS-1.7.2-amd64.iso`. Run the command for your platfo
 ### Windows with Rufus
 
 1. Open [Rufus](https://rufus.ie/en/) and select the USB drive under **Device**. Double-check the capacity.
-2. Choose **Disk or ISO image** in **Boot selection**, click **SELECT**, then open the 1.7.2 ISO.
+2. Choose **Disk or ISO image** in **Boot selection**, click **SELECT**, then open the 1.7.3 ISO.
 3. Click **START**. If Rufus offers a choice between ISO and DD modes, choose **DD Image mode** to preserve the disk layout. Confirm only after checking the selected USB drive.
 4. Wait for **READY**, then safely eject the drive. If Windows offers to format the written drive, cancel that prompt.
 
@@ -32,7 +32,7 @@ The filename should be `HerbOS-1.7.2-amd64.iso`. Run the command for your platfo
 ### Linux or macOS with balenaEtcher
 
 1. Download [balenaEtcher](https://etcher.balena.io/) for the computer you are using to create the USB.
-2. Open Etcher, choose **Flash from file** and select the 1.7.2 ISO.
+2. Open Etcher, choose **Flash from file** and select the 1.7.3 ISO.
 3. Choose **Select target**, check the USB name and capacity, then click **Flash!** Approve the operating system prompt if requested.
 4. Wait for writing and validation to finish, then eject the USB. If macOS offers to initialize the drive, choose **Eject** instead.
 
@@ -44,7 +44,7 @@ Connect the display and a USB keyboard or compatible remote. Insert the USB, pow
 
 Use a virtual machine. You can mount the ISO directly without a USB drive.
 
-1. Select your node, open storage that supports ISO images (usually **local**), then select **ISO Images → Upload**. Upload the 1.7.2 ISO.
+1. Select your node, open storage that supports ISO images (usually **local**), then select **ISO Images → Upload**. Upload the 1.7.3 ISO.
 2. Select **Create VM** and give it a name. Under **OS**, choose the uploaded ISO as the CD/DVD and select Linux.
 3. Start with these settings, based on the virtual hardware used to test the 1.5 installer.
 

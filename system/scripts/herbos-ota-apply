@@ -86,13 +86,13 @@ def enable_boot_splash(
     if str(target_root.resolve()) != "/":
         return
     try:
-        subprocess.run(["update-grub"], check=False, timeout=60)
-    except Exception:
-        pass
+        subprocess.run(["update-grub"], check=True, timeout=60)
+    except Exception as exc:
+        raise RuntimeError(f"update-grub failed during splash setup: {exc}") from exc
     try:
-        subprocess.run(["update-initramfs", "-u", "-k", "all"], check=False, timeout=180)
-    except Exception:
-        pass
+        subprocess.run(["update-initramfs", "-u", "-k", "all"], check=True, timeout=180)
+    except Exception as exc:
+        raise RuntimeError(f"update-initramfs failed during splash setup: {exc}") from exc
 
 
 def restore_snapshot(snapshot_dir: Path, target_root: Path, version_file: Path) -> str:

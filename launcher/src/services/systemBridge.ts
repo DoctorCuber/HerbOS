@@ -609,6 +609,35 @@ class HerbOSSystemBridge {
     return { ok: false, message: "Could not switch audio output." };
   }
 
+  public async cycleNextAudioSink(): Promise<{
+    ok: boolean;
+    activeSink?: string;
+    sinks?: AudioSinkItem[];
+    message?: string;
+  }> {
+    if (typeof fetch === "undefined" || isJsdom()) {
+      return { ok: true, activeSink: "Default Output", sinks: [], message: "Switched audio output" };
+    }
+    try {
+      const res = await fetch(`${this.backendBaseUrl}/api/audio/cycle`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: "{}",
+        signal: AbortSignal.timeout(10000)
+      });
+      const data = await res.json();
+      if (res.ok) return data;
+      return {
+        ok: false,
+        message: typeof data?.message === "string" ? data.message : "Could not switch audio output.",
+        activeSink: typeof data?.activeSink === "string" ? data.activeSink : undefined,
+        sinks: Array.isArray(data?.sinks) ? data.sinks : undefined
+      };
+    } catch {
+      return { ok: false, message: "Could not switch audio output." };
+    }
+  }
+
 
   public async fetchRemoteBindings(): Promise<Record<string, CustomKeyBinding>> {
     if (typeof fetch === "undefined" || isJsdom()) return {};
