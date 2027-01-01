@@ -1196,8 +1196,13 @@ class UniversalAppAdapterManager:
 
     def cycle_next_audio_sink(self) -> Dict[str, object]:
         sinks = self.list_audio_outputs()
-        if not sinks:
-            return {"ok": False, "message": "No audio outputs available"}
+        if len(sinks) < 2:
+            return {
+                "ok": False,
+                "message": "No other audio output available",
+                "sinks": sinks,
+                "activeSink": str((sinks[0].get("description") if sinks else "") or ""),
+            }
         active_idx = 0
         for idx, s in enumerate(sinks):
             if s.get("active"):
@@ -1359,7 +1364,7 @@ class UniversalAppAdapterManager:
         # A probe can finish after a remote volume change. It must never
         # overwrite the state managed by the volume commands.
 
-        sinks = self.list_audio_sinks()
+        sinks = self.list_audio_outputs()
         active_sink = ""
         for s in sinks:
             if s.get("active"):
@@ -1580,6 +1585,18 @@ def create_app() -> web.Application:
     async def handle_audio_sink_select(request: web.Request) -> web.Response:
         body = await request.json()
         res = await manager.io.change(manager.set_audio_sink, str(body.get("sinkId", "")))
+        if res.get("ok"):
+            await manager.broadcast({
+                "type": "VOLUME_OSD",
+                "volumePercent": res["volumePercent"],
+                "muted": res["muted"],
+                "activeAudioSink": res["activeSink"],
+                "theme": manager.theme,
+            })
+        return web.json_response(res)
+
+    async def handle_audio_cycle(request: web.Request) -> web.Response:
+        res = await manager.io.change(manager.cycle_next_audio_sink)
         if res.get("ok"):
             await manager.broadcast({
                 "type": "VOLUME_OSD",
@@ -1941,6 +1958,7 @@ def create_app() -> web.Application:
     app.router.add_post("/api/audio/volume", handle_audio_volume)
     app.router.add_get("/api/audio/sinks", handle_audio_sinks)
     app.router.add_post("/api/audio/sink", handle_audio_sink_select)
+    app.router.add_post("/api/audio/cycle", handle_audio_cycle)
     app.router.add_get("/api/settings", handle_get_settings)
     app.router.add_post("/api/settings", handle_post_settings)
     app.router.add_get("/api/hardware/status", handle_hardware_status)
