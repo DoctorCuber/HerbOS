@@ -322,9 +322,60 @@ def assemble(tmp, dest):
             shutil.copyfile(item, dest / "lib" / item.name)
 
 
+def os_release():
+    info = {}
+    path = Path("/etc/os-release")
+    if path.is_file():
+        for line in path.read_text().splitlines():
+            if "=" in line:
+                key, value = line.split("=", 1)
+                info[key] = value.strip().strip('"')
+    return info
+
+
+def is_debian_13():
+    info = os_release()
+    return info.get("ID") == "debian" and info.get("VERSION_ID") == "13"
+
+
+def build_in_debian_container():
+    """Ubuntu and other hosts ship a different ABI than the TV image."""
+    if os.environ.get("HERBOS_MIRROR_IN_DEBIAN") == "1":
+        raise SystemExit("Debian 13 is required to build the mirror runtime")
+    if shutil.which("docker") is None:
+        raise SystemExit(
+            "The mirror runtime must be built on Debian 13 amd64. "
+            "Build on Debian 13, or install Docker so this script can use a Debian 13 container."
+        )
+    uid, gid = os.getuid(), os.getgid()
+    print("Host is not Debian 13. Building the mirror runtime in debian:trixie.")
+    subprocess.run(
+        [
+            "docker", "run", "--rm",
+            "-v", f"{ROOT}:/src",
+            "-w", "/src",
+            "-e", "HERBOS_MIRROR_IN_DEBIAN=1",
+            "debian:trixie",
+            "bash", "-lc",
+            "export DEBIAN_FRONTEND=noninteractive; "
+            "apt-get update && apt-get install -y --no-install-recommends "
+            "ca-certificates cmake g++ make pkg-config python3 "
+            "libplist-dev libssl-dev libdbus-1-dev "
+            "libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev "
+            "libavahi-compat-libdnssd-dev && "
+            "python3 scripts/prepare-mirror.py && "
+            f"chown -R {uid}:{gid} dist/mirror-runtime dist/mirror-downloads",
+        ],
+        check=True,
+    )
+
+
 def main():
     if os.uname().machine != "x86_64":
         raise SystemExit("Build on Debian 13 amd64")
+    if not is_debian_13():
+        build_in_debian_container()
+        return
     CACHE.mkdir(exist_ok=True, parents=True)
     with tempfile.TemporaryDirectory(dir=DIST) as work:
         tmp = Path(work)

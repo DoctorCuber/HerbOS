@@ -45,7 +45,7 @@ unsquashfs -no-progress -d "$root" "$build/base.squashfs"
 if grep -q '^rltv:' "$root/etc/passwd"; then
     sed -i -E 's/^rltv-ota:/herbos-ota:/; s/^rltv:/herbos:/' \
         "$root/etc/passwd" "$root/etc/shadow" "$root/etc/group" "$root/etc/gshadow"
-    sed -i 's#/home/rltv#/home/herbos#g' "$root/etc/passwd"
+    sed -i 's#/home/rltv#/home/herbos#g; s#/var/lib/rltv/#/var/lib/herbos/#g' "$root/etc/passwd"
     sed -i -E 's/\brltv-ota\b/herbos-ota/g; s/\brltv\b/herbos/g' \
         "$root/etc/group" "$root/etc/gshadow" "$root/etc/subuid" "$root/etc/subgid"
     if [[ -d $root/home/rltv && ! -e $root/home/herbos ]]; then
@@ -53,14 +53,44 @@ if grep -q '^rltv:' "$root/etc/passwd"; then
     fi
 fi
 rm -rf "$root/opt/rltv" "$root/opt/herbos" "$root/etc/rltv" "$root/var/lib/rltv" \
-    "$root/usr/share/plymouth/themes/rltv" "$root/etc/systemd/system/herbos-waydroid.service"
+    "$root/usr/share/plymouth/themes/rltv" "$root/etc/systemd/system/herbos-waydroid.service" \
+    "$root/etc/calamares/branding/rltv"
 rm -f "$root"/etc/systemd/system/rltv-*.service \
     "$root"/etc/systemd/system/*.wants/rltv-*.service \
     "$root"/etc/systemd/system/*.target.wants/rltv-*.service \
     "$root"/usr/local/bin/rltv-* "$root"/usr/local/sbin/rltv-* \
     "$root"/etc/udev/rules.d/99-rltv-*.rules \
     "$root"/etc/sudoers.d/*rltv* \
-    "$root"/etc/ssh/sshd_config.d/*rltv*
+    "$root"/etc/ssh/sshd_config.d/*rltv* \
+    "$root"/etc/profile.d/zz-rltv-kiosk.sh \
+    "$root"/etc/NetworkManager/conf.d/10-rltv-auto-dhcp.conf \
+    "$root"/etc/systemd/logind.conf.d/90-rltv-power-key.conf \
+    "$root"/etc/modules-load.d/rltv-hw.conf
+# The 1.6.4 login files still exec the deleted RLTV session on tty1.
+# Leaving that hook in place makes the kiosk restart forever.
+python3 - "$root" <<'PY'
+from pathlib import Path
+import sys
+root = Path(sys.argv[1])
+hook = (
+    'if [ -z "${DISPLAY:-}" ] && [ -z "${WAYLAND_DISPLAY:-}" ] && '
+    '[ "$(tty 2>/dev/null || true)" = "/dev/tty1" ]; then\n'
+    "    exec /opt/rltv/system/wayland/rltv-session.sh\n"
+    "fi\n"
+)
+for rel in ("home/herbos/.profile", "etc/skel/.profile", "home/herbos/.bashrc", "etc/skel/.bashrc"):
+    path = root / rel
+    if path.is_file():
+        text = path.read_text()
+        if hook in text:
+            path.write_text(text.replace(hook, ""))
+PY
+mkdir -p "$root/var/lib/herbos/ota"/{downloads,staging,rollback}
+if id_line=$(grep '^herbos-ota:' "$root/etc/passwd"); then
+    ota_uid=$(cut -d: -f3 <<<"$id_line")
+    ota_gid=$(cut -d: -f4 <<<"$id_line")
+    chown -R "$ota_uid:$ota_gid" "$root/var/lib/herbos/ota"
+fi
 echo herbos > "$root/etc/hostname"
 sed -i 's/\brltv-os\b/herbos/g' "$root/etc/hosts"
 "$repo/scripts/configure-system.sh" "$build/overlay"
@@ -136,6 +166,12 @@ fi
 test -x "$root/opt/herbos/system/mirror/runtime/uxplay"
 test -x "$root/opt/herbos/system/jellyfin/player/bin/jellyfinmediaplayer"
 test -x "$root/opt/herbos/system/wayland/herbos-cage"
+test ! -e "$root/etc/profile.d/zz-rltv-kiosk.sh"
+if grep -R -n 'rltv-session.sh' "$root/home/herbos" "$root/etc/skel" "$root/etc/profile.d" >/dev/null; then
+    echo "Legacy RLTV login hook is still present" >&2
+    exit 1
+fi
+grep -q '^herbos-ota:.*:/var/lib/herbos/ota:' "$root/etc/passwd"
 cat > "$disc/boot/grub/grub.cfg" <<CFG
 set default=0
 set timeout=6

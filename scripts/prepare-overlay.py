@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build the private TV compositor against Debian 13's installed wlroots ABI."""
 import hashlib
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -22,7 +23,48 @@ def replace(path, old, new):
     path.write_text(text.replace(old, new))
 
 
+def have_debian_wlroots():
+    return shutil.which("pkg-config") is not None and subprocess.run(
+        ["pkg-config", "--exists", "wlroots-0.18"],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    ).returncode == 0
+
+
+def build_in_debian_container():
+    """Ubuntu and other hosts ship a different wlroots ABI than the TV image."""
+    if os.environ.get("HERBOS_OVERLAY_IN_DEBIAN") == "1":
+        raise SystemExit("Debian 13 wlroots 0.18 is required to build herbos-cage")
+    if shutil.which("docker") is None:
+        raise SystemExit(
+            "herbos-cage must be built against Debian 13 wlroots 0.18. "
+            "Build on Debian 13, or install Docker so this script can use a Debian 13 container."
+        )
+    uid, gid = os.getuid(), os.getgid()
+    print("Host wlroots is not Debian 13's 0.18 ABI. Building herbos-cage in debian:trixie.")
+    subprocess.run(
+        [
+            "docker", "run", "--rm",
+            "-v", f"{ROOT}:/src",
+            "-w", "/src",
+            "-e", "HERBOS_OVERLAY_IN_DEBIAN=1",
+            "debian:trixie",
+            "bash", "-lc",
+            "export DEBIAN_FRONTEND=noninteractive; "
+            "apt-get update && apt-get install -y --no-install-recommends "
+            "meson ninja-build pkg-config gcc libc6-dev python3 python3-pil "
+            "libwlroots-0.18-dev libwayland-dev libxkbcommon-dev wayland-protocols && "
+            "python3 scripts/prepare-overlay.py && "
+            f"chown -R {uid}:{gid} dist/herbos-cage dist/cage-LICENSE dist/cage_0.2.0.orig.tar.gz",
+        ],
+        check=True,
+    )
+
+
 def main():
+    if not have_debian_wlroots():
+        build_in_debian_container()
+        return
     DIST.mkdir(exist_ok=True)
     archive = DIST / "cage_0.2.0.orig.tar.gz"
     if not archive.exists():
