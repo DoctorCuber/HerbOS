@@ -17,6 +17,15 @@ case "$(sha256sum "$base" | cut -d" " -f1)" in
     096286187bce25523e6cb02b3adbcdbf7a3db9bba8a52ffcdd9565b67d8bc13f) ;;
     *) echo "Unknown base ISO" >&2; exit 1 ;;
 esac
+if [[ ! -f $out/$package || ! -f $out/$package.sha256 ]]; then
+    echo "Build the $version update package first:" >&2
+    echo "  ./scripts/build-launcher.sh" >&2
+    echo "  python3 scripts/prepare-jellyfin.py" >&2
+    echo "  python3 scripts/prepare-overlay.py" >&2
+    echo "  python3 scripts/prepare-mirror.py" >&2
+    echo "  python3 scripts/build-beta-ota.py" >&2
+    exit 1
+fi
 (cd "$out"; sha256sum -c "$package.sha256")
 build=$(mktemp -d /var/tmp/herbos-iso.XXXXXXXX)
 trap 'rm -rf -- "$build"' EXIT

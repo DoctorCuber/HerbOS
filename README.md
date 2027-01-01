@@ -34,13 +34,17 @@ Use a 64-bit Intel or AMD PC with at least 2 GB of RAM. Connect the display over
 4. Choose **Try live** to check picture, sound, and navigation. Choose **Install** only after the confirmation screen shows the correct disk.
 5. On Home, scan the QR code with a phone on the same trusted network, or use a keyboard or remote.
 
-The current source version is **1.6.4**. After a GitHub-capable image is installed, later versions arrive through Software Updates. Read [VersionControl.md](VersionControl.md) for the release process that reaches every HerbOS TV.
+The current source version is **1.7.0**. After a GitHub-capable image is installed, later versions arrive through Software Updates. Read [VersionControl.md](VersionControl.md) for the release process that reaches every HerbOS TV.
+
+## New in 1.7.0
+
+TV apps and launcher screens keep remote scrolling and hide the desktop scrollbar that used to sit on the right of the picture.
+
+This tree also includes the HerbOS identity, Brave as the Browser app, Widevine protected playback, wired Xbox 360 controller mapping, display mirroring, Wi-Fi setup, Tailscale login from Settings, and GitHub Release updates.
 
 ## New in 1.6.4
 
 Plug in a second monitor, TV, or projector and HerbOS shows the same picture on every connected display. The image is scaled to fit each screen. Hot-plugging keeps the mirror. Unplugging the extra display leaves the remaining screen on the normal full-screen layout.
-
-This tree also includes Brave as the Browser app, wired Xbox 360 controller mapping, Wi-Fi setup, Tailscale login from Settings, and GitHub Release updates.
 
 ## How HerbOS works
 
@@ -187,8 +191,8 @@ python3 scripts/build-beta-ota.py
 The archive and checksum land in `dist/<version>/`:
 
 ```text
-dist/1.6.4/herbos-1.6.4-amd64.tar.gz
-dist/1.6.4/herbos-1.6.4-amd64.tar.gz.sha256
+dist/1.7.0/herbos-1.7.0-amd64.tar.gz
+dist/1.7.0/herbos-1.7.0-amd64.tar.gz.sha256
 ```
 
 4. Build the installer. The version must be a stable `X.Y.Z` value, and `dist/<version>/HerbOS-<version>-amd64.iso` must not already exist:
@@ -200,8 +204,8 @@ sudo ./scripts/build-stable-iso.sh dist/base/HerbOS-1.6.4-amd64.iso
 5. Confirm the output:
 
 ```sh
-ls -lh dist/1.6.4/HerbOS-1.6.4-amd64.iso dist/1.6.4/HerbOS-1.6.4-amd64.iso.sha256
-(cd dist/1.6.4 && sha256sum -c HerbOS-1.6.4-amd64.iso.sha256)
+ls -lh dist/1.7.0/HerbOS-1.7.0-amd64.iso dist/1.7.0/HerbOS-1.7.0-amd64.iso.sha256
+(cd dist/1.7.0 && sha256sum -c HerbOS-1.7.0-amd64.iso.sha256)
 ```
 
 Write that ISO to USB or attach it in Proxmox with the [installation guide](docs/INSTALL.md). **Flashing a USB drive erases it. Installation can erase the target disk.** Try the live session first, then install only after you confirm the disk name and capacity.

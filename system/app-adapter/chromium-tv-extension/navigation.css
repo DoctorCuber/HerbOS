@@ -1,3 +1,10 @@
+/* TV apps stay remote-driven. Keep page scrolling and hide website scrollbars. */
+html, body, * { scrollbar-width: none !important; }
+html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
 /* Shared high-contrast remote ring. No scaling or layout shifts. */
 html.herbos-remote, html.herbos-remote * { cursor: none !important; }
 html.herbos-remote body .herbos-spatial-focus {

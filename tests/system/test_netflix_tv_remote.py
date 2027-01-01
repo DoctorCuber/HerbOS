@@ -13,6 +13,9 @@ def test_netflix_tv_extension_manifest_assets_and_native_watch_player():
     assert len(shared) == 1
     assert shared[0]["js"] == ["navigation.js", "content_script.js"]
     assert shared[0]["css"] == ["navigation.css"]
+    nav_css = (EXT_DIR / "navigation.css").read_text(encoding="utf-8")
+    assert "scrollbar-width: none !important" in nav_css
+    assert "::-webkit-scrollbar" in nav_css
     assert not any(domain in str(scripts) for domain in ("netflix.com", "sonyliv.com", "spotify.com"))
     for bundle in scripts:
         for asset in bundle.get("css", []) + bundle.get("js", []):
