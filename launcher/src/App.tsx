@@ -685,6 +685,33 @@ export const App: React.FC = () => {
     }).catch(() => {}).finally(() => { polling.current = false; });
   }, []);
 
+  const handleSwitchAudioSink = useCallback(() => {
+    if (telemetry.audioSinks.length > 0 && telemetry.audioSinks.length < 2) {
+      showToast("No other audio output available");
+      return;
+    }
+    systemBridge.cycleNextAudioSink().then((res) => {
+      if (res?.ok && typeof res.activeSink === "string" && res.activeSink) {
+        const nextSink = res.activeSink;
+        setVolHudSink(nextSink);
+        setTelemetry((cur) => ({
+          ...cur,
+          activeAudioSink: nextSink,
+          audioSinks: Array.isArray(res.sinks) && res.sinks.length > 0
+            ? res.sinks.map((sink) => ({
+                ...sink,
+                active: sink.description === nextSink || sink.name === nextSink || sink.id === nextSink
+              }))
+            : cur.audioSinks
+        }));
+        showToast(`Audio: ${nextSink}`);
+        refreshTelemetry();
+        return;
+      }
+      showToast(res?.message || "No other audio output available");
+    });
+  }, [refreshTelemetry, showToast, telemetry.audioSinks]);
+
   useEffect(() => {
     saveCommunityPreferences(communityPreferences);
   }, [communityPreferences]);
@@ -1006,10 +1033,7 @@ export const App: React.FC = () => {
         return;
       }
       if (task === "system:next_audio_sink") {
-        systemBridge.executeRemoteTask("system:next_audio_sink").then((res) => {
-          if (res.activeSink) showToast(`Audio Output: ${res.activeSink}`);
-          refreshTelemetry();
-        });
+        handleSwitchAudioSink();
         return;
       }
       if (task === "system:osk") {
@@ -1045,7 +1069,7 @@ export const App: React.FC = () => {
       showToast,
       handleAdjustVolume,
       handleToggleMute,
-      refreshTelemetry,
+      handleSwitchAudioSink,
       openOsk,
       searchQuery,
       closeOsk
@@ -2072,16 +2096,7 @@ export const App: React.FC = () => {
         }}
         onAdjustVolume={handleAdjustVolume}
         onToggleMute={handleToggleMute}
-        onSwitchAudioSink={() => {
-          systemBridge.executeRemoteTask("system:next_audio_sink").then((res) => {
-            if (res && typeof res.activeSink === "string") {
-              setVolHudSink(res.activeSink);
-              showToast(`Audio: ${res.activeSink}`);
-            } else {
-              showToast("No other audio output available");
-            }
-          });
-        }}
+        onSwitchAudioSink={handleSwitchAudioSink}
         onChangeBrightness={handleChangeBrightness}
         onChangeTheme={handleChangeTheme}
         onChangeThemeMode={handleChangeThemeMode}
