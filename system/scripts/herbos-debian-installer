@@ -365,13 +365,28 @@ FSTABEOF
         echo "XXX"
         # Purge live-boot packages ONLY inside the installed target so installed disk has zero live-session hooks
         mkdir -p "${TARGET_MNT}/etc/plymouth"
-        cat > "${TARGET_MNT}/etc/plymouth/plymouthd.conf" << 'PLYMOUTHDEOF'
+        if [ -f "${TARGET_MNT}/opt/herbos/system/configuration/plymouthd.conf" ]; then
+            cp -f "${TARGET_MNT}/opt/herbos/system/configuration/plymouthd.conf" \
+                "${TARGET_MNT}/etc/plymouth/plymouthd.conf"
+        else
+            cat > "${TARGET_MNT}/etc/plymouth/plymouthd.conf" << 'PLYMOUTHDEOF'
 [Daemon]
 Theme=herbos
 ShowDelay=0
 PLYMOUTHDEOF
+        fi
         chroot "${TARGET_MNT}" /usr/bin/dpkg --purge live-boot live-boot-initramfs-tools >>"${INSTALL_LOG}" 2>&1 || true
-        chroot "${TARGET_MNT}" /usr/sbin/update-initramfs -u -k all >>"${INSTALL_LOG}" 2>&1 || true
+        if [ -x "${TARGET_MNT}/usr/sbin/plymouth-set-default-theme" ]; then
+            chroot "${TARGET_MNT}" /usr/sbin/plymouth-set-default-theme herbos >>"${INSTALL_LOG}" 2>&1
+        fi
+        chroot "${TARGET_MNT}" /usr/sbin/update-initramfs -u -k all >>"${INSTALL_LOG}" 2>&1
+        local installed_initrd=""
+        installed_initrd=$(ls "${TARGET_MNT}"/boot/initrd.img-* 2>/dev/null | sort -V | tail -n 1 || true)
+        [ -n "${installed_initrd}" ] && [ -s "${installed_initrd}" ] || exit 1
+        chroot "${TARGET_MNT}" /usr/bin/lsinitramfs "/boot/$(basename "${installed_initrd}")" > /tmp/herbos-installed-initrd.list
+        grep -Eq '(^|/)plymouthd$' /tmp/herbos-installed-initrd.list
+        grep -q 'plymouth/themes/herbos/' /tmp/herbos-installed-initrd.list
+        grep -q 'plymouthd.conf' /tmp/herbos-installed-initrd.list
 
         echo 78
         echo "XXX"

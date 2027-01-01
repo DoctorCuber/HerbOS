@@ -24,6 +24,7 @@ main() {
              "${TARGET_ROOT}/etc/herbos" \
              "${TARGET_ROOT}/etc/plymouth" \
              "${TARGET_ROOT}/etc/systemd/system/getty@tty1.service.d" \
+             "${TARGET_ROOT}/etc/systemd/system/plymouth-quit.service.d" \
              "${TARGET_ROOT}/etc/udev/rules.d" \
              "${TARGET_ROOT}/usr/local/bin" \
              "${TARGET_ROOT}/usr/share/plymouth/themes/herbos" \
@@ -145,6 +146,10 @@ OSEOF
           "${TARGET_ROOT}/usr/share/plymouth/themes/herbos/"
     cp -f "${ROOT_DIR}/system/configuration/plymouthd.conf" \
           "${TARGET_ROOT}/etc/plymouth/plymouthd.conf"
+    ln -sfn /usr/share/plymouth/themes/herbos/herbos.plymouth \
+            "${TARGET_ROOT}/usr/share/plymouth/themes/default.plymouth"
+    cp -f "${ROOT_DIR}/system/configuration/plymouth-quit-herbos.conf" \
+          "${TARGET_ROOT}/etc/systemd/system/plymouth-quit.service.d/herbos-kiosk.conf"
 
     log "HerbOS system configuration staged successfully in ${TARGET_ROOT}"
 }

@@ -117,6 +117,9 @@ chmod -R a+rX,go-w "$build/overlay"
 chmod 440 "$build/overlay/etc/sudoers.d/herbos-ota"
 cp -af "$build/overlay/." "$root/"
 cp "$root/etc/herbos/os-release" "$root/etc/os-release"
+# Overlay copies the HerbOS theme. Install Plymouth afterwards so the rebuilt
+# initrd can pack plymouthd, the herbos theme, and plymouthd.conf.
+"$repo/scripts/install-plymouth.sh" --root "$root"
 mkdir -p "$root/home/herbos/.kodi/userdata" \
     "$root/etc/systemd/system/multi-user.target.wants" \
     "$root/etc/systemd/system/graphical.target.wants"
@@ -186,22 +189,27 @@ if grep -R -n 'rltv-session.sh' "$root/home/herbos" "$root/etc/skel" "$root/etc/
     exit 1
 fi
 grep -q '^herbos-ota:.*:/var/lib/herbos/ota:' "$root/etc/passwd"
-# Live boot uses the ISO initrd, which still comes from the 1.6.4 base.
-# Rebuild it after the HerbOS Plymouth theme is in the root filesystem.
-if [[ $(uname -m) == x86_64 ]]; then
-    mount --bind /dev "$root/dev"
-    mount --bind /dev/pts "$root/dev/pts"
-    mount -t proc proc "$root/proc"
-    mount -t sysfs sysfs "$root/sys"
-    mount -t tmpfs tmpfs "$root/run"
-    mkdir -p "$root/etc/plymouth"
-    printf '%s\n' '[Daemon]' 'Theme=herbos' 'ShowDelay=0' > "$root/etc/plymouth/plymouthd.conf"
-    chroot "$root" /usr/sbin/update-initramfs -u -k all
-    rebuilt_initrd=$(ls -1t "$root"/boot/initrd.img-* | head -n 1)
-    test -s "$rebuilt_initrd"
-    cp -f "$rebuilt_initrd" "$disc/boot/initrd.img"
-    umount "$root/run" "$root/sys" "$root/proc" "$root/dev/pts" "$root/dev"
+# Live boot uses the ISO initrd. Rebuild it after Plymouth and the HerbOS theme
+# are in the root filesystem, then refuse to ship an initrd without those files.
+if [[ $(uname -m) != x86_64 ]]; then
+    echo "Plymouth initrd rebuild requires an x86_64 build host" >&2
+    exit 1
 fi
+mount --bind /dev "$root/dev"
+mount --bind /dev/pts "$root/dev/pts"
+mount -t proc proc "$root/proc"
+mount -t sysfs sysfs "$root/sys"
+mount -t tmpfs tmpfs "$root/run"
+mkdir -p "$root/etc/plymouth"
+cp -f "$repo/system/configuration/plymouthd.conf" "$root/etc/plymouth/plymouthd.conf"
+chroot "$root" /usr/sbin/plymouth-set-default-theme herbos
+chroot "$root" /usr/sbin/update-initramfs -u -k all
+rebuilt_initrd=$(ls -1t "$root"/boot/initrd.img-* | head -n 1)
+test -s "$rebuilt_initrd"
+python3 "$repo/scripts/check-initrd-plymouth.py" "$rebuilt_initrd"
+cp -f "$rebuilt_initrd" "$disc/boot/initrd.img"
+python3 "$repo/scripts/check-initrd-plymouth.py" "$disc/boot/initrd.img"
+umount "$root/run" "$root/sys" "$root/proc" "$root/dev/pts" "$root/dev"
 cat > "$disc/boot/grub/grub.cfg" <<CFG
 set default=0
 set timeout=6

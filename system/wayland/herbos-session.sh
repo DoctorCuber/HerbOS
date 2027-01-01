@@ -109,12 +109,29 @@ has_display_gpu() {
     return 1
 }
 
-if command -v plymouth >/dev/null 2>&1 && plymouth --ping >/dev/null 2>&1; then
-    sudo -n plymouth quit --retain-splash >/dev/null 2>&1 || true
-fi
+quit_plymouth_when_compositor_ready() {
+    sudo -n mkdir -p /run/herbos >/dev/null 2>&1 || mkdir -p /run/herbos >/dev/null 2>&1 || true
+    (
+        local i sock
+        for i in $(seq 1 150); do
+            for sock in "${XDG_RUNTIME_DIR}/wayland-0" "/run/user/$(id -u)/wayland-0"; do
+                if [ -S "$sock" ]; then
+                    sudo -n touch /run/herbos/compositor-ready >/dev/null 2>&1 || touch /run/herbos/compositor-ready >/dev/null 2>&1 || true
+                    if command -v plymouth >/dev/null 2>&1 && plymouth --ping >/dev/null 2>&1; then
+                        sudo -n plymouth quit --retain-splash >/dev/null 2>&1 || plymouth quit --retain-splash >/dev/null 2>&1 || true
+                    fi
+                    exit 0
+                fi
+            done
+            sleep 0.2
+        done
+    ) >/dev/null 2>&1 &
+    disown $! 2>/dev/null || true
+}
 
 LAUNCH_CMD="/usr/local/bin/herbos-app-supervisor"
 echo "[HerbOS-SESSION] Starting Wayland Compositor with command: ${LAUNCH_CMD}"
+quit_plymouth_when_compositor_ready
 if [ -S /run/seatd.sock ] && [ -w /run/seatd.sock ]; then
     export LIBSEAT_BACKEND=seatd
 fi
