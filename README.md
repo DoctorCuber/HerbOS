@@ -34,7 +34,11 @@ Use a 64-bit Intel or AMD PC with at least 2 GB of RAM. Connect the display over
 4. Choose **Try live** to check picture, sound, and navigation. Choose **Install** only after the confirmation screen shows the correct disk.
 5. On Home, scan the QR code with a phone on the same trusted network, or use a keyboard or remote.
 
-The current source version is **1.7.2**. After a GitHub-capable image is installed, later versions arrive through Software Updates. Read [VersionControl.md](VersionControl.md) for the release process that reaches every HerbOS TV.
+The current source version is **1.7.3**. After a GitHub-capable image is installed, later versions arrive through Software Updates. Read [VersionControl.md](VersionControl.md) for the release process that reaches every HerbOS TV.
+
+## New in 1.7.3
+
+Installed laptop and TV boot shows only the HerbOS splash from power-on until Home. USB live media can still show the Try live and Install menu. Quick controls work from the overlay, including switching audio outputs. A 1.7.3 image is treated as working only after the automated suite and an installed VM pass described in [docs/RELEASE-1.7.3.md](docs/RELEASE-1.7.3.md).
 
 ## New in 1.7.2
 
@@ -199,8 +203,8 @@ python3 scripts/build-beta-ota.py
 The archive and checksum land in `dist/<version>/`:
 
 ```text
-dist/1.7.2/herbos-1.7.2-amd64.tar.gz
-dist/1.7.2/herbos-1.7.2-amd64.tar.gz.sha256
+dist/1.7.3/herbos-1.7.3-amd64.tar.gz
+dist/1.7.3/herbos-1.7.3-amd64.tar.gz.sha256
 ```
 
 4. Build the installer. The version must be a stable `X.Y.Z` value, and `dist/<version>/HerbOS-<version>-amd64.iso` must not already exist:
@@ -212,8 +216,8 @@ sudo ./scripts/build-stable-iso.sh dist/base/HerbOS-1.6.4-amd64.iso
 5. Confirm the output:
 
 ```sh
-ls -lh dist/1.7.2/HerbOS-1.7.2-amd64.iso dist/1.7.2/HerbOS-1.7.2-amd64.iso.sha256
-(cd dist/1.7.2 && sha256sum -c HerbOS-1.7.2-amd64.iso.sha256)
+ls -lh dist/1.7.3/HerbOS-1.7.3-amd64.iso dist/1.7.3/HerbOS-1.7.3-amd64.iso.sha256
+(cd dist/1.7.3 && sha256sum -c HerbOS-1.7.3-amd64.iso.sha256)
 ```
 
 Write that ISO to USB or attach it in Proxmox with the [installation guide](docs/INSTALL.md). **Flashing a USB drive erases it. Installation can erase the target disk.** Try the live session first, then install only after you confirm the disk name and capacity.

@@ -75,9 +75,9 @@ Publish a beta or development build as a GitHub prerelease. Publish a stable bui
 
 Use versions the updater already understands:
 
-- Stable: `1.7.2`
-- Beta: `1.7.2-beta1`
-- Tags: `v1.7.2`, `v1.7.2-beta1`
+- Stable: `1.7.3`
+- Beta: `1.7.3-beta1`
+- Tags: `v1.7.3`, `v1.7.3-beta1`
 
 Set the same version in [`system/configuration/version`](system/configuration/version) and [`launcher/package.json`](launcher/package.json) before building.
 
@@ -117,14 +117,14 @@ Do this from a clean checkout of the commit you intend to ship.
 
 ### 1. Set the version
 
-Edit both files to the new version, for example `1.7.2`:
+Edit both files to the new version, for example `1.7.3`:
 
 ```sh
 $EDITOR system/configuration/version
 $EDITOR launcher/package.json
 ```
 
-Write release notes, for example `docs/RELEASE-1.7.2.md`.
+Write release notes, for example `docs/RELEASE-1.7.3.md`.
 
 ### 2. Build the update package
 
@@ -139,34 +139,34 @@ python3 scripts/build-beta-ota.py
 Confirm the archive:
 
 ```sh
-ls -lh dist/1.7.2/herbos-1.7.2-amd64.tar.gz
-(cd dist/1.7.2 && sha256sum -c herbos-1.7.2-amd64.tar.gz.sha256)
+ls -lh dist/1.7.3/herbos-1.7.3-amd64.tar.gz
+(cd dist/1.7.3 && sha256sum -c herbos-1.7.3-amd64.tar.gz.sha256)
 ```
 
 ### 3. Sign the GitHub manifest
 
 ```sh
 python3 scripts/publish-github-ota.py \
-  dist/1.7.2/herbos-1.7.2-amd64.tar.gz \
-  --version 1.7.2 \
+  dist/1.7.3/herbos-1.7.3-amd64.tar.gz \
+  --version 1.7.3 \
   --channel stable \
   --min-version 1.5.0 \
-  --name "HerbOS 1.7.2" \
-  --notes-file docs/RELEASE-1.7.2.md
+  --name "HerbOS 1.7.3" \
+  --notes-file docs/RELEASE-1.7.3.md
 ```
 
 That command writes:
 
 ```text
-dist/1.7.2/manifest.json
-dist/1.7.2/herbos-1.7.2-amd64.tar.gz.sha256
+dist/1.7.3/manifest.json
+dist/1.7.3/herbos-1.7.3-amd64.tar.gz.sha256
 ```
 
 Open `manifest.json` and confirm:
 
 - `latest_version` is the new version
 - `channel` is the channel you intend
-- `package_url` is `https://github.com/DoctorCuber/HerbOS/releases/download/v1.7.2/herbos-1.7.2-amd64.tar.gz`
+- `package_url` is `https://github.com/DoctorCuber/HerbOS/releases/download/v1.7.3/herbos-1.7.3-amd64.tar.gz`
 - `sha256` matches the archive
 - `signature` is present
 
@@ -177,9 +177,9 @@ Open `manifest.json` and confirm:
 Commit the source that produced the package. Tag that commit with the same version the manifest uses:
 
 ```sh
-git tag -a v1.7.2 -m "HerbOS 1.7.2"
+git tag -a v1.7.3 -m "HerbOS 1.7.3"
 git push origin HEAD
-git push origin v1.7.2
+git push origin v1.7.3
 ```
 
 The tag marks the source. The release assets carry the built package.
@@ -190,25 +190,25 @@ Review the signed files, then upload:
 
 ```sh
 python3 scripts/publish-github-ota.py \
-  dist/1.7.2/herbos-1.7.2-amd64.tar.gz \
-  --version 1.7.2 \
+  dist/1.7.3/herbos-1.7.3-amd64.tar.gz \
+  --version 1.7.3 \
   --channel stable \
   --min-version 1.5.0 \
-  --name "HerbOS 1.7.2" \
-  --notes-file docs/RELEASE-1.7.2.md \
+  --name "HerbOS 1.7.3" \
+  --notes-file docs/RELEASE-1.7.3.md \
   --upload
 ```
 
 For beta or development, pass `--channel beta` or `--channel development`. The upload marks those GitHub releases as prereleases so Stable TVs skip them.
 
-If you prefer the GitHub website or `gh` directly, create the release for tag `v1.7.2` and attach the same three files. The asset names must match the signed manifest exactly, including `manifest.json`.
+If you prefer the GitHub website or `gh` directly, create the release for tag `v1.7.3` and attach the same three files. The asset names must match the signed manifest exactly, including `manifest.json`.
 
 To attach a new installer ISO to the same release:
 
 ```sh
-gh release upload v1.7.2 \
-  dist/1.7.2/HerbOS-1.7.2-amd64.iso \
-  dist/1.7.2/HerbOS-1.7.2-amd64.iso.sha256
+gh release upload v1.7.3 \
+  dist/1.7.3/HerbOS-1.7.3-amd64.iso \
+  dist/1.7.3/HerbOS-1.7.3-amd64.iso.sha256
 ```
 
 Build that ISO with the steps in [README.md](README.md) before uploading it.
@@ -216,10 +216,10 @@ Build that ISO with the steps in [README.md](README.md) before uploading it.
 ### 6. Verify the public assets
 
 ```sh
-curl -fsSL https://github.com/DoctorCuber/HerbOS/releases/download/v1.7.2/manifest.json
-curl -fsSL -o /tmp/herbos-1.7.2-amd64.tar.gz \
-  https://github.com/DoctorCuber/HerbOS/releases/download/v1.7.2/herbos-1.7.2-amd64.tar.gz
-sha256sum /tmp/herbos-1.7.2-amd64.tar.gz
+curl -fsSL https://github.com/DoctorCuber/HerbOS/releases/download/v1.7.3/manifest.json
+curl -fsSL -o /tmp/herbos-1.7.3-amd64.tar.gz \
+  https://github.com/DoctorCuber/HerbOS/releases/download/v1.7.3/herbos-1.7.3-amd64.tar.gz
+sha256sum /tmp/herbos-1.7.3-amd64.tar.gz
 ```
 
 The downloaded hash must match `sha256` in `manifest.json`. Then check one TV: **Settings → Software Updates → Check for updates**. The new version should appear, download, verify, install, and survive a restart.
