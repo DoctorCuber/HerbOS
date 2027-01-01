@@ -35,7 +35,7 @@ def test_ota_ships_splash_theme_and_enables_it():
     assert "update-initramfs" in apply
 
 
-def test_ota_apply_adds_splash_to_grub(tmp_path):
+def _load_ota_apply():
     import importlib.machinery
     import importlib.util
 
@@ -45,6 +45,24 @@ def test_ota_apply_adds_splash_to_grub(tmp_path):
     spec = importlib.util.spec_from_loader(loader.name, loader)
     module = importlib.util.module_from_spec(spec)
     loader.exec_module(module)
+    return module
+
+
+def _force_live_root(module, root, monkeypatch):
+    real_resolve = type(root).resolve
+    real_root = real_resolve(root)
+
+    def resolve_as_live_root(self, *args, **kwargs):
+        resolved = real_resolve(self, *args, **kwargs)
+        if resolved == real_root:
+            return type(root)("/")
+        return resolved
+
+    monkeypatch.setattr(module.Path, "resolve", resolve_as_live_root)
+
+
+def test_ota_apply_adds_splash_to_grub(tmp_path):
+    module = _load_ota_apply()
 
     root = tmp_path / "tv"
     grub = root / "etc/default/grub"
@@ -58,3 +76,133 @@ def test_ota_apply_adds_splash_to_grub(tmp_path):
     assert "splash" in grub.read_text(encoding="utf-8")
     assert "etc/default/grub" in backed_up
     assert "splash" not in (backup / "etc/default/grub").read_text(encoding="utf-8")
+
+
+def test_ota_splash_setup_fails_if_update_grub_fails(tmp_path, monkeypatch):
+    import subprocess
+
+    module = _load_ota_apply()
+    root = tmp_path / "tv"
+    grub = root / "etc/default/grub"
+    grub.parent.mkdir(parents=True)
+    grub.write_text('GRUB_CMDLINE_LINUX_DEFAULT="quiet console=ttyS0,115200 console=tty0"\n', encoding="utf-8")
+    backup = tmp_path / "backup"
+    backup.mkdir()
+    _force_live_root(module, root, monkeypatch)
+
+    def fail_grub(cmd, check=False, timeout=None, **kwargs):
+        if list(cmd)[:1] == ["update-grub"]:
+            if check:
+                raise subprocess.CalledProcessError(1, cmd)
+            return subprocess.CompletedProcess(cmd, 1)
+        return subprocess.CompletedProcess(cmd, 0)
+
+    monkeypatch.setattr(subprocess, "run", fail_grub)
+    try:
+        module.enable_boot_splash(root, backup, [], [])
+        raise AssertionError("enable_boot_splash ignored a failed update-grub")
+    except RuntimeError as exc:
+        assert "update-grub failed" in str(exc)
+
+
+def test_ota_splash_setup_fails_if_update_initramfs_fails(tmp_path, monkeypatch):
+    import subprocess
+
+    module = _load_ota_apply()
+    root = tmp_path / "tv"
+    grub = root / "etc/default/grub"
+    grub.parent.mkdir(parents=True)
+    grub.write_text('GRUB_CMDLINE_LINUX_DEFAULT="quiet splash console=ttyS0,115200 console=tty0"\n', encoding="utf-8")
+    backup = tmp_path / "backup"
+    backup.mkdir()
+    _force_live_root(module, root, monkeypatch)
+
+    def fail_initramfs(cmd, check=False, timeout=None, **kwargs):
+        if list(cmd)[:1] == ["update-initramfs"]:
+            if check:
+                raise subprocess.CalledProcessError(1, cmd)
+            return subprocess.CompletedProcess(cmd, 1)
+        return subprocess.CompletedProcess(cmd, 0)
+
+    monkeypatch.setattr(subprocess, "run", fail_initramfs)
+    try:
+        module.enable_boot_splash(root, backup, [], [])
+        raise AssertionError("enable_boot_splash ignored a failed update-initramfs")
+    except RuntimeError as exc:
+        assert "update-initramfs failed" in str(exc)
+
+
+def test_ota_apply_rolls_back_when_splash_boot_update_fails(tmp_path, monkeypatch):
+    import json
+    import subprocess
+    import sys
+    import tarfile
+
+    sys.path.insert(0, str(REPO_ROOT / "system" / "ota"))
+    from herbos_ota_engine import compute_sha256
+
+    module = _load_ota_apply()
+    target = tmp_path / "tv"
+    version_file = target / "etc/herbos/version"
+    version_file.parent.mkdir(parents=True)
+    version_file.write_text("1.7.2\n", encoding="utf-8")
+    grub = target / "etc/default/grub"
+    grub.parent.mkdir(parents=True, exist_ok=True)
+    grub.write_text('GRUB_CMDLINE_LINUX_DEFAULT="quiet console=ttyS0,115200 console=tty0"\n', encoding="utf-8")
+    _force_live_root(module, target, monkeypatch)
+
+    stage = tmp_path / "pkg"
+    theme = stage / "usr/share/plymouth/themes/herbos/herbos.plymouth"
+    theme.parent.mkdir(parents=True)
+    theme.write_text("Name=HerbOS\n", encoding="utf-8")
+    package = tmp_path / "update.tar.gz"
+    with tarfile.open(package, "w:gz") as archive:
+        archive.add(theme, arcname="usr/share/plymouth/themes/herbos/herbos.plymouth")
+
+    priv = tmp_path / "ota.key"
+    pub = tmp_path / "ota.pub"
+    subprocess.run(["openssl", "genpkey", "-algorithm", "ED25519", "-out", str(priv)], check=True, capture_output=True)
+    subprocess.run(["openssl", "pkey", "-in", str(priv), "-pubout", "-out", str(pub)], check=True, capture_output=True)
+
+    manifest = {
+        "product": "HerbOS",
+        "channel": "beta",
+        "latest_version": "1.7.3",
+        "sha256": compute_sha256(package),
+    }
+    canonical = json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    payload = tmp_path / "manifest.payload"
+    payload.write_bytes(canonical)
+    sig = tmp_path / "manifest.sig"
+    subprocess.run(
+        ["openssl", "pkeyutl", "-sign", "-inkey", str(priv), "-rawin", "-in", str(payload), "-out", str(sig)],
+        check=True,
+        capture_output=True,
+    )
+    manifest["signature"] = __import__("base64").b64encode(sig.read_bytes()).decode("ascii")
+    manifest_path = tmp_path / "manifest.json"
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+    def fail_grub(cmd, check=False, timeout=None, **kwargs):
+        if list(cmd)[:1] == ["update-grub"]:
+            if check:
+                raise subprocess.CalledProcessError(1, cmd)
+            return subprocess.CompletedProcess(cmd, 1)
+        return subprocess.CompletedProcess(cmd, 0)
+
+    monkeypatch.setattr(subprocess, "run", fail_grub)
+    monkeypatch.setattr(module, "verify_ed25519_manifest", lambda *_args, **_kwargs: True)
+
+    rc = module.apply_update(
+        package_path=package,
+        manifest_path=manifest_path,
+        pubkey_path=pub,
+        rollback_root=tmp_path / "rollback",
+        version_file=version_file,
+        target_root=target,
+    )
+    assert rc == 5
+    assert version_file.read_text(encoding="utf-8").strip() == "1.7.2"
+    assert "splash" not in grub.read_text(encoding="utf-8")
+    recovery = json.loads((tmp_path / "rollback" / "1.7.2" / "recovery.json").read_text(encoding="utf-8"))
+    assert recovery["status"] == "rolled_back"
