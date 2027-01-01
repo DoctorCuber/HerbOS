@@ -36,7 +36,9 @@ calamares-settings-debian
 grub-pc-bin
 grub-efi-amd64-bin
 plymouth
+plymouth-label
 plymouth-themes
+fonts-dejavu-core
 curl
 ca-certificates
 jq

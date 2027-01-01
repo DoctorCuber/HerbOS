@@ -69,6 +69,9 @@ def test_herbos_debian_installer_pipeline_and_live_cleanup():
     # Must purge live-boot packages inside installed target and rebuild disk initramfs
     assert "dpkg --purge live-boot live-boot-initramfs-tools" in src
     assert "update-initramfs -u -k all" in src
+    assert "plymouth/themes/herbos/" in src
+    assert "plymouthd.conf" in src
+    assert "lsinitramfs" in src
 
     # Must strip parted free-space trailing semicolon bug
     assert "ptype=\"${ptype%;}\"" in src

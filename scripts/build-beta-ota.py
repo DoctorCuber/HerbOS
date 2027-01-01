@@ -97,6 +97,7 @@ def payload():
     for name in ("boot-logo.png", "progress-track.png", "progress-fill.png", "herbos.plymouth", "herbos.script"):
         yield plymouth / name, f"usr/share/plymouth/themes/herbos/{name}", 0o644
     yield ROOT / "system/configuration/plymouthd.conf", "etc/plymouth/plymouthd.conf", 0o644
+    yield ROOT / "system/configuration/plymouth-quit-herbos.conf", "etc/systemd/system/plymouth-quit.service.d/herbos-kiosk.conf", 0o644
     yield ROOT / "system/configuration/ota-signing.pub", "etc/herbos/ota-signing.pub", 0o644
     xbox_rules = ROOT / "system/udev/99-herbos-xbox360.rules"
     yield xbox_rules, "etc/udev/rules.d/99-herbos-xbox360.rules", 0o644
@@ -134,6 +135,20 @@ def main():
             # mask as an addition, so rollback can undo either case.
             for unit in ("herbos-waydroid.service", "waydroid-container.service"):
                 tar.addfile(tarfile.TarInfo("etc/systemd/system/" + unit))
+    required_plymouth = {
+        "usr/share/plymouth/themes/herbos/herbos.plymouth",
+        "usr/share/plymouth/themes/herbos/herbos.script",
+        "usr/share/plymouth/themes/herbos/boot-logo.png",
+        "etc/plymouth/plymouthd.conf",
+    }
+    with tarfile.open(archive, mode="r:gz") as packed:
+        present = {member.name.lstrip("./") for member in packed.getmembers()}
+    missing = sorted(required_plymouth - present)
+    if missing:
+        raise SystemExit(
+            "OTA package is missing Plymouth files needed to rebuild the initrd: "
+            + ", ".join(missing)
+        )
     digest = hashlib.sha256(archive.read_bytes()).hexdigest()
     checksum = f"{digest}  {archive.name}\n"
     archive.with_name(archive.name + ".sha256").write_text(checksum)

@@ -55,6 +55,11 @@ main() {
         fi
     done
 
+    log "3b. Checking that the live initrd contains Plymouth and the HerbOS theme..."
+    local extracted_initrd="${LOG_DIR}/iso-initrd.img"
+    xorriso -osirrox on -indev "${ISO_PATH}" -extract /boot/initrd.img "${extracted_initrd}" >/dev/null
+    python3 "${ROOT_DIR}/scripts/check-initrd-plymouth.py" "${extracted_initrd}" 2>&1 | tee -a "${LOG_FILE}"
+
     # 4. Inspect SquashFS payload for HerbOS components
     if [ -f "${SQUASHFS_PATH}" ] && command -v unsquashfs >/dev/null 2>&1; then
         log "4. Auditing SquashFS payload for HerbOS components..."

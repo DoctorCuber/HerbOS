@@ -103,6 +103,15 @@ prepare_debian13_chroot() {
     run_root "chroot ${CHROOT_DIR} /usr/sbin/useradd -m -s /bin/bash herbos 2>/dev/null || true"
     run_root "chroot ${CHROOT_DIR} /usr/bin/passwd -d herbos 2>/dev/null || true"
     run_root "cp -rf ${CHROOT_DIR}/etc/skel/. ${CHROOT_DIR}/home/herbos/ 2>/dev/null || true"
+    run_root "${ROOT_DIR}/scripts/install-plymouth.sh --root ${CHROOT_DIR}"
+    run_root "mkdir -p ${CHROOT_DIR}/proc ${CHROOT_DIR}/sys ${CHROOT_DIR}/dev ${CHROOT_DIR}/dev/pts"
+    run_root "mountpoint -q ${CHROOT_DIR}/proc || mount --bind /proc ${CHROOT_DIR}/proc"
+    run_root "mountpoint -q ${CHROOT_DIR}/sys || mount --bind /sys ${CHROOT_DIR}/sys"
+    run_root "mountpoint -q ${CHROOT_DIR}/dev || mount --bind /dev ${CHROOT_DIR}/dev"
+    run_root "mountpoint -q ${CHROOT_DIR}/dev/pts || mount --bind /dev/pts ${CHROOT_DIR}/dev/pts"
+    run_root "chroot ${CHROOT_DIR} /usr/sbin/plymouth-set-default-theme herbos"
+    run_root "chroot ${CHROOT_DIR} /usr/sbin/update-initramfs -u -k all"
+    run_root "umount ${CHROOT_DIR}/dev/pts ${CHROOT_DIR}/dev ${CHROOT_DIR}/sys ${CHROOT_DIR}/proc || true"
 }
 
 assemble_iso_image() {
@@ -114,9 +123,15 @@ assemble_iso_image() {
 
     echo "HerbOS ${ISO_VERSION} (Debian 13 Trixie Smart Television Operating System) - amd64" > "${ISO_STAGE}/.disk/info"
 
-    # Copy Debian 13 amd64 kernel and initramfs
-    cp -f "/boot/vmlinuz-${KERNEL_VER}" "${ISO_STAGE}/boot/vmlinuz"
-    cp -f "/boot/initrd.img-${KERNEL_VER}" "${ISO_STAGE}/boot/initrd.img"
+    # Copy the chroot kernel and the rebuilt Plymouth initramfs, not the host initrd.
+    kernel_image=$(ls -1 "${CHROOT_DIR}"/boot/vmlinuz-* | sort -V | tail -n 1)
+    rebuilt_initrd=$(ls -1 "${CHROOT_DIR}"/boot/initrd.img-* | sort -V | tail -n 1)
+    test -s "${kernel_image}"
+    test -s "${rebuilt_initrd}"
+    python3 "${ROOT_DIR}/scripts/check-initrd-plymouth.py" "${rebuilt_initrd}"
+    cp -f "${kernel_image}" "${ISO_STAGE}/boot/vmlinuz"
+    cp -f "${rebuilt_initrd}" "${ISO_STAGE}/boot/initrd.img"
+    python3 "${ROOT_DIR}/scripts/check-initrd-plymouth.py" "${ISO_STAGE}/boot/initrd.img"
 
     # Copy GRUB configuration and boot splash logo
     cp -f "${ROOT_DIR}/installer/live-build/grub/grub.cfg" "${ISO_STAGE}/boot/grub/grub.cfg"
