@@ -453,14 +453,40 @@ INSTEOF
         echo "Stage 5/6: Installing GRUB2 Bootloader (BIOS + UEFI) to ${target_disk}..."
         echo "XXX"
         # Configure /etc/default/grub so future Debian kernel updates & update-grub work cleanly
-        mkdir -p "${TARGET_MNT}/etc/default"
+        mkdir -p "${TARGET_MNT}/etc/default" "${TARGET_MNT}/etc/grub.d"
         cat > "${TARGET_MNT}/etc/default/grub" << 'GRUBDEFEOF'
 GRUB_DEFAULT=0
-GRUB_TIMEOUT=1
+GRUB_TIMEOUT=0
+GRUB_TIMEOUT_STYLE=hidden
+GRUB_RECORDFAIL_TIMEOUT=0
 GRUB_DISTRIBUTOR="HerbOS"
-GRUB_CMDLINE_LINUX_DEFAULT="quiet splash console=ttyS0,115200 console=tty0"
+GRUB_TERMINAL_OUTPUT="gfxterm"
+GRUB_GFXMODE=auto
+GRUB_GFXPAYLOAD_LINUX=keep
+GRUB_BACKGROUND=""
+GRUB_CMDLINE_LINUX_DEFAULT="quiet splash loglevel=0 systemd.show_status=false vt.global_cursor_default=0 console=ttyS0,115200"
 GRUB_CMDLINE_LINUX=""
+GRUB_DISABLE_OS_PROBER=true
 GRUBDEFEOF
+        # Keep a visible recovery menu only while Shift, Ctrl, or Alt is held.
+        cat > "${TARGET_MNT}/etc/grub.d/05_herbos_hidden_menu" << 'GRUBHIDEEOF'
+#!/bin/sh
+exec tail -n +3 $0
+insmod keystatus
+if keystatus; then
+  set timeout_style=menu
+  set timeout=-1
+else
+  set timeout_style=hidden
+  set timeout=0
+fi
+set color_normal=white/black
+set color_highlight=black/white
+set menu_color_normal=white/black
+set menu_color_highlight=black/white
+background_color '#000000'
+GRUBHIDEEOF
+        chmod 755 "${TARGET_MNT}/etc/grub.d/05_herbos_hidden_menu"
 
         # Install Legacy BIOS GRUB2
         grub-install --target=i386-pc --boot-directory="${TARGET_MNT}/boot" --force "${target_disk}" >>"${INSTALL_LOG}" 2>&1 || true
@@ -486,24 +512,45 @@ GRUBDEFEOF
 
         cat > "${TARGET_MNT}/boot/grub/grub.cfg" << GRUBEOF
 set default=0
-set timeout=1
+set timeout=0
+set timeout_style=hidden
 
 insmod all_video
 insmod gfxterm
+insmod keystatus
 insmod part_gpt
 insmod ext2
 
+if [ -f \${prefix}/fonts/unicode.pf2 ]; then
+    loadfont \${prefix}/fonts/unicode.pf2
+fi
+terminal_output gfxterm
+set gfxmode=auto
+set gfxpayload=keep
+set color_normal=white/black
+set color_highlight=black/white
+set menu_color_normal=white/black
+set menu_color_highlight=black/white
+background_color '#000000'
+
+if keystatus; then
+    set timeout_style=menu
+    set timeout=-1
+fi
+
 menuentry "HerbOS ${HERBOS_VERSION} (Debian 13 Trixie - Smart TV)" {
     search --no-floppy --fs-uuid --set=root ${root_uuid}
-    linux /boot/${vmlinuz_name} root=UUID=${root_uuid} rw quiet console=ttyS0,115200 console=tty0
+    linux /boot/${vmlinuz_name} root=UUID=${root_uuid} rw quiet splash loglevel=0 systemd.show_status=false vt.global_cursor_default=0 console=ttyS0,115200
     initrd /boot/${initrd_name}
 }
 
-menuentry "HerbOS ${HERBOS_VERSION} - Recovery Mode" {
-    search --no-floppy --fs-uuid --set=root ${root_uuid}
-    linux /boot/${vmlinuz_name} root=UUID=${root_uuid} rw single console=ttyS0,115200 console=tty0
-    initrd /boot/${initrd_name}
-}
+if keystatus; then
+    menuentry "HerbOS ${HERBOS_VERSION} - Recovery Mode" {
+        search --no-floppy --fs-uuid --set=root ${root_uuid}
+        linux /boot/${vmlinuz_name} root=UUID=${root_uuid} rw single console=ttyS0,115200 console=tty0
+        initrd /boot/${initrd_name}
+    }
+fi
 GRUBEOF
 
         echo 96

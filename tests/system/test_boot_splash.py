@@ -20,7 +20,30 @@ def test_live_boot_uses_splash_except_installer():
     installer_line = next(line for line in iso.splitlines() if "herbos.mode=installer" in line and "linux " in line)
     assert "splash" not in installer_line
     installed = (REPO_ROOT / "system/scripts/herbos-debian-installer").read_text(encoding="utf-8")
-    assert 'GRUB_CMDLINE_LINUX_DEFAULT="quiet splash console=ttyS0,115200 console=tty0"' in installed
+    splash_cmdline = (
+        "quiet splash loglevel=0 systemd.show_status=false "
+        "vt.global_cursor_default=0 console=ttyS0,115200"
+    )
+    assert f'GRUB_CMDLINE_LINUX_DEFAULT="{splash_cmdline}"' in installed
+    assert "GRUB_TIMEOUT=0" in installed
+    assert "GRUB_TIMEOUT_STYLE=hidden" in installed
+    assert 'GRUB_TERMINAL_OUTPUT="gfxterm"' in installed
+    assert "background_color '#000000'" in installed
+    assert "set timeout=0" in installed
+    assert "set timeout_style=hidden" in installed
+    assert "terminal_output gfxterm" in installed
+    assert "if keystatus; then" in installed
+    default_linux = next(
+        line for line in installed.splitlines()
+        if "linux /boot/${vmlinuz_name}" in line and "single" not in line
+    )
+    assert splash_cmdline in default_linux
+    assert "console=tty0" not in default_linux
+    recovery_linux = next(
+        line for line in installed.splitlines()
+        if "linux /boot/${vmlinuz_name}" in line and "single" in line
+    )
+    assert "console=ttyS0,115200" in recovery_linux
     kiosk = (REPO_ROOT / "system/services/herbos-kiosk.service").read_text(encoding="utf-8")
     assert "StandardOutput=journal" in kiosk
     assert "journal+console" not in kiosk
