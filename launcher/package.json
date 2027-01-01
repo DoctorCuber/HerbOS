@@ -1,7 +1,7 @@
 {
   "name": "herbos-launcher",
   "private": true,
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "HerbOS — Remote-First 10-Foot Smart TV Launcher & System OSK",
   "type": "module",
   "scripts": {
