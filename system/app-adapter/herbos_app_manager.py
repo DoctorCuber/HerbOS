@@ -974,12 +974,27 @@ class UniversalAppAdapterManager:
             self._save_state()
         return {"ok": True, "theme": self.theme}
 
+    def _located_coords(self) -> Tuple[Optional[float], Optional[float]]:
+        v11 = getattr(self, "v11", None)
+        if not v11:
+            return None, None
+        saved = v11["db"].get_namespace("home")
+        try:
+            lat = float(saved["weatherLat"]) if "weatherLat" in saved else None
+            lon = float(saved["weatherLon"]) if "weatherLon" in saved else None
+        except (TypeError, ValueError):
+            return None, None
+        return lat, lon
+
     def apply_auto_night_schedule(self, now=None) -> Tuple[bool, Dict[str, object]]:
+        lat, lon = self._located_coords()
         sched = evaluate_night_schedule(
             schedule_type=self.night_schedule_type,
             start_time=self.night_start_time,
             end_time=self.night_end_time,
             now=now,
+            latitude=lat,
+            longitude=lon,
         )
         changed = False
         if self.theme_mode == "auto":
@@ -1080,10 +1095,13 @@ class UniversalAppAdapterManager:
             self.theme = theme
             changed = True
         elif self.theme_mode == "auto":
+            lat, lon = self._located_coords()
             sched = evaluate_night_schedule(
                 schedule_type=self.night_schedule_type,
                 start_time=self.night_start_time,
                 end_time=self.night_end_time,
+                latitude=lat,
+                longitude=lon,
             )
             self.theme = str(sched["resolvedTheme"])
             changed = True
@@ -1112,10 +1130,13 @@ class UniversalAppAdapterManager:
         return self.get_settings_payload()
 
     def get_settings_payload(self) -> Dict[str, object]:
+        lat, lon = self._located_coords()
         sched = evaluate_night_schedule(
             schedule_type=self.night_schedule_type,
             start_time=self.night_start_time,
             end_time=self.night_end_time,
+            latitude=lat,
+            longitude=lon,
         )
         return {
             "ok": True,
@@ -1612,6 +1633,8 @@ def create_app() -> web.Application:
                 schedule_type=manager.night_schedule_type,
                 start_time=manager.night_start_time,
                 end_time=manager.night_end_time,
+                latitude=manager._located_coords()[0],
+                longitude=manager._located_coords()[1],
             ),
             "themeMode": manager.theme_mode,
         }

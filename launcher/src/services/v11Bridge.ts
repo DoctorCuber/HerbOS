@@ -63,6 +63,8 @@ export interface HomeConfig extends Partial<PhonePreferences> {
   weatherLat: number;
   weatherLon: number;
   weatherUnits: "C" | "F";
+  timezone?: string;
+  locationMode?: "auto" | "manual";
   ambient?: Partial<import("./ambient").AmbientSettings>;
   screensaverMode: ScreensaverMode;
   screensaverWidgets: string[];
@@ -79,6 +81,8 @@ export const DEFAULT_HOME_CONFIG: HomeConfig = {
   weatherLat: 28.6139,
   weatherLon: 77.209,
   weatherUnits: "C",
+  timezone: "",
+  locationMode: "auto",
   screensaverMode: "clock_waves",
   screensaverWidgets: ["clock", "date", "weather"]
 };

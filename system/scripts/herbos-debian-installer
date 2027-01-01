@@ -364,6 +364,12 @@ FSTABEOF
         echo "Stage 3/6: Removing live-boot packages and rebuilding clean disk initramfs..."
         echo "XXX"
         # Purge live-boot packages ONLY inside the installed target so installed disk has zero live-session hooks
+        mkdir -p "${TARGET_MNT}/etc/plymouth"
+        cat > "${TARGET_MNT}/etc/plymouth/plymouthd.conf" << 'PLYMOUTHDEOF'
+[Daemon]
+Theme=herbos
+ShowDelay=0
+PLYMOUTHDEOF
         chroot "${TARGET_MNT}" /usr/bin/dpkg --purge live-boot live-boot-initramfs-tools >>"${INSTALL_LOG}" 2>&1 || true
         chroot "${TARGET_MNT}" /usr/sbin/update-initramfs -u -k all >>"${INSTALL_LOG}" 2>&1 || true
 
@@ -452,7 +458,7 @@ INSTEOF
 GRUB_DEFAULT=0
 GRUB_TIMEOUT=1
 GRUB_DISTRIBUTOR="HerbOS"
-GRUB_CMDLINE_LINUX_DEFAULT="quiet console=ttyS0,115200 console=tty0"
+GRUB_CMDLINE_LINUX_DEFAULT="quiet splash console=ttyS0,115200 console=tty0"
 GRUB_CMDLINE_LINUX=""
 GRUBDEFEOF
 

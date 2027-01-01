@@ -28,7 +28,17 @@ if [[ ! -f $out/$package || ! -f $out/$package.sha256 ]]; then
 fi
 (cd "$out"; sha256sum -c "$package.sha256")
 build=$(mktemp -d /var/tmp/herbos-iso.XXXXXXXX)
-trap 'rm -rf -- "$build"' EXIT
+cleanup_iso() {
+    if [[ -n ${root:-} ]]; then
+        umount "$root/dev/pts" 2>/dev/null || true
+        umount "$root/dev" 2>/dev/null || true
+        umount "$root/proc" 2>/dev/null || true
+        umount "$root/sys" 2>/dev/null || true
+        umount "$root/run" 2>/dev/null || true
+    fi
+    rm -rf -- "$build"
+}
+trap cleanup_iso EXIT
 root="$build/root"
 disc="$build/disc"
 mkdir -p "$disc"/{boot/grub,live}
@@ -172,6 +182,22 @@ if grep -R -n 'rltv-session.sh' "$root/home/herbos" "$root/etc/skel" "$root/etc/
     exit 1
 fi
 grep -q '^herbos-ota:.*:/var/lib/herbos/ota:' "$root/etc/passwd"
+# Live boot uses the ISO initrd, which still comes from the 1.6.4 base.
+# Rebuild it after the HerbOS Plymouth theme is in the root filesystem.
+if [[ $(uname -m) == x86_64 ]]; then
+    mount --bind /dev "$root/dev"
+    mount --bind /dev/pts "$root/dev/pts"
+    mount -t proc proc "$root/proc"
+    mount -t sysfs sysfs "$root/sys"
+    mount -t tmpfs tmpfs "$root/run"
+    mkdir -p "$root/etc/plymouth"
+    printf '%s\n' '[Daemon]' 'Theme=herbos' 'ShowDelay=0' > "$root/etc/plymouth/plymouthd.conf"
+    chroot "$root" /usr/sbin/update-initramfs -u -k all
+    rebuilt_initrd=$(ls -1t "$root"/boot/initrd.img-* | head -n 1)
+    test -s "$rebuilt_initrd"
+    cp -f "$rebuilt_initrd" "$disc/boot/initrd.img"
+    umount "$root/run" "$root/sys" "$root/proc" "$root/dev/pts" "$root/dev"
+fi
 cat > "$disc/boot/grub/grub.cfg" <<CFG
 set default=0
 set timeout=6
@@ -182,7 +208,7 @@ insmod part_msdos
 set menu_color_normal=white/black
 set menu_color_highlight=black/white
 menuentry "HerbOS $version - Try live" {
-    linux /boot/vmlinuz boot=live components quiet herbos.mode=live username=herbos hostname=herbos console=ttyS0,115200 console=tty0
+    linux /boot/vmlinuz boot=live components quiet splash herbos.mode=live username=herbos hostname=herbos console=ttyS0,115200 console=tty0
     initrd /boot/initrd.img
 }
 menuentry "Install HerbOS $image_version - choose a disk and confirm" {
@@ -190,7 +216,7 @@ menuentry "Install HerbOS $image_version - choose a disk and confirm" {
     initrd /boot/initrd.img
 }
 menuentry "HerbOS $version - HDMI compatibility (1280x720)" {
-    linux /boot/vmlinuz boot=live components quiet herbos.mode=live video=1280x720 username=herbos hostname=herbos console=ttyS0,115200 console=tty0
+    linux /boot/vmlinuz boot=live components quiet splash herbos.mode=live video=1280x720 username=herbos hostname=herbos console=ttyS0,115200 console=tty0
     initrd /boot/initrd.img
 }
 CFG

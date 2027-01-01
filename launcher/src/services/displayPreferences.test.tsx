@@ -24,6 +24,9 @@ describe("display preferences", () => {
     expect(formatHomeClock(afternoon, "24h", "en-US")).toBe("13:05");
     expect(formatHomeClock(afternoon, "12h", "en-US")).toMatch(/1:05\s*PM/i);
     expect(formatHomeClock(new Date(2026, 0, 1, 0, 0), "24h", "en-US")).toBe("00:00");
+    const utcNoon = new Date("2026-01-01T12:00:00Z");
+    expect(formatHomeClock(utcNoon, "24h", "en-US", "America/New_York")).toBe("07:00");
+    expect(formatHomeClock(utcNoon, "24h", "en-US", "Asia/Kolkata")).toBe("17:30");
   });
 
   it("reports changes from remote-focusable buttons", () => {

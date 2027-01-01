@@ -2,7 +2,7 @@ import { CommunityPreferences, readCommunityPreferences, saveCommunityPreference
 import { translate } from "./services/translations";
 import { HomeWeather } from "./components/HomeWeather";
 import { WatchlistScreen } from "./components/WatchlistScreen";
-import { DisplayPreferences, readDisplayPreferences, saveDisplayPreferences, formatHomeClock } from "./services/displayPreferences";
+import { DisplayPreferences, readDisplayPreferences, saveDisplayPreferences, formatHomeClock, formatHomeDate, zonedClockParts } from "./services/displayPreferences";
 import { useSleepTimer } from "./services/useSleepTimer";
 import { listenForTyping } from "./services/phoneTyping";
 import { PhoneButton, PhoneDialog, PhoneProvider } from "./components/PhoneRemote";
@@ -110,12 +110,18 @@ function fmtHHMM(minFromMidnight: number): string {
   return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 }
 
-function computeLocalSolar(now: Date): { sunriseMin: number; sunsetMin: number } {
-  const startOfYear = new Date(now.getFullYear(), 0, 0);
-  const doy = Math.floor((now.getTime() - startOfYear.getTime()) / 86400000);
-  const tzOffsetHours = -now.getTimezoneOffset() / 60;
-  const lat = 28.6139;
-  const lon = tzOffsetHours * 15.0;
+function computeLocalSolar(
+  now: Date,
+  latitude = 28.6139,
+  longitude?: number,
+  timeZone?: string
+): { sunriseMin: number; sunsetMin: number } {
+  const zoned = zonedClockParts(now, timeZone);
+  const startOfYear = Date.UTC(zoned.year, 0, 0);
+  const doy = Math.floor((Date.UTC(zoned.year, zoned.month - 1, zoned.day) - startOfYear) / 86400000);
+  const tzOffsetHours = zoned.offsetHours;
+  const lat = latitude;
+  const lon = longitude ?? tzOffsetHours * 15.0;
   const gamma = ((2 * Math.PI) / 365) * (doy - 1);
   const eqtime =
     229.18 *
@@ -150,10 +156,12 @@ function evaluateAutoNightTheme(
   schedType: NightScheduleType,
   startTime: string,
   endTime: string,
-  now: Date = new Date()
+  now: Date = new Date(),
+  location: { lat?: number; lon?: number; timeZone?: string } = {}
 ): { theme: UITheme; sunrise: string; sunset: string } {
-  const { sunriseMin, sunsetMin } = computeLocalSolar(now);
-  const curMin = now.getHours() * 60 + now.getMinutes();
+  const { sunriseMin, sunsetMin } = computeLocalSolar(now, location.lat, location.lon, location.timeZone);
+  const zoned = zonedClockParts(now, location.timeZone);
+  const curMin = zoned.hour * 60 + zoned.minute;
   const darkStart = schedType === "solar" ? sunsetMin : parseHHMM(startTime, 19 * 60);
   const darkEnd = schedType === "solar" ? sunriseMin : parseHHMM(endTime, 7 * 60);
   let isNight = false;
@@ -333,7 +341,8 @@ export const App: React.FC = () => {
   const activeLightWp = getWallpaperById("light", wallpaperLight);
   const activeDarkWp = getWallpaperById("dark", wallpaperDark);
   const activeWallpaper = isDark ? activeDarkWp : activeLightWp;
-  const solarInfo = evaluateAutoNightTheme(nightScheduleType, nightStartTime, nightEndTime);
+  const location = { lat: homeConfig.weatherLat, lon: homeConfig.weatherLon, timeZone: homeConfig.timezone || undefined };
+  const solarInfo = evaluateAutoNightTheme(nightScheduleType, nightStartTime, nightEndTime, new Date(), location);
   const heroApp = apps.find((a) => a.id === heroAppId) || apps[0] || INITIAL_APPS[0];
   const isHeroFav = favorites.includes(heroApp.id);
 
@@ -387,7 +396,7 @@ export const App: React.FC = () => {
       setThemeMode(nextMode);
       try { localStorage.setItem(THEME_MODE_KEY, nextMode); } catch {}
       if (nextMode === "auto") {
-        const evalRes = evaluateAutoNightTheme(nightScheduleType, nightStartTime, nightEndTime);
+        const evalRes = evaluateAutoNightTheme(nightScheduleType, nightStartTime, nightEndTime, new Date(), location);
         setThemeState(evalRes.theme);
         try { localStorage.setItem(THEME_STORAGE_KEY, evalRes.theme); } catch {}
         systemBridge.updateDisplaySettings({
@@ -404,7 +413,7 @@ export const App: React.FC = () => {
         showToast(`Manual ${theme === "dark" ? "Dark" : "Light"} Mode`);
       }
     },
-    [nightScheduleType, nightStartTime, nightEndTime, theme, showToast]
+    [nightScheduleType, nightStartTime, nightEndTime, theme, showToast, location]
   );
 
   const handleChangeNightSchedule = useCallback(
@@ -425,7 +434,7 @@ export const App: React.FC = () => {
         localStorage.setItem(NIGHT_END_KEY, nextEnd);
       } catch {}
       if (themeMode === "auto") {
-        const evalRes = evaluateAutoNightTheme(nextType, nextStart, nextEnd);
+        const evalRes = evaluateAutoNightTheme(nextType, nextStart, nextEnd, new Date(), location);
         setThemeState(evalRes.theme);
         try { localStorage.setItem(THEME_STORAGE_KEY, evalRes.theme); } catch {}
       }
@@ -441,7 +450,7 @@ export const App: React.FC = () => {
           : `Night schedule: ${nextStart} → ${nextEnd}`
       );
     },
-    [nightScheduleType, nightStartTime, nightEndTime, themeMode, showToast]
+    [nightScheduleType, nightStartTime, nightEndTime, themeMode, showToast, location]
   );
 
   const handleQuickNightModeCycle = useCallback(() => {
@@ -475,7 +484,7 @@ export const App: React.FC = () => {
   useEffect(() => {
     if (themeMode !== "auto") return;
     const apply = () => {
-      const evalRes = evaluateAutoNightTheme(nightScheduleType, nightStartTime, nightEndTime);
+      const evalRes = evaluateAutoNightTheme(nightScheduleType, nightStartTime, nightEndTime, new Date(), location);
       setThemeState((cur) => {
         if (cur !== evalRes.theme) {
           try { localStorage.setItem(THEME_STORAGE_KEY, evalRes.theme); } catch {}
@@ -487,7 +496,7 @@ export const App: React.FC = () => {
     apply();
     const timer = setInterval(apply, 30000);
     return () => clearInterval(timer);
-  }, [themeMode, nightScheduleType, nightStartTime, nightEndTime]);
+  }, [themeMode, nightScheduleType, nightStartTime, nightEndTime, homeConfig.weatherLat, homeConfig.weatherLon, homeConfig.timezone]);
 
   const handleChangeWallpaper = useCallback(
     (targetTheme: UITheme, wallpaperId: string) => {
@@ -687,13 +696,14 @@ export const App: React.FC = () => {
   useEffect(() => {
     const updateClock = () => {
       const now = new Date();
-      setClockText(formatHomeClock(now, displayPreferences.clockFormat));
-      setDateText(now.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" }));
+      const timeZone = homeConfig.timezone || undefined;
+      setClockText(formatHomeClock(now, displayPreferences.clockFormat, undefined, timeZone));
+      setDateText(formatHomeDate(now, undefined, timeZone));
     };
     updateClock();
     const timer = setInterval(updateClock, 15000);
     return () => clearInterval(timer);
-  }, [displayPreferences.clockFormat]);
+  }, [displayPreferences.clockFormat, homeConfig.timezone]);
 
   useEffect(() => {
     refreshTelemetry();
@@ -1658,7 +1668,7 @@ export const App: React.FC = () => {
             <div data-testid="home-screen" className="cinema-home">
               <div className="feature-space">
                 <div data-testid="home-greeting-strip" className="welcome">
-                  <span>{t(getGreetingForHour(new Date().getHours()))}{homeConfig.greetingName ? ", " + homeConfig.greetingName : ""}</span>
+                  <span>{t(getGreetingForHour(zonedClockParts(new Date(), homeConfig.timezone || undefined).hour))}{homeConfig.greetingName ? ", " + homeConfig.greetingName : ""}</span>
                   {communityPreferences.showWeather && <HomeWeather weather={weather} unit={communityPreferences.weatherUnit}/>}
                 </div>
                 {!homeConfig.hiddenSections?.includes("hero") && (

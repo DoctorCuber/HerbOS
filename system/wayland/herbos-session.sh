@@ -69,6 +69,10 @@ fi
 if command -v tailscale >/dev/null 2>&1; then
     sudo -n systemctl start tailscaled.service >/dev/null 2>&1 || true
 fi
+if [ -f /opt/herbos/system/app-adapter/herbos_location.py ]; then
+    sudo -n /usr/bin/python3 /opt/herbos/system/app-adapter/herbos_location.py --sync \
+        >/tmp/herbos-location.log 2>&1 || true
+fi
 # ISO images stay Widevine-free. Download the CDM after the TV is online and
 # turn Chromium protected playback on before streaming apps start.
 if [ -f /opt/herbos/system/app-adapter/herbos_widevine.py ]; then
@@ -104,6 +108,10 @@ has_display_gpu() {
     done
     return 1
 }
+
+if command -v plymouth >/dev/null 2>&1 && plymouth --ping >/dev/null 2>&1; then
+    sudo -n plymouth quit --retain-splash >/dev/null 2>&1 || true
+fi
 
 LAUNCH_CMD="/usr/local/bin/herbos-app-supervisor"
 echo "[HerbOS-SESSION] Starting Wayland Compositor with command: ${LAUNCH_CMD}"

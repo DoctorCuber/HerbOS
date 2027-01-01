@@ -22,6 +22,7 @@ main() {
     log "Configuring HerbOS system files into target root: ${TARGET_ROOT}"
     mkdir -p "${TARGET_ROOT}/opt/herbos" \
              "${TARGET_ROOT}/etc/herbos" \
+             "${TARGET_ROOT}/etc/plymouth" \
              "${TARGET_ROOT}/etc/systemd/system/getty@tty1.service.d" \
              "${TARGET_ROOT}/etc/udev/rules.d" \
              "${TARGET_ROOT}/usr/local/bin" \
@@ -135,26 +136,14 @@ OSEOF
           "${TARGET_ROOT}/etc/skel/.config/labwc/rc.xml"
 
     # 7. Install Plymouth Boot Animation Theme
-    cp -f "${ROOT_DIR}/assets/boot/boot-logo.png" "${TARGET_ROOT}/usr/share/plymouth/themes/herbos/boot-logo.png"
-    cat > "${TARGET_ROOT}/usr/share/plymouth/themes/herbos/herbos.plymouth" << 'PLYEOF'
-[Plymouth Theme]
-Name=HerbOS Boot Animation
-Description=HerbOS Cinematic Boot Splash
-ModuleName=script
-
-[script]
-ImageDir=/usr/share/plymouth/themes/herbos
-ScriptFile=/usr/share/plymouth/themes/herbos/herbos.script
-PLYEOF
-
-    cat > "${TARGET_ROOT}/usr/share/plymouth/themes/herbos/herbos.script" << 'SCRIPTEOF'
-Window.SetBackgroundTopColor(0.02, 0.03, 0.07);
-Window.SetBackgroundBottomColor(0.04, 0.06, 0.13);
-logo.image = Image("boot-logo.png");
-logo.sprite = Sprite(logo.image);
-logo.sprite.SetX(Window.GetWidth() / 2 - logo.image.GetWidth() / 2);
-logo.sprite.SetY(Window.GetHeight() / 2 - logo.image.GetHeight() / 2);
-SCRIPTEOF
+    cp -f "${ROOT_DIR}/assets/boot/boot-logo.png" \
+          "${ROOT_DIR}/assets/boot/progress-track.png" \
+          "${ROOT_DIR}/assets/boot/progress-fill.png" \
+          "${ROOT_DIR}/assets/boot/herbos.plymouth" \
+          "${ROOT_DIR}/assets/boot/herbos.script" \
+          "${TARGET_ROOT}/usr/share/plymouth/themes/herbos/"
+    cp -f "${ROOT_DIR}/system/configuration/plymouthd.conf" \
+          "${TARGET_ROOT}/etc/plymouth/plymouthd.conf"
 
     log "HerbOS system configuration staged successfully in ${TARGET_ROOT}"
 }

@@ -31,6 +31,7 @@ from herbos_streaming_engine import StreamingEngine
 from herbos_search_watchlist import WatchlistAndSearchService
 from herbos_performance_network import PerformanceAndNetworkService
 from herbos_voice_engine import VoiceAssistantEngine
+from herbos_location import apply_manual_city, sync_location
 
 logger = logging.getLogger("herbos-v11")
 
@@ -52,6 +53,8 @@ DEFAULT_HOME_CONFIG: Dict[str, Any] = {
     "weatherLat": 28.6139,
     "weatherLon": 77.2090,
     "weatherUnits": "C",
+    "timezone": "",
+    "locationMode": "auto",
     "screensaverMode": "clock_waves",  # clock_waves | weather | calendar | music | smarthome | network | minimal_clock | scenic
     "ambient": {},
     "screensaverWidgets": ["clock", "date", "weather"],
@@ -134,6 +137,8 @@ def register_v11_subsystems(app: web.Application, manager: Any, app_registry: Di
         saved = db.get_namespace("home")
         out = dict(DEFAULT_HOME_CONFIG)
         out.update(saved)
+        if out.get("locationMode") not in ("auto", "manual"):
+            out["locationMode"] = "auto"
         return out
 
     async def execute_voice_intent(intent_obj, confirmed: bool = False) -> Dict[str, Any]:
@@ -312,9 +317,16 @@ def register_v11_subsystems(app: web.Application, manager: Any, app_registry: Di
         for k, options in PHONE_OPTIONS.items():
             if k in body and (type(body[k]) is not type(options[0]) or body[k] not in options):
                 return web.json_response({"ok": False, "error": "Invalid phone preference"}, status=400)
+        if "locationMode" in body and body["locationMode"] not in ("auto", "manual"):
+            return web.json_response({"ok": False, "error": "Invalid location mode"}, status=400)
         for k in DEFAULT_HOME_CONFIG:
-            if k in body:
+            if k in body and k not in ("weatherLat", "weatherLon", "timezone"):
                 db.set_kv("home", k, body[k])
+        if body.get("locationMode") == "auto":
+            await asyncio.to_thread(sync_location, db)
+        elif "weatherCity" in body:
+            city = str(body.get("weatherCity") or "").strip() or "New Delhi"
+            await asyncio.to_thread(apply_manual_city, city, db)
         cfg = get_home_config()
         await manager.broadcast({"type": "HOME_CONFIG_CHANGE", "config": cfg})
         return web.json_response({"ok": True, "config": cfg})
@@ -723,6 +735,28 @@ def register_v11_subsystems(app: web.Application, manager: Any, app_registry: Di
             search_wl.record_activity("cast", url[:60], url, "Browser", url)
             return web.json_response({"ok": True, "message": "Opening URL on TV"})
         return web.json_response({"ok": False, "message": "Unknown companion action"}, status=400)
+
+    async def location_bg(app_inst: web.Application) -> None:
+        async def _loop():
+            if os.environ.get("HERBOS_SKIP_LOCATION") == "1" or "pytest" in __import__("sys").modules:
+                return
+            while True:
+                try:
+                    cfg = await asyncio.to_thread(sync_location, db)
+                    if cfg:
+                        await manager.broadcast({"type": "HOME_CONFIG_CHANGE", "config": get_home_config()})
+                except Exception:
+                    logger.debug("Location sync skipped", exc_info=True)
+                await asyncio.sleep(6 * 60 * 60)
+        app_inst["location_task"] = asyncio.create_task(_loop())
+
+    async def location_cleanup(app_inst: web.Application) -> None:
+        task = app_inst.get("location_task")
+        if task:
+            task.cancel()
+
+    app.on_startup.append(location_bg)
+    app.on_cleanup.append(location_cleanup)
 
     # Register all routes on existing aiohttp app
     app.router.add_get("/api/home/config", handle_home_config_get)

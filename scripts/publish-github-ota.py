@@ -29,7 +29,7 @@ def infer_version(filename: str) -> str:
             return part
         except ValueError:
             continue
-    # Filenames look like herbos-1.7.1-amd64.tar.gz
+    # Filenames look like herbos-1.7.2-amd64.tar.gz
     bits = filename.split("-")
     for i, bit in enumerate(bits):
         candidate = bit
@@ -100,7 +100,7 @@ def upload_release(args: argparse.Namespace, package: Path, manifest_path: Path,
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("package", type=Path, help="Built OTA archive, for example dist/1.7.1/herbos-1.7.1-amd64.tar.gz")
+    parser.add_argument("package", type=Path, help="Built OTA archive, for example dist/1.7.2/herbos-1.7.2-amd64.tar.gz")
     parser.add_argument("--version", default="", help="Semantic version (inferred from filename if omitted)")
     parser.add_argument("--channel", default="stable", choices=CHANNELS)
     parser.add_argument("--arch", default="amd64")

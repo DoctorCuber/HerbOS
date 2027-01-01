@@ -291,6 +291,9 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   const [remoteBatteries, setRemoteBatteries] = useState<any[]>([]);
   const [controllerPads, setControllerPads] = useState<any[]>([]);
   const [weatherCityDraft, setWeatherCityDraft] = useState<string>(homeConfig.weatherCity || "New Delhi");
+  useEffect(() => {
+    setWeatherCityDraft(homeConfig.weatherCity || "New Delhi");
+  }, [homeConfig.weatherCity]);
   const [greetingDraft, setGreetingDraft] = useState<string>(homeConfig.greetingName || "Rishabh");
 
   const hardwareRequest = React.useRef(0);
@@ -1153,7 +1156,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                     <button
                       type="button"
                       onClick={() => {
-                        onSaveHomeConfig({ weatherCity: weatherCityDraft.trim() || "New Delhi" });
+                        onSaveHomeConfig({ weatherCity: weatherCityDraft.trim() || "New Delhi", locationMode: "manual" });
                         onToast("Weather city updated");
                       }}
                       className={`px-3 py-1.5 rounded-xl text-xs font-semibold ${activePill}`}
@@ -1161,6 +1164,17 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                       Save
                     </button>
                   </div>
+                  <button
+                    type="button"
+                    data-testid="use-my-location"
+                    onClick={() => {
+                      onSaveHomeConfig({ locationMode: "auto" });
+                      onToast("Using this TV's location");
+                    }}
+                    className={`mt-2 px-3 py-1.5 rounded-xl text-xs font-semibold ${homeConfig.locationMode !== "manual" ? activePill : tileBg}`}
+                  >
+                    Use my location
+                  </button>
                 </div>
               </div>
               <div className="space-y-1.5">

@@ -49,6 +49,52 @@ def is_protected_path(rel_path: str) -> bool:
     return False
 
 
+def enable_boot_splash(
+    target_root: Path,
+    files_backup_dir: Path,
+    backed_up: List[str],
+    added_files: List[str],
+) -> None:
+    """Turn on the animated splash after an OTA that ships the Plymouth theme."""
+    import subprocess
+
+    grub = target_root / "etc/default/grub"
+    if grub.is_file():
+        rel = "etc/default/grub"
+        if rel not in backed_up and rel not in added_files:
+            bak = files_backup_dir / rel
+            bak.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(grub, bak)
+            backed_up.append(rel)
+        text = grub.read_text(encoding="utf-8")
+        updated = []
+        changed = False
+        for line in text.splitlines():
+            if line.startswith("GRUB_CMDLINE_LINUX_DEFAULT=") and "splash" not in line:
+                quote = '"' if '"' in line else "'"
+                value = line.split("=", 1)[1].strip().strip("\"'")
+                parts = value.split()
+                if "quiet" in parts:
+                    parts.insert(parts.index("quiet") + 1, "splash")
+                else:
+                    parts.insert(0, "splash")
+                line = f"GRUB_CMDLINE_LINUX_DEFAULT={quote}{' '.join(parts)}{quote}"
+                changed = True
+            updated.append(line)
+        if changed:
+            grub.write_text("\n".join(updated) + "\n", encoding="utf-8")
+    if str(target_root.resolve()) != "/":
+        return
+    try:
+        subprocess.run(["update-grub"], check=False, timeout=60)
+    except Exception:
+        pass
+    try:
+        subprocess.run(["update-initramfs", "-u", "-k", "all"], check=False, timeout=180)
+    except Exception:
+        pass
+
+
 def restore_snapshot(snapshot_dir: Path, target_root: Path, version_file: Path) -> str:
     meta_path = snapshot_dir / "recovery.json"
     if not meta_path.is_file():
@@ -233,6 +279,8 @@ def apply_update(
             tmp_v = version_file.with_suffix(".tmp")
             tmp_v.write_text(to_ver + "\n", encoding="utf-8")
             os.replace(tmp_v, version_file)
+            if any(r.startswith("usr/share/plymouth/themes/herbos/") or r == "etc/plymouth/plymouthd.conf" for r in staged_rels):
+                enable_boot_splash(target_root, files_backup_dir, backed_up, added_files)
             write_recovery_meta("applied")
             os.sync()
             if str(target_root.resolve()) == "/" and any(r.startswith("etc/systemd/system/") for r in staged_rels):

@@ -1,0 +1,43 @@
+Window.SetBackgroundTopColor(0.059, 0.063, 0.071);
+Window.SetBackgroundBottomColor(0.059, 0.063, 0.071);
+
+logo.image = Image("boot-logo.png");
+logo.scaled = logo.image.Scale(Window.GetWidth(), Window.GetHeight());
+logo.sprite = Sprite(logo.scaled);
+logo.sprite.SetX(0);
+logo.sprite.SetY(0);
+logo.sprite.SetZ(1);
+logo.sprite.SetOpacity(0.35);
+
+progress.track = Image("progress-track.png");
+progress.fill = Image("progress-fill.png");
+progress.track_sprite = Sprite(progress.track);
+progress.fill_sprite = Sprite(progress.fill.Scale(1, progress.fill.GetHeight()));
+progress.x = Window.GetWidth() / 2 - progress.track.GetWidth() / 2;
+progress.y = Window.GetHeight() * 0.78;
+progress.track_sprite.SetX(progress.x);
+progress.track_sprite.SetY(progress.y);
+progress.track_sprite.SetZ(2);
+progress.fill_sprite.SetX(progress.x);
+progress.fill_sprite.SetY(progress.y);
+progress.fill_sprite.SetZ(3);
+
+time = 0;
+fun refresh_callback() {
+  time++;
+  fade = 0.35 + 0.65 * Math.Min(1, time / 40);
+  pulse = 0.88 + 0.12 * Math.Sin(time / 18);
+  logo.sprite.SetOpacity(fade * pulse);
+
+  cycle = time - Math.Int(time / 90) * 90;
+  width = 12 + Math.Int((progress.fill.GetWidth() - 12) * cycle / 90);
+  if (width < 1) width = 1;
+  progress.fill_sprite.SetImage(progress.fill.Scale(width, progress.fill.GetHeight()));
+}
+Plymouth.SetRefreshFunction(refresh_callback);
+
+fun quit_callback() {
+  logo.sprite.SetOpacity(1);
+  progress.fill_sprite.SetImage(progress.fill);
+}
+Plymouth.SetQuitFunction(quit_callback);
