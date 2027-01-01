@@ -6,6 +6,10 @@ umask 022
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 version="$(cat "$repo/system/configuration/version")"
 [[ $EUID = 0 && $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+python3 "$repo/scripts/check-ota-keys.py" || {
+    echo "OTA signing keys do not match" >&2
+    exit 1
+}
 base=$(realpath "${1:?Supply the pinned HerbOS 1.6.4 amd64 ISO}")
 out="$repo/dist/$version"
 # Installer revisions do not change the installed OS version or OTA channel.

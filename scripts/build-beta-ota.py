@@ -97,6 +97,7 @@ def payload():
     for name in ("boot-logo.png", "progress-track.png", "progress-fill.png", "herbos.plymouth", "herbos.script"):
         yield plymouth / name, f"usr/share/plymouth/themes/herbos/{name}", 0o644
     yield ROOT / "system/configuration/plymouthd.conf", "etc/plymouth/plymouthd.conf", 0o644
+    yield ROOT / "system/configuration/ota-signing.pub", "etc/herbos/ota-signing.pub", 0o644
     xbox_rules = ROOT / "system/udev/99-herbos-xbox360.rules"
     yield xbox_rules, "etc/udev/rules.d/99-herbos-xbox360.rules", 0o644
     migration = ROOT / "scripts/ota-migrations"

@@ -90,6 +90,8 @@ Updates are signed with the Ed25519 keypair used by this project.
 
 The TV image must never contain the private key. Anyone who can sign a manifest can offer a package that TVs will install. Protect the release machine, the GitHub account, and the private key with the same care.
 
+The public key in the image must be the public half of that private key. `scripts/check-ota-keys.py` compares them. ISO builds, `issue-update.sh`, and manifest signing stop if the keys differ. A mismatch makes Software Updates fail with an Ed25519 verification error.
+
 If you generate a new keypair, rebuild and reinstall the ISO. TVs already in the field keep the public key they shipped with, and they will reject packages signed by a different key.
 
 The manifest `product` field must stay `HerbOS`. Installed TVs still check that value.
@@ -102,6 +104,7 @@ On the machine that publishes updates:
 gh auth login
 gh auth status
 test -f ota-server/keys/herbos-ota-signing.key
+python3 scripts/check-ota-keys.py --require-private
 ```
 
 Enable immutable releases on the GitHub repository: **Settings → Releases → Enable release immutability**. After that, published assets and tags stay locked. Create the release as a draft, attach every asset, then publish.

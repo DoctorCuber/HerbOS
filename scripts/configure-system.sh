@@ -53,6 +53,7 @@ main() {
     cp -f "${ROOT_DIR}/system/configuration/keymap.json" "${TARGET_ROOT}/etc/herbos/keymap.json"
     mkdir -p "${TARGET_ROOT}/etc/ssh/sshd_config.d" "${TARGET_ROOT}/etc/sudoers.d" "${TARGET_ROOT}/usr/local/sbin"
     cp -f "${ROOT_DIR}/system/configuration/ota.conf" "${TARGET_ROOT}/etc/herbos/ota.conf"
+    python3 "${ROOT_DIR}/scripts/check-ota-keys.py"
     cp -f "${ROOT_DIR}/system/configuration/ota-signing.pub" "${TARGET_ROOT}/etc/herbos/ota-signing.pub"
     cp -f "${ROOT_DIR}/system/configuration/version" "${TARGET_ROOT}/etc/herbos/version"
     cp -f "${ROOT_DIR}/system/configuration/sshd-99-herbos-hardening.conf" "${TARGET_ROOT}/etc/ssh/sshd_config.d/99-herbos-hardening.conf"

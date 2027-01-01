@@ -121,7 +121,7 @@ SSH starts disabled. Open **Settings → System → Remote Access**, set a passw
 
 ### Software updates
 
-Installed TVs read signed assets from [DoctorCuber/HerbOS releases](https://github.com/DoctorCuber/HerbOS/releases). The [OTA client](system/ota/herbos_ota_engine.py) downloads `manifest.json`, checks the Ed25519 signature against the [public key](system/configuration/ota-signing.pub) baked into the image, downloads the matching `.tar.gz`, and checks SHA-256. The [apply helper](system/scripts/herbos-ota-apply) installs the package, keeps user data, and can restore the previous snapshot.
+Installed TVs read signed assets from [DoctorCuber/HerbOS releases](https://github.com/DoctorCuber/HerbOS/releases). The [OTA client](system/ota/herbos_ota_engine.py) downloads `manifest.json`, checks the Ed25519 signature against the [public key](system/configuration/ota-signing.pub) baked into the image, downloads the matching `.tar.gz`, and checks SHA-256. The [apply helper](system/scripts/herbos-ota-apply) installs the package, keeps user data, and can restore the previous snapshot. Release and ISO builds refuse to continue if that public key does not match the private signing key.
 
 Open **Settings → Software Updates**, choose **Stable**, **Beta**, or **Development**, then check, download, install, and restart. Auto-check runs about every six hours while playback is idle.
 

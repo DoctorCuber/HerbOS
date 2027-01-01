@@ -17,6 +17,13 @@ sys.path.insert(0, str(ROOT / "system" / "ota"))
 from app.crypto import compute_file_sha256, sign_manifest  # noqa: E402
 from herbos_ota_engine import parse_semver  # noqa: E402
 
+sys.path.insert(0, str(ROOT / "scripts"))
+from importlib.machinery import SourceFileLoader
+
+check_ota_keys = SourceFileLoader(
+    "check_ota_keys", str(ROOT / "scripts" / "check-ota-keys.py")
+).load_module().check_ota_keys
+
 DEFAULT_REPO = "DoctorCuber/HerbOS"
 DEFAULT_KEY = ROOT / "ota-server" / "keys" / "herbos-ota-signing.key"
 CHANNELS = ("stable", "beta", "development")
@@ -77,7 +84,16 @@ def build_signed_manifest(args: argparse.Namespace, package: Path) -> dict:
     key = Path(args.private_key)
     if not key.is_file():
         raise SystemExit(f"Ed25519 private signing key missing: {key}")
+    try:
+        check_ota_keys(key, require_private=True)
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from exc
     manifest["signature"] = sign_manifest(manifest, key)
+    # Confirm the signed manifest verifies with the public key shipped to TVs.
+    sys.path.insert(0, str(ROOT / "system" / "ota"))
+    from herbos_ota_engine import verify_ed25519_manifest
+    if not verify_ed25519_manifest(manifest, ROOT / "system" / "configuration" / "ota-signing.pub"):
+        raise SystemExit("Signed manifest does not verify with system/configuration/ota-signing.pub")
     return manifest
 
 

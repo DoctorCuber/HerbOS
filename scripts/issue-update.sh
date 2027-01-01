@@ -108,6 +108,7 @@ need gh
 need sudo
 [[ -f $notes ]] || die "Release notes missing: $notes"
 [[ -f $key ]] || die "Signing key missing: $key"
+python3 "$repo/scripts/check-ota-keys.py" --require-private || die "OTA signing keys do not match"
 [[ -f $base ]] || die "Pinned base ISO missing: $base"
 if ! gh auth status; then
     die "GitHub CLI is not logged in. Run: gh auth login"
